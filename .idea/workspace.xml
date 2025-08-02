@@ -5,18 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="7f7cc854-2f33-4c0f-bb55-59a30bbc6e50" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.idea/dbnavigator.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/investing.iml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/ashare/indicators/td9ma.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/options/tmp" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/options/生成期权码.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/options/蜡烛图.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/options/读取csv生成蜡烛图.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ashare/database/db_operations.py" beforeDir="false" afterPath="$PROJECT_DIR$/ashare/database/db_operations.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ashare/database/stock_data.db" beforeDir="false" afterPath="$PROJECT_DIR$/ashare/database/stock_data.db" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ashare/indicators/td9ma.py" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

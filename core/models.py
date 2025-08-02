@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+核心数据模型定义
+
+使用SQLAlchemy ORM定义数据模型，包括股票数据、自选股、分析结果等。
+同时提供数据传输对象（DTO）用于数据交换。
+"""
+
+from dataclasses import dataclass
+from datetime import datetime, date
+from typing import Optional, List, Dict, Any
+from enum import Enum
+
+from sqlalchemy import Column, Integer, String, Float, DateTime, Boolean, Text, Date, BigInteger, Index, DECIMAL
+from sqlalchemy.ext.declarative import declarative_base
+
+# 导入共享的Base
+try:
+    from config.database import Base
+except ImportError:
+    # 如果导入失败，创建本地Base（用于测试等场景）
+    Base = declarative_base()
+
+
+class MarketType(Enum):
+    """市场类型"""
+    CN = "cn"  # 中国A股
+    US = "us"  # 美国股市
+    HK = "hk"  # 香港股市
+
+
+class AnalysisType(Enum):
+    """分析类型"""
+    LIFTING_ZONE = "lifting_zone"
+    BIAS_MA = "bias_ma"
+    TD9_COUNT = "td9_count"
+    CUSTOM = "custom"
+
+
+# SQLAlchemy模型定义
+class DailyStockData(Base):
+    """日线股票数据表（SQLAlchemy模型）"""
+    __tablename__ = 'stock_data'
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    symbol = Column(String(20), nullable=False)
+    market = Column(String(10), nullable=False)
+    date = Column(Date, nullable=False)
+    open = Column(DECIMAL(15, 6))
+    high = Column(DECIMAL(15, 6))
+    low = Column(DECIMAL(15, 6))
+    close = Column(DECIMAL(15, 6), nullable=False)
+    volume = Column(BigInteger)
+    adj_close = Column(DECIMAL(15, 6))
+    turnover = Column(DECIMAL(20, 2))  # 成交额
+    created_at = Column(DateTime, default=datetime.now)
+    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
+    
+    # 创建复合唯一索引
+    __table_args__ = (
+        Index('idx_stock_symbol_market_date', 'symbol', 'market', 'date', unique=True),
+        Index('idx_stock_symbol_market', 'symbol', 'market'),
+        Index('idx_stock_date', 'date'),
+        Index('idx_stock_symbol_date', 'symbol', 'date'),
+    )
+    
+    def to_dict(self) -> Dict[str, Any]:
+        """转换为字典格式"""
+        return {
+            'id': self.id,
+            'symbol': self.symbol,
+            'market': self.market,
+            'date': self.date.isoformat() if self.date else None,
+            'open': float(self.open) if self.open else None,
+            'high': float(self.high) if self.high else None,
+            'low': float(self.low) if self.low else None,
+            'close': float(self.close) if self.close else None,
+            'volume': self.volume,
+            'adj_close': float(self.adj_close) if self.adj_close else None,
+            'turnover': float(self.turnover) if self.turnover else None,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'updated_at': self.updated_at.isoformat() if self.updated_at else None
+        }
+    
+    def __repr__(self):
+        return f"<StockData(symbol='{self.symbol}', market='{self.market}', date='{self.date}', close={self.close})>"
+
+
+class Watchlist(Base):
+    """自选股表（SQLAlchemy模型）"""
+    __tablename__ = 'watchlist'
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    symbol = Column(String(20), nullable=False)
+    name = Column(String(100), nullable=False)
+    market = Column(String(10), nullable=False)
+    source = Column(String(50), nullable=False)  # 数据来源
+    category = Column(String(50), default='default')  # 分类
+    notes = Column(Text)  # 备注
+    is_active = Column(Boolean, default=True)  # 是否激活
+    created_at = Column(DateTime, default=datetime.now)
+    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
+    
+    # 创建索引
+    __table_args__ = (
+        Index('idx_watchlist_symbol_market_source', 'symbol', 'market', 'source', unique=True),
+        Index('idx_watchlist_symbol_market', 'symbol', 'market'),
+        Index('idx_watchlist_source', 'source'),
+        Index('idx_watchlist_category', 'category'),
+    )
+    
+    def to_dict(self) -> Dict[str, Any]:
+        """转换为字典格式"""
+        return {
+            'id': self.id,
+            'symbol': self.symbol,
+            'name': self.name,
+            'market': self.market,
+            'source': self.source,
+            'category': self.category,
+            'notes': self.notes,
+            'is_active': self.is_active,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'updated_at': self.updated_at.isoformat() if self.updated_at else None
+        }
+    
+    def __repr__(self):
+        return f"<Watchlist(symbol='{self.symbol}', name='{self.name}', market='{self.market}')>"
+
+# 数据传输对象（DTO）
+@dataclass
+class DailyStockDataDTO:
+    """股票数据传输对象"""
+    symbol: str
+    market: str
+    date: str
+    open: float
+    high: float
+    low: float
+    close: float
+    volume: int
+    adj_close: Optional[float] = None
+    turnover: Optional[float] = None
+    
+    @classmethod
+    def from_model(cls, model: DailyStockData) -> 'DailyStockDataDTO':
+        """从SQLAlchemy模型创建DTO"""
+        return cls(
+            symbol=model.symbol,
+            market=model.market,
+            date=model.date.isoformat() if model.date else '',
+            open=float(model.open) if model.open else 0.0,
+            high=float(model.high) if model.high else 0.0,
+            low=float(model.low) if model.low else 0.0,
+            close=float(model.close) if model.close else 0.0,
+            volume=model.volume or 0,
+            adj_close=float(model.adj_close) if model.adj_close else None,
+            turnover=float(model.turnover) if model.turnover else None
+        )
+    
+    def to_model(self) -> DailyStockData:
+        """转换为SQLAlchemy模型"""
+        return DailyStockData(
+            symbol=self.symbol,
+            market=self.market,
+            date=datetime.strptime(self.date, '%Y-%m-%d').date() if self.date else None,
+            open=self.open,
+            high=self.high,
+            low=self.low,
+            close=self.close,
+            volume=self.volume,
+            adj_close=self.adj_close,
+            turnover=self.turnover
+        )
+
+
+@dataclass
+class WatchlistItemDTO:
+    """自选股项目传输对象"""
+    symbol: str
+    name: str
+    market: str
+    source: str
+    category: str = "default"
+    notes: Optional[str] = None
+    is_active: bool = True
+    
+    @classmethod
+    def from_model(cls, model: Watchlist) -> 'WatchlistItemDTO':
+        """从SQLAlchemy模型创建DTO"""
+        return cls(
+            symbol=model.symbol,
+            name=model.name,
+            market=model.market,
+            source=model.source,
+            category=model.category or "default",
+            notes=model.notes,
+            is_active=model.is_active
+        )
+    
+    def to_model(self) -> Watchlist:
+        """转换为SQLAlchemy模型"""
+        return Watchlist(
+            symbol=self.symbol,
+            name=self.name,
+            market=self.market,
+            source=self.source,
+            category=self.category,
+            notes=self.notes,
+            is_active=self.is_active
+        )
+
+
+@dataclass
+class QueryParams:
+    """查询参数"""
+    symbol: Optional[str] = None
+    market: Optional[str] = None
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+    limit: Optional[int] = None
+    offset: Optional[int] = None
+    order_by: str = 'date'
+    order_desc: bool = False

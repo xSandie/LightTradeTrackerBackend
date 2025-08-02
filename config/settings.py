@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+统一配置管理
+
+提供应用程序的所有配置项管理，包括数据库配置、API配置、缓存配置等。
+支持环境变量覆盖和多环境配置。
+"""
+
+import os
+from pathlib import Path
+from typing import Dict, Any, Optional
+from dataclasses import dataclass
+from enum import Enum
+
+
+class Environment(Enum):
+    """环境类型"""
+    DEVELOPMENT = "development"
+    TESTING = "testing"
+    PRODUCTION = "production"
+
+
+class MarketType(Enum):
+    """市场类型"""
+    CN = "cn"  # 中国A股
+    US = "us"  # 美国股市
+    HK = "hk"  # 香港股市
+
+
+@dataclass
+class DatabaseSettings:
+    """数据库配置"""
+    path: str
+    journal_mode: str = "WAL"
+    synchronous: str = "NORMAL"
+    cache_size: int = 10000
+    temp_store: str = "MEMORY"
+    mmap_size: int = 268435456  # 256MB
+    timeout: int = 30
+    check_same_thread: bool = False
+
+
+@dataclass
+class CacheSettings:
+    """缓存配置"""
+    type: str = "file"  # file, redis, memory
+    ttl: int = 3600  # 默认1小时
+    max_size: int = 1000  # 最大缓存条目数
+    directory: str = "data/cache"
+
+
+@dataclass
+class APISettings:
+    """API配置"""
+    timeout: int = 30
+    retry_times: int = 3
+    retry_delay: float = 1.0
+    user_agent: str = "StockAnalysis/1.0"
+    rate_limit: int = 100  # 每分钟请求数
+
+
+# @dataclass
+# class LoggingSettings:
+#     """日志配置"""
+#     level: str = "INFO"
+#     format: str = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+#     file_path: str = "data/logs/app.log"
+#     max_file_size: int = 10 * 1024 * 1024  # 10MB
+#     backup_count: int = 5
+#     console_output: bool = True
+
+
+class Settings:
+    """应用程序配置管理"""
+    
+    def __init__(self):
+        self.environment = self._get_environment()
+        self.debug = self._get_bool_env("DEBUG", self.environment == Environment.DEVELOPMENT)
+        
+        # 项目根目录
+        self.project_root = Path(__file__).parent.parent
+        
+        # 数据库配置
+        self.database = DatabaseSettings(
+            path=self._get_env("DB_PATH", "data/databases/stock_data.db"),
+            journal_mode=self._get_env("SQLITE_JOURNAL_MODE", "WAL"),
+            synchronous=self._get_env("SQLITE_SYNCHRONOUS", "NORMAL"),
+            cache_size=self._get_int_env("SQLITE_CACHE_SIZE", 10000),
+            temp_store=self._get_env("SQLITE_TEMP_STORE", "MEMORY"),
+            mmap_size=self._get_int_env("SQLITE_MMAP_SIZE", 268435456),
+            timeout=self._get_int_env("DB_TIMEOUT", 30),
+            check_same_thread=self._get_bool_env("DB_CHECK_SAME_THREAD", False)
+        )
+        
+        # # 缓存配置
+        # self.cache = CacheSettings(
+        #     type=self._get_env("CACHE_TYPE", "file"),
+        #     ttl=self._get_int_env("CACHE_TTL", 3600),
+        #     max_size=self._get_int_env("CACHE_MAX_SIZE", 1000),
+        #     directory=self._get_env("CACHE_DIR", "data/cache")
+        # )
+        
+        # # API配置
+        # self.api = APISettings(
+        #     timeout=self._get_int_env("API_TIMEOUT", 30),
+        #     retry_times=self._get_int_env("API_RETRY_TIMES", 3),
+        #     retry_delay=self._get_float_env("API_RETRY_DELAY", 1.0),
+        #     user_agent=self._get_env("API_USER_AGENT", "StockAnalysis/1.0"),
+        #     rate_limit=self._get_int_env("API_RATE_LIMIT", 100)
+        # )
+        
+        # # 日志配置
+        # self.logging = LoggingSettings(
+        #     level=self._get_env("LOG_LEVEL", "INFO"),
+        #     format=self._get_env("LOG_FORMAT", "%(asctime)s - %(name)s - %(levelname)s - %(message)s"),
+        #     file_path=self._get_env("LOG_FILE_PATH", "data/logs/app.log"),
+        #     max_file_size=self._get_int_env("LOG_MAX_FILE_SIZE", 10 * 1024 * 1024),
+        #     backup_count=self._get_int_env("LOG_BACKUP_COUNT", 5),
+        #     console_output=self._get_bool_env("LOG_CONSOLE_OUTPUT", True)
+        # )
+    
+    # 支持的市场配置
+    SUPPORTED_MARKETS = ["cn", "us", "hk"]
+    
+    # 市场配置
+    MARKET_CONFIGS = {
+        "cn": {
+            "name": "中国A股",
+            "timezone": "Asia/Shanghai",
+            "currency": "CNY",
+            "trading_hours": {"start": "09:30", "end": "15:00"},
+            "data_sources": ["tushare", "akshare", "yahoo"]
+        },
+        "us": {
+            "name": "美国股市",
+            "timezone": "America/New_York",
+            "currency": "USD",
+            "trading_hours": {"start": "09:30", "end": "16:00"},
+            "data_sources": ["yahoo", "alpha_vantage"]
+        },
+        "hk": {
+            "name": "香港股市",
+            "timezone": "Asia/Hong_Kong",
+            "currency": "HKD",
+            "trading_hours": {"start": "09:30", "end": "16:00"},
+            "data_sources": ["yahoo", "futu"]
+        }
+    }
+    
+    @classmethod
+    def get_market_config(cls, market: str) -> Dict[str, Any]:
+        """获取市场配置"""
+        return cls.MARKET_CONFIGS.get(market, {})
+    
+    @classmethod
+    def validate_market(cls, market: str) -> bool:
+        """验证市场代码"""
+        return market in cls.SUPPORTED_MARKETS
+    
+    def get_data_path(self, *paths) -> Path:
+        """获取数据路径"""
+        base_path = self.project_root / "data"
+        return base_path.joinpath(*paths)
+    
+    def get_absolute_path(self, relative_path: str) -> Path:
+        """获取绝对路径"""
+        if os.path.isabs(relative_path):
+            return Path(relative_path)
+        return self.project_root / relative_path
+    
+    def _get_environment(self) -> Environment:
+        """获取当前环境"""
+        env_str = os.getenv("ENVIRONMENT", "development").lower()
+        try:
+            return Environment(env_str)
+        except ValueError:
+            return Environment.DEVELOPMENT
+    
+    def _get_env(self, key: str, default: str = "") -> str:
+        """获取环境变量"""
+        return os.getenv(key, default)
+    
+    def _get_int_env(self, key: str, default: int = 0) -> int:
+        """获取整数环境变量"""
+        try:
+            return int(os.getenv(key, str(default)))
+        except ValueError:
+            return default
+    
+    def _get_float_env(self, key: str, default: float = 0.0) -> float:
+        """获取浮点数环境变量"""
+        try:
+            return float(os.getenv(key, str(default)))
+        except ValueError:
+            return default
+    
+    def _get_bool_env(self, key: str, default: bool = False) -> bool:
+        """获取布尔环境变量"""
+        value = os.getenv(key, "").lower()
+        if value in ("true", "1", "yes", "on"):
+            return True
+        elif value in ("false", "0", "no", "off"):
+            return False
+        return default
+    
+    def to_dict(self) -> Dict[str, Any]:
+        """转换为字典格式"""
+        return {
+            "environment": self.environment.value,
+            "debug": self.debug,
+            "project_root": str(self.project_root),
+            "database": {
+                "path": self.database.path,
+                "journal_mode": self.database.journal_mode,
+                "synchronous": self.database.synchronous,
+                "cache_size": self.database.cache_size,
+                "temp_store": self.database.temp_store,
+                "mmap_size": self.database.mmap_size,
+                "timeout": self.database.timeout,
+                "check_same_thread": self.database.check_same_thread
+            },
+            "cache": {
+                "type": self.cache.type,
+                "ttl": self.cache.ttl,
+                "max_size": self.cache.max_size,
+                "directory": self.cache.directory
+            },
+            "api": {
+                "timeout": self.api.timeout,
+                "retry_times": self.api.retry_times,
+                "retry_delay": self.api.retry_delay,
+                "user_agent": self.api.user_agent,
+                "rate_limit": self.api.rate_limit
+            },
+            "logging": {
+                "level": self.logging.level,
+                "format": self.logging.format,
+                "file_path": self.logging.file_path,
+                "max_file_size": self.logging.max_file_size,
+                "backup_count": self.logging.backup_count,
+                "console_output": self.logging.console_output
+            }
+        }
+
+
+# 全局配置实例
+settings = Settings()
