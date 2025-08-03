@@ -76,6 +76,7 @@ class DatabaseManager:
         self.session_factory = sessionmaker(
             bind=self.engine,
             autocommit=False,
+            expire_on_commit=False,  # 只要在Session 关闭 / 对象被驱逐后还去访问未加载或已过期的属性，就会出现此错误。常见的修复思路是：要么让 Session 活得更久，要么在关闭前把数据一次性加载完，或者干脆禁用 expire_on_commit。expire_on_commit=False 让对象“记住”提交前的状态，读写方便，但如果 Session 和对象要活得久、要跨事务/线程/请求，就得自己负责刷新与一致性；否则默认为 True 更安全。
             autoflush=False
         )
         

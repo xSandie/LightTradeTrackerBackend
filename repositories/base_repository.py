@@ -40,23 +40,15 @@ class BaseRepository(Generic[T], ABC):
     @contextmanager
     def get_session(self):
         """获取数据库会话的上下文管理器"""
-        session = None
         try:
-            session = self.db_manager.get_session()
-            yield session
+            with self.db_manager.get_session() as session:
+                yield session
         except SQLAlchemyError as e:
-            if session:
-                session.rollback()
             self.logger.error(f"Database session error: {e}")
             raise DatabaseError(f"Database session error: {str(e)}") from e
         except Exception as e:
-            if session:
-                session.rollback()
             self.logger.error(f"Unexpected error in database session: {e}")
             raise RepositoryError(f"Unexpected error: {str(e)}") from e
-        finally:
-            if session:
-                session.close()
     
     def create(self, entity: T) -> T:
         """创建实体"""
@@ -100,7 +92,7 @@ class BaseRepository(Generic[T], ABC):
                 
                 entities = query.all()
                 self.logger.debug(f"Retrieved {len(entities)} entities")
-                return entities
+            return entities
         except SQLAlchemyError as e:
             self.logger.error(f"Database error getting all entities: {e}")
             raise DatabaseQueryError(f"Failed to get all entities: {str(e)}") from e

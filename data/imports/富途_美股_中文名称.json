@@ -1,0 +1,1332 @@
+[
+  {
+    "code": ".DJI",
+    "name": "道琼斯工业平均指数",
+    "market": "en"
+  },
+  {
+    "code": ".IXIC",
+    "name": "纳斯达克综合指数",
+    "market": "en"
+  },
+  {
+    "code": ".RUT",
+    "name": "罗素 2000 指数",
+    "market": "en"
+  },
+  {
+    "code": ".SPX",
+    "name": "标普 500 指数",
+    "market": "en"
+  },
+  {
+    "code": "AAL",
+    "name": "美国航空集团公司",
+    "market": "en"
+  },
+  {
+    "code": "AAPL",
+    "name": "苹果公司",
+    "market": "en"
+  },
+  {
+    "code": "AAPX",
+    "name": "T‑Rex 2 倍多头苹果每日目标 ETF",
+    "market": "en"
+  },
+  {
+    "code": "ABNB",
+    "name": "爱彼迎公司",
+    "market": "en"
+  },
+  {
+    "code": "ADBE",
+    "name": "Adobe 公司",
+    "market": "en"
+  },
+  {
+    "code": "ADM",
+    "name": "阿彻·丹尼尔斯‑米德兰公司",
+    "market": "en"
+  },
+  {
+    "code": "ADP",
+    "name": "自动数据处理公司",
+    "market": "en"
+  },
+  {
+    "code": "AEP",
+    "name": "美国电力公司",
+    "market": "en"
+  },
+  {
+    "code": "AG",
+    "name": "First Majestic 银矿公司",
+    "market": "en"
+  },
+  {
+    "code": "AGIO",
+    "name": "Agios 药业公司",
+    "market": "en"
+  },
+  {
+    "code": "AIXI",
+    "name": "小 i 机器人公司",
+    "market": "en"
+  },
+  {
+    "code": "ALAB",
+    "name": "Astera Labs 公司",
+    "market": "en"
+  },
+  {
+    "code": "AMC",
+    "name": "AMC 娱乐控股公司",
+    "market": "en"
+  },
+  {
+    "code": "AMD",
+    "name": "超微半导体公司",
+    "market": "en"
+  },
+  {
+    "code": "AMZN",
+    "name": "亚马逊公司",
+    "market": "en"
+  },
+  {
+    "code": "APA",
+    "name": "APA 公司",
+    "market": "en"
+  },
+  {
+    "code": "ARM",
+    "name": "ARM 控股公司",
+    "market": "en"
+  },
+  {
+    "code": "ASMG",
+    "name": "2 倍做多 ASML 日内 ETF",
+    "market": "en"
+  },
+  {
+    "code": "ASML",
+    "name": "艾司摩尔控股公司",
+    "market": "en"
+  },
+  {
+    "code": "ASTS",
+    "name": "AST SpaceMobile 公司",
+    "market": "en"
+  },
+  {
+    "code": "ATAI",
+    "name": "ATAI 生命科学公司",
+    "market": "en"
+  },
+  {
+    "code": "AVAV",
+    "name": "AeroVironment 公司",
+    "market": "en"
+  },
+  {
+    "code": "AXP",
+    "name": "美国运通公司",
+    "market": "en"
+  },
+  {
+    "code": "BA",
+    "name": "波音公司",
+    "market": "en"
+  },
+  {
+    "code": "BABA",
+    "name": "阿里巴巴集团",
+    "market": "en"
+  },
+  {
+    "code": "BB",
+    "name": "黑莓有限公司",
+    "market": "en"
+  },
+  {
+    "code": "BEKE",
+    "name": "贝壳找房控股有限公司",
+    "market": "en"
+  },
+  {
+    "code": "BIDU",
+    "name": "百度公司",
+    "market": "en"
+  },
+  {
+    "code": "BILL",
+    "name": "Bill.com 公司",
+    "market": "en"
+  },
+  {
+    "code": "BKKT",
+    "name": "Bakkt 控股公司",
+    "market": "en"
+  },
+  {
+    "code": "BLK",
+    "name": "贝莱德公司",
+    "market": "en"
+  },
+  {
+    "code": "BOAT",
+    "name": "SonicShares 全球航运 ETF",
+    "market": "en"
+  },
+  {
+    "code": "BOF",
+    "name": "BranchOut Food 公司",
+    "market": "en"
+  },
+  {
+    "code": "BTBT",
+    "name": "Bit Digital 公司",
+    "market": "en"
+  },
+  {
+    "code": "BTU",
+    "name": "Peabody Energy 公司",
+    "market": "en"
+  },
+  {
+    "code": "BWXT",
+    "name": "BWX 科技公司",
+    "market": "en"
+  },
+  {
+    "code": "C",
+    "name": "花旗集团公司",
+    "market": "en"
+  },
+  {
+    "code": "CEG",
+    "name": "星座能源公司",
+    "market": "en"
+  },
+  {
+    "code": "CERT",
+    "name": "Certara 公司",
+    "market": "en"
+  },
+  {
+    "code": "CHAU",
+    "name": "2 倍做多 CSI 300 中国 A 股日 ETF",
+    "market": "en"
+  },
+  {
+    "code": "CHYM",
+    "name": "Chime 金融公司",
+    "market": "en"
+  },
+  {
+    "code": "CIBR",
+    "name": "First Trust 纳斯达克网络安全 ETF",
+    "market": "en"
+  },
+  {
+    "code": "CLSK",
+    "name": "CleanSpark 公司",
+    "market": "en"
+  },
+  {
+    "code": "CNR",
+    "name": "Core 自然资源公司",
+    "market": "en"
+  },
+  {
+    "code": "COIN",
+    "name": "Coinbase Global 公司",
+    "market": "en"
+  },
+  {
+    "code": "COR",
+    "name": "Cencora 公司",
+    "market": "en"
+  },
+  {
+    "code": "COST",
+    "name": "好市多公司",
+    "market": "en"
+  },
+  {
+    "code": "CRCL",
+    "name": "Circle Internet 集团",
+    "market": "en"
+  },
+  {
+    "code": "CRM",
+    "name": "Salesforce 公司",
+    "market": "en"
+  },
+  {
+    "code": "CROX",
+    "name": "Crocs 公司",
+    "market": "en"
+  },
+  {
+    "code": "CRVW",
+    "name": "CareView 通讯公司",
+    "market": "en"
+  },
+  {
+    "code": "CSCO",
+    "name": "思科系统公司",
+    "market": "en"
+  },
+  {
+    "code": "CVX",
+    "name": "雪佛龙公司",
+    "market": "en"
+  },
+  {
+    "code": "CYN",
+    "name": "Cyngn 公司",
+    "market": "en"
+  },
+  {
+    "code": "DAL",
+    "name": "达美航空公司",
+    "market": "en"
+  },
+  {
+    "code": "DASH",
+    "name": "DoorDash 公司",
+    "market": "en"
+  },
+  {
+    "code": "DB",
+    "name": "德意志银行股份公司",
+    "market": "en"
+  },
+  {
+    "code": "DBX",
+    "name": "Dropbox 公司",
+    "market": "en"
+  },
+  {
+    "code": "DD",
+    "name": "杜邦公司",
+    "market": "en"
+  },
+  {
+    "code": "DDC",
+    "name": "DDC Enterprise 有限公司",
+    "market": "en"
+  },
+  {
+    "code": "DELL",
+    "name": "戴尔科技公司",
+    "market": "en"
+  },
+  {
+    "code": "DIS",
+    "name": "华特迪士尼公司",
+    "market": "en"
+  },
+  {
+    "code": "DJT",
+    "name": "特朗普媒体科技集团股份公司",
+    "market": "en"
+  },
+  {
+    "code": "DKNG",
+    "name": "DraftKings 公司",
+    "market": "en"
+  },
+  {
+    "code": "DPZ",
+    "name": "达美乐披萨公司",
+    "market": "en"
+  },
+  {
+    "code": "DTRUY",
+    "name": "戴姆勒卡车控股公司",
+    "market": "en"
+  },
+  {
+    "code": "DXYZ",
+    "name": "Destiny Tech100 公司",
+    "market": "en"
+  },
+  {
+    "code": "EA",
+    "name": "艺电公司",
+    "market": "en"
+  },
+  {
+    "code": "EADSY",
+    "name": "空中客车 SE 公司",
+    "market": "en"
+  },
+  {
+    "code": "EBAY",
+    "name": "eBay 公司",
+    "market": "en"
+  },
+  {
+    "code": "ESLT",
+    "name": "Elbit Systems 公司",
+    "market": "en"
+  },
+  {
+    "code": "FDX",
+    "name": "联邦快递公司",
+    "market": "en"
+  },
+  {
+    "code": "FIG",
+    "name": "Figma 公司",
+    "market": "en"
+  },
+  {
+    "code": "FMCC",
+    "name": "房利美公司",
+    "market": "en"
+  },
+  {
+    "code": "FNMA",
+    "name": "房地美公司",
+    "market": "en"
+  },
+  {
+    "code": "FOR",
+    "name": "Forestar 集团公司",
+    "market": "en"
+  },
+  {
+    "code": "FUTU",
+    "name": "富途控股有限公司",
+    "market": "en"
+  },
+  {
+    "code": "GD",
+    "name": "通用动力公司",
+    "market": "en"
+  },
+  {
+    "code": "GDS",
+    "name": "GDS 控股有限公司",
+    "market": "en"
+  },
+  {
+    "code": "GEV",
+    "name": "GE Vernova 公司",
+    "market": "en"
+  },
+  {
+    "code": "GLW",
+    "name": "康宁公司",
+    "market": "en"
+  },
+  {
+    "code": "GLXY",
+    "name": "Galaxy Digital 公司",
+    "market": "en"
+  },
+  {
+    "code": "GM",
+    "name": "通用汽车公司",
+    "market": "en"
+  },
+  {
+    "code": "GOOG",
+    "name": "谷歌母公司（Alphabet）公司",
+    "market": "en"
+  },
+  {
+    "code": "GOOGL",
+    "name": "谷歌母公司（Alphabet）公司",
+    "market": "en"
+  },
+  {
+    "code": "HESAY",
+    "name": "爱马仕国际股份公司",
+    "market": "en"
+  },
+  {
+    "code": "HIMS",
+    "name": "Hims & Hers 健康公司",
+    "market": "en"
+  },
+  {
+    "code": "HON",
+    "name": "霍尼韦尔国际公司",
+    "market": "en"
+  },
+  {
+    "code": "HOOD",
+    "name": "Robinhood 公司",
+    "market": "en"
+  },
+  {
+    "code": "HPQ",
+    "name": "惠普公司",
+    "market": "en"
+  },
+  {
+    "code": "HSAI",
+    "name": "禾赛科技集团公司",
+    "market": "en"
+  },
+  {
+    "code": "HUSA",
+    "name": "休斯顿美国能源公司",
+    "market": "en"
+  },
+  {
+    "code": "IBKR",
+    "name": "盈透证券集团有限公司",
+    "market": "en"
+  },
+  {
+    "code": "IBM",
+    "name": "国际商业机器公司",
+    "market": "en"
+  },
+  {
+    "code": "IBOT",
+    "name": "VanEck 机器人 ETF",
+    "market": "en"
+  },
+  {
+    "code": "IFNNY",
+    "name": "英飞凌科技公司",
+    "market": "en"
+  },
+  {
+    "code": "INTC",
+    "name": "英特尔公司",
+    "market": "en"
+  },
+  {
+    "code": "INTU",
+    "name": "英拓科技公司",
+    "market": "en"
+  },
+  {
+    "code": "JBLU",
+    "name": "捷蓝航空公司",
+    "market": "en"
+  },
+  {
+    "code": "JD",
+    "name": "京东集团",
+    "market": "en"
+  },
+  {
+    "code": "JKS",
+    "name": "锦浪科技公司",
+    "market": "en"
+  },
+  {
+    "code": "JNJ",
+    "name": "强生公司",
+    "market": "en"
+  },
+  {
+    "code": "JOBY",
+    "name": "Joby Aviation 公司",
+    "market": "en"
+  },
+  {
+    "code": "KB",
+    "name": "KB 金融集团有限公司",
+    "market": "en"
+  },
+  {
+    "code": "KO",
+    "name": "可口可乐公司",
+    "market": "en"
+  },
+  {
+    "code": "KPDD",
+    "name": "克雷恩 2 倍做多 PDD 日 ETF",
+    "market": "en"
+  },
+  {
+    "code": "KTOS",
+    "name": "Kratos 防卫与安全解决方案公司",
+    "market": "en"
+  },
+  {
+    "code": "KULR",
+    "name": "KULR 科技集团公司",
+    "market": "en"
+  },
+  {
+    "code": "LCID",
+    "name": "Lucid 集团公司",
+    "market": "en"
+  },
+  {
+    "code": "LEU",
+    "name": "Centrus 能源公司",
+    "market": "en"
+  },
+  {
+    "code": "LHX",
+    "name": "L3Harris 科技公司",
+    "market": "en"
+  },
+  {
+    "code": "LI",
+    "name": "理想汽车公司",
+    "market": "en"
+  },
+  {
+    "code": "LIST2999",
+    "name": "巴菲特持仓",
+    "market": "en"
+  },
+  {
+    "code": "LLY",
+    "name": "礼来公司",
+    "market": "en"
+  },
+  {
+    "code": "LMAT",
+    "name": "LeMaitre Vascular 公司",
+    "market": "en"
+  },
+  {
+    "code": "LMND",
+    "name": "Lemonade 保险公司",
+    "market": "en"
+  },
+  {
+    "code": "LMT",
+    "name": "洛克希德·马丁公司",
+    "market": "en"
+  },
+  {
+    "code": "LPL",
+    "name": "LG 显示公司",
+    "market": "en"
+  },
+  {
+    "code": "LUV",
+    "name": "西南航空公司",
+    "market": "en"
+  },
+  {
+    "code": "LVMUY",
+    "name": "LVMH 集团（酩悦轩尼诗路威登）公司",
+    "market": "en"
+  },
+  {
+    "code": "MA",
+    "name": "万事达卡公司",
+    "market": "en"
+  },
+  {
+    "code": "MARA",
+    "name": "MARA 数字控股公司",
+    "market": "en"
+  },
+  {
+    "code": "MBLY",
+    "name": "Mobileye 公司",
+    "market": "en"
+  },
+  {
+    "code": "MCD",
+    "name": "麦当劳公司",
+    "market": "en"
+  },
+  {
+    "code": "META",
+    "name": "Meta 平台公司",
+    "market": "en"
+  },
+  {
+    "code": "MMM",
+    "name": "3M 公司",
+    "market": "en"
+  },
+  {
+    "code": "MNST",
+    "name": "怪兽饮料公司",
+    "market": "en"
+  },
+  {
+    "code": "MP",
+    "name": "MP 材料公司",
+    "market": "en"
+  },
+  {
+    "code": "MRAL",
+    "name": "GraniteShares 2 倍多头 MARA 日 ETF",
+    "market": "en"
+  },
+  {
+    "code": "MRK",
+    "name": "默克公司",
+    "market": "en"
+  },
+  {
+    "code": "MRVL",
+    "name": "Marvell 科技公司",
+    "market": "en"
+  },
+  {
+    "code": "MSFT",
+    "name": "微软公司",
+    "market": "en"
+  },
+  {
+    "code": "MSTR",
+    "name": "MicroStrategy 公司",
+    "market": "en"
+  },
+  {
+    "code": "MTC",
+    "name": "MMTec 公司",
+    "market": "en"
+  },
+  {
+    "code": "MU",
+    "name": "美光科技公司",
+    "market": "en"
+  },
+  {
+    "code": "NBIS",
+    "name": "Nebius 集团公司",
+    "market": "en"
+  },
+  {
+    "code": "NEM",
+    "name": "纽蒙特公司",
+    "market": "en"
+  },
+  {
+    "code": "NET",
+    "name": "Cloudflare 公司",
+    "market": "en"
+  },
+  {
+    "code": "NFLX",
+    "name": "Netflix 公司",
+    "market": "en"
+  },
+  {
+    "code": "NIO",
+    "name": "蔚来汽车公司",
+    "market": "en"
+  },
+  {
+    "code": "NJDCY",
+    "name": "尼得科株式会社",
+    "market": "en"
+  },
+  {
+    "code": "NKE",
+    "name": "耐克公司",
+    "market": "en"
+  },
+  {
+    "code": "NKTR",
+    "name": "Nektar Therapeutics 公司",
+    "market": "en"
+  },
+  {
+    "code": "NLR",
+    "name": "VanEck 铀与核能 ETF",
+    "market": "en"
+  },
+  {
+    "code": "NNE",
+    "name": "NANO 核能公司",
+    "market": "en"
+  },
+  {
+    "code": "NOC",
+    "name": "诺斯罗普·格鲁曼公司",
+    "market": "en"
+  },
+  {
+    "code": "NOK",
+    "name": "诺基亚公司",
+    "market": "en"
+  },
+  {
+    "code": "NQmain",
+    "name": "纳斯达克 100 指数",
+    "market": "en"
+  },
+  {
+    "code": "NSRGY",
+    "name": "雀巢公司",
+    "market": "en"
+  },
+  {
+    "code": "NVAX",
+    "name": "诺瓦瓦克斯公司",
+    "market": "en"
+  },
+  {
+    "code": "NVDA",
+    "name": "英伟达公司",
+    "market": "en"
+  },
+  {
+    "code": "NVO",
+    "name": "诺和诺德公司",
+    "market": "en"
+  },
+  {
+    "code": "OKLO",
+    "name": "Oklo 公司",
+    "market": "en"
+  },
+  {
+    "code": "OPTT",
+    "name": "海洋动力科技公司",
+    "market": "en"
+  },
+  {
+    "code": "OSCR",
+    "name": "Oscar 健康公司",
+    "market": "en"
+  },
+  {
+    "code": "OST",
+    "name": "Ostin 科技集团公司",
+    "market": "en"
+  },
+  {
+    "code": "OXY",
+    "name": "西方石油公司",
+    "market": "en"
+  },
+  {
+    "code": "PCRFY",
+    "name": "松下公司（ADR）",
+    "market": "en"
+  },
+  {
+    "code": "PDD",
+    "name": "PDD 控股公司",
+    "market": "en"
+  },
+  {
+    "code": "PEP",
+    "name": "百事公司",
+    "market": "en"
+  },
+  {
+    "code": "PG",
+    "name": "宝洁公司",
+    "market": "en"
+  },
+  {
+    "code": "PHG",
+    "name": "飞利浦公司",
+    "market": "en"
+  },
+  {
+    "code": "PINS",
+    "name": "Pinterest 公司",
+    "market": "en"
+  },
+  {
+    "code": "PL",
+    "name": "Planet Labs 公司",
+    "market": "en"
+  },
+  {
+    "code": "PLD",
+    "name": "Prologis 公司",
+    "market": "en"
+  },
+  {
+    "code": "PLTR",
+    "name": "Palantir 公司",
+    "market": "en"
+  },
+  {
+    "code": "PLUG",
+    "name": "Plug Power 公司",
+    "market": "en"
+  },
+  {
+    "code": "PNDRY",
+    "name": "Pandora 公司",
+    "market": "en"
+  },
+  {
+    "code": "PPRUY",
+    "name": "开云集团公司",
+    "market": "en"
+  },
+  {
+    "code": "PSN",
+    "name": "Parsons 公司",
+    "market": "en"
+  },
+  {
+    "code": "PYPL",
+    "name": "PayPal 公司",
+    "market": "en"
+  },
+  {
+    "code": "QCOM",
+    "name": "高通公司",
+    "market": "en"
+  },
+  {
+    "code": "QQQ",
+    "name": "景顺 QQQ 信托基金",
+    "market": "en"
+  },
+  {
+    "code": "QS",
+    "name": "QuantumScape 公司",
+    "market": "en"
+  },
+  {
+    "code": "QSI",
+    "name": "Quantum‑Si 公司",
+    "market": "en"
+  },
+  {
+    "code": "QUBT",
+    "name": "Quantum Computing 公司",
+    "market": "en"
+  },
+  {
+    "code": "RBLX",
+    "name": "Roblox 公司",
+    "market": "en"
+  },
+  {
+    "code": "RBRK",
+    "name": "Rubrik 公司",
+    "market": "en"
+  },
+  {
+    "code": "RCAT",
+    "name": "Red Cat Holdings 公司",
+    "market": "en"
+  },
+  {
+    "code": "RDDT",
+    "name": "Reddit 公司",
+    "market": "en"
+  },
+  {
+    "code": "REM",
+    "name": "iShares 抵押房地产 ETF",
+    "market": "en"
+  },
+  {
+    "code": "RGC",
+    "name": "Regencell 生物科技控股有限公司",
+    "market": "en"
+  },
+  {
+    "code": "RGTI",
+    "name": "Rigetti Computing 公司",
+    "market": "en"
+  },
+  {
+    "code": "RIOT",
+    "name": "Riot 平台公司",
+    "market": "en"
+  },
+  {
+    "code": "RIOX",
+    "name": "Defiance 2 倍多头 RIOT 日 ETF",
+    "market": "en"
+  },
+  {
+    "code": "RKLB",
+    "name": "Rocket Lab 公司",
+    "market": "en"
+  },
+  {
+    "code": "RKLX",
+    "name": "Defiance 2 倍多头 RKLB 日 ETF",
+    "market": "en"
+  },
+  {
+    "code": "ROHCY",
+    "name": "罗姆株式会社",
+    "market": "en"
+  },
+  {
+    "code": "ROOT",
+    "name": "Root 公司",
+    "market": "en"
+  },
+  {
+    "code": "RTX",
+    "name": "RTX 公司",
+    "market": "en"
+  },
+  {
+    "code": "RXRX",
+    "name": "Recursion 药业公司",
+    "market": "en"
+  },
+  {
+    "code": "RYCEY",
+    "name": "劳斯莱斯控股公司",
+    "market": "en"
+  },
+  {
+    "code": "SAP",
+    "name": "SAP 公司",
+    "market": "en"
+  },
+  {
+    "code": "SATS",
+    "name": "EchoStar 公司",
+    "market": "en"
+  },
+  {
+    "code": "SBET",
+    "name": "SharpLink Gaming 公司",
+    "market": "en"
+  },
+  {
+    "code": "SBUX",
+    "name": "星巴克公司",
+    "market": "en"
+  },
+  {
+    "code": "SERV",
+    "name": "Serve Robotics 公司",
+    "market": "en"
+  },
+  {
+    "code": "SES",
+    "name": "SES AI 公司",
+    "market": "en"
+  },
+  {
+    "code": "SHCAY",
+    "name": "夏普公司",
+    "market": "en"
+  },
+  {
+    "code": "SHOP",
+    "name": "Shopify 公司",
+    "market": "en"
+  },
+  {
+    "code": "SIEGY",
+    "name": "西门子股份公司",
+    "market": "en"
+  },
+  {
+    "code": "SKYY",
+    "name": "First Trust 云计算 ETF",
+    "market": "en"
+  },
+  {
+    "code": "SLDP",
+    "name": "Solid Power 公司",
+    "market": "en"
+  },
+  {
+    "code": "SLQT",
+    "name": "SelectQuote 公司",
+    "market": "en"
+  },
+  {
+    "code": "SMCI",
+    "name": "超微计算机公司",
+    "market": "en"
+  },
+  {
+    "code": "SMH",
+    "name": "VanEck 半导体 ETF",
+    "market": "en"
+  },
+  {
+    "code": "SMR",
+    "name": "NuScale 能源公司",
+    "market": "en"
+  },
+  {
+    "code": "SNOW",
+    "name": "Snowflake 公司",
+    "market": "en"
+  },
+  {
+    "code": "SOFI",
+    "name": "SoFi 科技公司",
+    "market": "en"
+  },
+  {
+    "code": "SONY",
+    "name": "索尼集团公司",
+    "market": "en"
+  },
+  {
+    "code": "SOUN",
+    "name": "SoundHound AI 公司",
+    "market": "en"
+  },
+  {
+    "code": "SOXL",
+    "name": "Direxion 日半导体 3 倍做多 ETF",
+    "market": "en"
+  },
+  {
+    "code": "SOXX",
+    "name": "iShares 半导体 ETF",
+    "market": "en"
+  },
+  {
+    "code": "SPOT",
+    "name": "Spotify 公司",
+    "market": "en"
+  },
+  {
+    "code": "SPY",
+    "name": "SPDR 标普 500 ETF",
+    "market": "en"
+  },
+  {
+    "code": "SRRK",
+    "name": "Scholar Rock 公司",
+    "market": "en"
+  },
+  {
+    "code": "SRVR",
+    "name": "Pacer 基础设施房地产 SCTR ETF",
+    "market": "en"
+  },
+  {
+    "code": "STM",
+    "name": "意法半导体公司",
+    "market": "en"
+  },
+  {
+    "code": "STX",
+    "name": "希捷科技公司",
+    "market": "en"
+  },
+  {
+    "code": "T",
+    "name": "AT&T 公司",
+    "market": "en"
+  },
+  {
+    "code": "TCEHY",
+    "name": "腾讯控股有限公司",
+    "market": "en"
+  },
+  {
+    "code": "TEM",
+    "name": "Tempus AI 公司",
+    "market": "en"
+  },
+  {
+    "code": "TIGR",
+    "name": "老虎证券控股有限公司",
+    "market": "en"
+  },
+  {
+    "code": "TMDX",
+    "name": "TransMedics 公司",
+    "market": "en"
+  },
+  {
+    "code": "TME",
+    "name": "腾讯音乐娱乐集团",
+    "market": "en"
+  },
+  {
+    "code": "TMUS",
+    "name": "T‑Mobile 美国公司",
+    "market": "en"
+  },
+  {
+    "code": "TOVX",
+    "name": "Theriva Biologics 公司",
+    "market": "en"
+  },
+  {
+    "code": "TRON",
+    "name": "Tron 公司",
+    "market": "en"
+  },
+  {
+    "code": "TSLA",
+    "name": "特斯拉公司",
+    "market": "en"
+  },
+  {
+    "code": "TSLL",
+    "name": "Direxion 日 TSLA 2 倍做多 ETF",
+    "market": "en"
+  },
+  {
+    "code": "TSM",
+    "name": "台积电公司",
+    "market": "en"
+  },
+  {
+    "code": "TSMU",
+    "name": "GraniteShares TSM 2 倍多头日 ETF",
+    "market": "en"
+  },
+  {
+    "code": "TXN",
+    "name": "德州仪器公司",
+    "market": "en"
+  },
+  {
+    "code": "U",
+    "name": "Unity 软件公司",
+    "market": "en"
+  },
+  {
+    "code": "UBER",
+    "name": "Uber 技术公司",
+    "market": "en"
+  },
+  {
+    "code": "UBS",
+    "name": "瑞银集团公司",
+    "market": "en"
+  },
+  {
+    "code": "UEC",
+    "name": "Uranium Energy 公司",
+    "market": "en"
+  },
+  {
+    "code": "UL",
+    "name": "联合利华公司",
+    "market": "en"
+  },
+  {
+    "code": "UNH",
+    "name": "联合健康集团公司",
+    "market": "en"
+  },
+  {
+    "code": "URA",
+    "name": "Global X 铀 ETF",
+    "market": "en"
+  },
+  {
+    "code": "URNM",
+    "name": "Sprott 铀矿公司 ETF",
+    "market": "en"
+  },
+  {
+    "code": "UVIX",
+    "name": "2 倍做多 VIX 期货 ETF",
+    "market": "en"
+  },
+  {
+    "code": "UVV",
+    "name": "Universal 公司",
+    "market": "en"
+  },
+  {
+    "code": "V",
+    "name": "Visa 公司",
+    "market": "en"
+  },
+  {
+    "code": "VAPE",
+    "name": "CEA Industries 公司",
+    "market": "en"
+  },
+  {
+    "code": "VG",
+    "name": "Venture Global 公司",
+    "market": "en"
+  },
+  {
+    "code": "VNQ",
+    "name": "Vanguard 房地产指数基金 ETF",
+    "market": "en"
+  },
+  {
+    "code": "VRSN",
+    "name": "VeriSign 公司",
+    "market": "en"
+  },
+  {
+    "code": "VST",
+    "name": "Vistra 公司",
+    "market": "en"
+  },
+  {
+    "code": "WFC",
+    "name": "富国银行公司",
+    "market": "en"
+  },
+  {
+    "code": "WING",
+    "name": "Wingstop 公司",
+    "market": "en"
+  },
+  {
+    "code": "WMT",
+    "name": "沃尔玛公司",
+    "market": "en"
+  },
+  {
+    "code": "WTM",
+    "name": "White Mountains 保险集团有限公司",
+    "market": "en"
+  },
+  {
+    "code": "XLE",
+    "name": "能源精选板块 SPDR 基金",
+    "market": "en"
+  },
+  {
+    "code": "XLV",
+    "name": "医疗保健精选板块 SPDR 基金",
+    "market": "en"
+  },
+  {
+    "code": "XLY",
+    "name": "非必需消费品精选板块 SPDR 基金",
+    "market": "en"
+  },
+  {
+    "code": "XYZ",
+    "name": "Block 公司",
+    "market": "en"
+  },
+  {
+    "code": "YANG",
+    "name": "Direxion 日富时中国 3 倍做空 ETF",
+    "market": "en"
+  },
+  {
+    "code": "YHC",
+    "name": "LQR House 公司",
+    "market": "en"
+  },
+  {
+    "code": "YINN",
+    "name": "Direxion 日富时中国 3 倍做多 ETF",
+    "market": "en"
+  },
+  {
+    "code": "YUMC",
+    "name": "必胜中国控股有限公司",
+    "market": "en"
+  },
+  {
+    "code": "ZK",
+    "name": "ZEEKR 智能科技控股有限公司",
+    "market": "en"
+  }
+]

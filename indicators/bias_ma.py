@@ -1,44 +1,58 @@
-import akshare as ak
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+股票价格偏离均线分析模块
+
+提供股票价格相对于移动平均线的偏离分析功能，包括：
+- 正负偏离的统计分析
+- 偏离持续时间分析
+- 当前偏离状态分析
+"""
+
 import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta
 import sys
 import os
 
-# 处理相对导入和直接运行的兼容性
-try:
-    from ..utils import round_to_2_decimal, get_stock_data_with_info, format_stock_display
-except ImportError:
-    # 直接运行时使用绝对路径导入
-    sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'database'))
-    from db_operations import clear_cache, get_cache_info
-    sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'utils'))
-    from format_utils import round_to_2_decimal
-    from smart_data_manager import get_stock_data_with_info
-    from stock_info import format_stock_display
+# 添加项目根目录到路径
+project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+sys.path.insert(0, project_root)
+
+from config.database import db_manager
+from repositories.stock_repository import DailyStockRepository
+from utils.format_utils import round_to_2_decimal
+from utils.stock_info import get_stock_name, format_stock_display
+from utils.data_fetcher import fetch_stock_data, get_stock_data_smart
 
 # 获取指定股票，指定日期范围内，价格偏离指定ma均线的正平均值最大值，负平均值最大值，目前偏离值。
 
 
 
+
 def get_deviation_analysis(symbol, market='us', ma_n=20, start_date=None, end_date=None):
     """
-    symbol: 股票代码（A股 000001，港股 00700，美股 AAPL/TSLA/BRK.B）
-    market: 'us'（美股）,'hk'（港股）,'cn'（A股）
-    ma_n: 均线天数（如20）
-    start_date, end_date: 日期字符串'2024-01-01'
+    分析股票价格相对于移动平均线的偏离情况
     
-    {
-        "pos_mean": "正偏离的平均值（即股价高于均线时，平均偏离了多少）",
-        "pos_max": "正偏离的最大值（即股价高于均线时，最大偏离了多少）",
-        "neg_mean": "负偏离的平均值（即股价低于均线时，平均偏离了多少，通常是负数）",
-        "neg_min": "负偏离的最小值（即股价低于均线时，最负、最偏离的数值，绝对值最大）",
-        "latest_dev": "最新一个交易日股价相对均线的偏离值",
-        "latest_date": "最新交易日的日期"
-    }
+    Args:
+        symbol: 股票代码（A股 000001，港股 00700，美股 AAPL/TSLA/BRK.B）
+        market: 'us'（美股）,'hk'（港股）,'cn'（A股）
+        ma_n: 均线天数（如20）
+        start_date, end_date: 日期字符串'2024-01-01'
+    
+    Returns:
+        dict: 包含偏离分析结果的字典
+        {
+            "正偏离均线平均值": "正偏离的平均值（即股价高于均线时，平均偏离了多少）",
+            "正偏离均线最大值": "正偏离的最大值（即股价高于均线时，最大偏离了多少）",
+            "负偏离均线平均值": "负偏离的平均值（即股价低于均线时，平均偏离了多少，通常是负数）",
+            "负偏离均线最大值": "负偏离的最小值（即股价低于均线时，最负、最偏离的数值，绝对值最大）",
+            "最新偏离值": "最新一个交易日股价相对均线的偏离值",
+            "最新日期": "最新交易日的日期"
+        }
     """
-    # 使用智能数据管理器获取数据
-    df = get_stock_data_with_info(symbol, market, start_date, end_date)
+    # 使用新的数据获取方法
+    df = get_stock_data_smart(symbol, market, start_date, end_date)
 
     # 筛选日期
     if start_date:
@@ -134,19 +148,39 @@ if __name__ == "__main__":
     # 示例：获取股票偏离分析，包含持续时间统计
     print("=== 股票偏离分析示例 ===")
     
-    symbol = '600859'
-    market = 'cn'
-    ma_n = 120
+    # 测试多个股票
+    test_stocks = [
+        ('600859', 'cn', 120),  # 王府井 - A股
+        ('AAPL', 'us', 50),     # 苹果 - 美股
+    ]
     
-    # 获取股票名称并格式化显示
-    stock_display = format_stock_display(symbol, market)
+    for symbol, market, ma_n in test_stocks:
+        print(f"\n{'='*60}")
+        
+        # 获取股票名称并格式化显示
+        try:
+            stock_name = get_stock_name(symbol, market)
+            stock_display = f"{symbol} ({stock_name})"
+        except:
+            stock_display = symbol
+        
+        print(f"分析股票: {stock_display}")
+        print(f"市场: {market.upper()}, 均线: {ma_n}日")
+        
+        try:
+            result = get_deviation_analysis(symbol, market=market, ma_n=ma_n, start_date='2020-01-01')
+            print(f"\n{ma_n}日均线 分析结果:")
+            for key, value in result.items():
+                print(f"{key}: {value}")
+        except Exception as e:
+            print(f"分析失败: {e}")
     
-    print(f"\n分析股票: {stock_display}")
-    
-    result = get_deviation_analysis(symbol, market=market, ma_n=ma_n, start_date='2001-01-01', end_date='2025-07-30')
-    print(f"\n{ma_n}日均线 分析结果:")
-    for key, value in result.items():
-        print(f"{key}: {value}")
-    
-    # print("\n=== 缓存信息 ===")
-    # get_cache_info()
+    print(f"\n{'='*60}")
+    print("=== 数据库信息 ===")
+    try:
+        db_info = db_manager.get_database_info()
+        print(f"数据库路径: {db_info.get('database_path', 'N/A')}")
+        print(f"数据库大小: {db_info.get('size_mb', 'N/A')} MB")
+        print(f"表数量: {db_info.get('table_count', 'N/A')}")
+    except Exception as e:
+        print(f"获取数据库信息失败: {e}")

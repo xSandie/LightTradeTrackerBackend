@@ -365,3 +365,4 @@ class DailyStockRepository(BaseRepository[DailyStockData]):
         except SQLAlchemyError as e:
             self.logger.error(f"Database error getting recent data: {e}")
             raise DatabaseQueryError(f"Failed to get recent data: {str(e)}") from e
+

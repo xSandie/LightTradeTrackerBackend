@@ -393,3 +393,8 @@ class WatchlistRepository(BaseRepository[Watchlist]):
         except SQLAlchemyError as e:
             self.logger.error(f"Database error deactivating watchlist items: {e}")
             raise DatabaseQueryError(f"Failed to deactivate watchlist items: {str(e)}") from e
+
+
+if __name__ == '__main__':
+    repo = WatchlistRepository(DatabaseManager())
+    print(repo.get_watchlist())

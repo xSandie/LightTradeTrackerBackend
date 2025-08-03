@@ -1,0 +1,97 @@
+// @version=5
+// @description 识别并标注图表中收盘价底部抬升的超窄幅整理区域，用矩形框高亮，确保所有收盘价不低于窗口起始
+
+indicator("Bottom Lifting Detector", overlay=true)
+
+// --- 输入参数（可以在TradingView设置中调整） ---
+// 窗口大小：分析多少根K线，默认32根以检测更长的窄幅整理
+var int windowSize = input(24, "窗口大小", tooltip="分析的K线数量，默认32根K线")
+// 最大波动和涨幅阈值：窗口内价格波动和涨幅的最大比例，默认2%以识别超窄幅
+var float threshold = input(0.02, "最大波动和涨幅阈值", tooltip="窗口内最大价格波动和涨幅的比例，默认为2%")
+// 子区间最低价最大回撤：允许子区间最低价比前一区间低的比例，默认0.1%，设为0要求严格递增
+var float minDiffPct = input(0.001, "子区间最低价最大回撤", tooltip="子区间最低价允许比前一区间低的比例，默认为0.1%，设为0禁用回撤")
+
+// --- 收集窗口内的收盘价数据 ---
+// 创建一个数组，存储最近32根K线的收盘价
+closePrices = array.new_float(windowSize)
+// 循环将每根K线的收盘价存入数组，0是当前K线，1是前一根，以此类推
+for i = 0 to windowSize - 1
+    array.set(closePrices, i, close[i])
+
+// --- 检查窗口整体趋势和波动 ---
+// 找到窗口内收盘价的最小值和最大值
+windowMin = array.min(closePrices)
+windowMax = array.max(closePrices)
+// 计算价格波动比例：(最大值 - 最小值) / 最小值
+rangePct = (windowMax - windowMin) / windowMin
+// 计算整体涨幅：(当前收盘价 - 窗口起始收盘价) / 窗口起始收盘价
+trendPct = (close - close[windowSize - 1]) / close[windowSize - 1]
+// 要求严格上涨趋势：当前收盘价必须高于窗口起始收盘价，且涨幅大于0
+trendUp = close > close[windowSize - 1] and trendPct > 0
+// 新条件：所有收盘价不低于窗口开始第一根K线的收盘价
+allAboveStart = true
+for i = 0 to windowSize - 1
+    allAboveStart := allAboveStart and array.get(closePrices, i) >= close[windowSize - 1]
+
+// --- 将窗口分成4个子区间，检查最低价是否递增 ---
+// 每个子区间有8根K线（32 / 4 = 8）
+subWindowSize = windowSize / 4
+// 创建数组存储4个子区间的最低价
+subMins = array.new_float(4)
+// 循环计算每个子区间的最低价
+for i = 0 to 3
+    startIdx = i * subWindowSize
+    // 提取子区间的收盘价数据
+    subArray = array.slice(closePrices, startIdx, startIdx + subWindowSize)
+    // 保存子区间的最低价
+    array.set(subMins, i, array.min(subArray))
+
+// --- 检查子区间最低价是否满足递增 ---
+// 假设最低价是递增的，逐个检查是否满足条件
+isBottomLifting = true
+for i = 1 to 3
+    prevMin = array.get(subMins, i - 1) // 前一个子区间的最低价
+    currMin = array.get(subMins, i)    // 当前子区间的最低价
+    // 要求当前最低价 >= 前一最低价，或下跌幅度不超过minDiffPct（如果minDiffPct > 0）
+    isBottomLifting := isBottomLifting and (currMin >= prevMin or (minDiffPct > 0 and (prevMin - currMin) / prevMin <= minDiffPct))
+
+// --- 检查所有条件是否满足 ---
+// 1. 子区间最低价递增（或在0.1%回撤范围内）
+// 2. 窗口整体是严格上涨趋势（收盘价高于窗口起始）
+// 3. 窗口内价格波动比例 <= 2%
+// 4. 窗口整体涨幅 <= 2% 且 > 0
+// 5. 所有收盘价不低于窗口开始第一根K线的收盘价
+isValidPattern = isBottomLifting and trendUp and rangePct <= threshold and trendPct <= threshold and allAboveStart
+
+// --- 高亮符合条件的区域并标注 ---
+// 如果所有条件满足，绘制矩形框覆盖整个窗口，并在窗口起始处添加标签
+if isValidPattern
+    // 绘制矩形框，参数在一行内避免换行错误
+    box.new(bar_index[windowSize - 1], windowMax, bar_index, windowMin, bgcolor=color.new(color.green, 80), border_color=color.green, border_width=1)
+    // 在窗口起始K线处添加标签，参数在一行内
+    label.new(bar_index[windowSize - 1], windowMax, "Bottom Lift Range:" + str.tostring(rangePct * 100, "#.##") + "% Trend:" + str.tostring(trendPct * 100, "#.##") + "%", color=color.green, style=label.style_label_down, textcolor=color.white)
+
+// --- 绘制窗口最低价的水平虚线 ---
+// 定义一个变量保存虚线对象
+var line lastLine = na
+if isValidPattern
+    // 如果是新的符合条件的区域，创建新的虚线
+    if na(lastLine)
+        lastLine := line.new(bar_index[windowSize - 1], windowMin, bar_index, windowMin, color=color.blue, style=line.style_dashed)
+    // 如果虚线已存在，更新其位置
+    else
+        line.set_xy1(lastLine, bar_index[windowSize - 1], windowMin)
+        line.set_xy2(lastLine, bar_index, windowMin)
+
+// --- 调试信息（帮助检查误标区域） ---
+// 在图表右上角显示调试表格，列出每次检测的条件结果
+if isValidPattern or (not isBottomLifting or not trendUp or rangePct > threshold or trendPct > threshold or not allAboveStart)
+    var table debugTable = na
+    if na(debugTable)
+        debugTable := table.new(position.top_right, 1, 6, border_width=1)
+    table.cell(debugTable, 0, 0, "Debug Info", text_color=color.white)
+    table.cell(debugTable, 0, 1, "Bottom Lifting: " + str.tostring(isBottomLifting), text_color=isBottomLifting ? color.green : color.red)
+    table.cell(debugTable, 0, 2, "Trend Up: " + str.tostring(trendUp), text_color=trendUp ? color.green : color.red)
+    table.cell(debugTable, 0, 3, "Range %: " + str.tostring(rangePct * 100, "#.##"), text_color=rangePct <= threshold ? color.green : color.red)
+    table.cell(debugTable, 0, 4, "Trend %: " + str.tostring(trendPct * 100, "#.##"), text_color=trendPct <= threshold and trendPct > 0 ? color.green : color.red)
+    table.cell(debugTable, 0, 5, "All Above Start: " + str.tostring(allAboveStart), text_color=allAboveStart ? color.green : color.red)

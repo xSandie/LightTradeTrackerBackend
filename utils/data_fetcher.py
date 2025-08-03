@@ -1,10 +1,23 @@
 """数据获取工具模块
 
-提供从各种数据源获取股票数据的功能。
-"""
+提供从各种数据源获取股票数据的功能。"""
 
 import akshare as ak
 import pandas as pd
+import sys
+import os
+
+# 添加项目根目录到路径
+project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+sys.path.insert(0, project_root)
+
+try:
+    from config.database import db_manager
+    from repositories.stock_repository import DailyStockRepository
+except ImportError:
+    # 如果导入失败，设置为None，在函数中处理
+    db_manager = None
+    DailyStockRepository = None
 
 def fetch_stock_data(symbol, market):
     """从API获取股票数据
@@ -104,3 +117,65 @@ def validate_stock_data(df):
         raise ValueError("收盘价数据包含空值")
     
     return True
+
+
+def get_stock_data_smart(symbol: str, market: str, start_date: str = None, end_date: str = None, force_update: bool = False) -> pd.DataFrame:
+    """
+    智能获取股票数据
+    
+    自动判断是从本地数据库获取数据还是从API获取数据。
+    
+    Args:
+        symbol: 股票代码
+        market: 市场类型 ('us', 'hk', 'cn')
+        start_date: 开始日期 (可选，格式: 'YYYY-MM-DD')
+        end_date: 结束日期 (可选，格式: 'YYYY-MM-DD')
+        force_update: 是否强制从API更新数据
+        
+    Returns:
+        pd.DataFrame: 股票数据
+        
+    Raises:
+        Exception: 当数据获取失败时
+    """
+    try:
+        # 首先尝试从数据库获取数据
+        df = pd.DataFrame()
+        
+        if not force_update and db_manager and DailyStockRepository:
+            try:
+                stock_repo = DailyStockRepository(db_manager)
+                df = stock_repo.get_ohlcv_dataframe(symbol, market, start_date, end_date)
+            except Exception as db_error:
+                print(f"数据库查询失败: {db_error}")
+                df = pd.DataFrame()
+        
+        if df.empty or force_update:
+            print(f"正在从API获取 {symbol} ({market}) 的数据...")
+            # 从API获取数据
+            try:
+                api_df = fetch_stock_data(symbol, market)
+                
+                if not api_df.empty:
+                    # 保存到数据库（这里需要转换为DTO格式）
+                    # 暂时直接返回API数据
+                    print(f"成功从API获取 {symbol} ({market}) 的数据，共 {len(api_df)} 条记录")
+                    return api_df
+                else:
+                    if df.empty:
+                        raise Exception(f"API返回空数据且本地无数据")
+            except Exception as api_error:
+                print(f"API获取失败: {api_error}")
+                if df.empty:
+                    raise Exception(f"API获取失败且本地无数据: {api_error}")
+                print("使用本地数据")
+        
+        if not df.empty:
+            print(f"从数据库获取 {symbol} ({market}) 的数据，共 {len(df)} 条记录")
+            return df
+        else:
+            raise Exception(f"无法获取 {symbol} ({market}) 的数据")
+        
+    except Exception as e:
+        print(f"获取股票数据失败: {str(e)}")
+        raise
