@@ -119,6 +119,93 @@ def validate_stock_data(df):
     return True
 
 
+def fetch_stock_data_with_date_range(symbol: str, market: str, start_date: str = None, end_date: str = None) -> pd.DataFrame:
+    """从API获取指定日期范围内的股票数据
+    
+    Args:
+        symbol: 股票代码
+        market: 市场类型 ('us', 'hk', 'cn')
+        start_date: 开始日期 (可选，格式: 'YYYY-MM-DD')
+        end_date: 结束日期 (可选，格式: 'YYYY-MM-DD')
+        
+    Returns:
+        pd.DataFrame: 包含股票数据的DataFrame，统一格式包含date和close列
+        
+    Raises:
+        ValueError: 当市场类型未知时
+        Exception: 当API调用失败时
+    """
+    try:
+        if market == 'us':
+            # 美股数据获取
+            df = ak.stock_us_daily(symbol=symbol)
+            df['date'] = pd.to_datetime(df['date'])
+            # 确保包含必要的列
+            required_columns = ['date', 'close']
+            for col in ['open', 'high', 'low', 'volume', 'adj_close']:
+                if col in df.columns:
+                    required_columns.append(col)
+            
+        elif market == 'hk':
+            # 港股数据获取
+            df = ak.stock_hk_daily(symbol=symbol)
+            df['date'] = pd.to_datetime(df['date'])
+            required_columns = ['date', 'close']
+            for col in ['open', 'high', 'low', 'volume']:
+                if col in df.columns:
+                    required_columns.append(col)
+                
+        elif market == 'cn':
+            # A股数据获取，支持日期参数
+            kwargs = {'symbol': symbol, 'period': 'daily', 'adjust': 'qfq'}
+            if start_date:
+                kwargs['start_date'] = start_date.replace('-', '')
+            if end_date:
+                kwargs['end_date'] = end_date.replace('-', '')
+                
+            df = ak.stock_zh_a_hist(**kwargs)
+            df['date'] = pd.to_datetime(df['日期'])
+            # 重命名中文列名为英文
+            column_mapping = {
+                '收盘': 'close',
+                '开盘': 'open', 
+                '最高': 'high',
+                '最低': 'low',
+                '成交量': 'volume',
+                '换手率': 'turnover'
+            }
+            df = df.rename(columns=column_mapping)
+            required_columns = ['date', 'close']
+            for col in ['open', 'high', 'low', 'volume', 'turnover']:
+                if col in df.columns:
+                    required_columns.append(col)
+                    
+        else:
+            raise ValueError(f'未知市场类型: {market}，支持的类型: us, hk, cn')
+        
+        # 只返回需要的列
+        df = df[required_columns]
+        
+        # 按日期过滤（对于美股和港股，API不支持日期参数，需要手动过滤）
+        if start_date:
+            start_dt = pd.to_datetime(start_date)
+            df = df[df['date'] >= start_dt]
+        if end_date:
+            end_dt = pd.to_datetime(end_date)
+            df = df[df['date'] <= end_dt]
+        
+        # 确保数据按日期排序
+        df = df.sort_values('date').reset_index(drop=True)
+        
+        return df
+        
+    except ValueError as e:
+        # ValueError直接抛出，不包装
+        raise e
+    except Exception as e:
+        raise Exception(f"获取{market}市场股票{symbol}数据失败（{start_date} ~ {end_date}）: {str(e)}")
+
+
 def get_stock_data_smart(symbol: str, market: str, start_date: str = None, end_date: str = None, force_update: bool = False) -> pd.DataFrame:
     """
     智能获取股票数据
@@ -152,14 +239,15 @@ def get_stock_data_smart(symbol: str, market: str, start_date: str = None, end_d
         
         if df.empty or force_update:
             print(f"正在从API获取 {symbol} ({market}) 的数据...")
-            # 从API获取数据
+            # 从API获取数据，支持日期范围
             try:
-                api_df = fetch_stock_data(symbol, market)
+                api_df = fetch_stock_data_with_date_range(symbol, market, start_date, end_date)
                 
                 if not api_df.empty:
                     # 保存到数据库（这里需要转换为DTO格式）
                     # 暂时直接返回API数据
-                    print(f"成功从API获取 {symbol} ({market}) 的数据，共 {len(api_df)} 条记录")
+                    date_info = f"（{start_date} ~ {end_date}）" if start_date or end_date else ""
+                    print(f"成功从API获取 {symbol} ({market}) 的数据{date_info}，共 {len(api_df)} 条记录")
                     return api_df
                 else:
                     if df.empty:

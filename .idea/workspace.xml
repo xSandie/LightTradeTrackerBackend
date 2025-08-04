@@ -5,29 +5,18 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="7f7cc854-2f33-4c0f-bb55-59a30bbc6e50" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/investing.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/investing.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/config/database.py" beforeDir="false" afterPath="$PROJECT_DIR$/config/database.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/databases/stock_data.db" beforeDir="false" afterPath="$PROJECT_DIR$/data/databases/stock_data.db" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data/databases/stock_data.db-shm" beforeDir="false" afterPath="$PROJECT_DIR$/data/databases/stock_data.db-shm" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data/databases/stock_data.db-wal" beforeDir="false" afterPath="$PROJECT_DIR$/data/databases/stock_data.db-wal" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/imports/fix_stock_names.py" beforeDir="false" afterPath="$PROJECT_DIR$/data/imports/fix_stock_names.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/stock_data.db" beforeDir="false" afterPath="$PROJECT_DIR$/old/database/stock_data.db" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/tmp/import_citic_watchlist.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/tmp/manage_watchlist.py" beforeDir="false" afterPath="$PROJECT_DIR$/old/database/tmp/manage_watchlist.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/indicators/bias_ma.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/indicators/lifting_sequence.py" beforeDir="false" afterPath="$PROJECT_DIR$/old/indicators/lifting_sequence.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/init/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/init/init_watchlist_data.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/init/watchlist_initializer.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/utils/smart_data_manager.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/repositories/base_repository.py" beforeDir="false" afterPath="$PROJECT_DIR$/repositories/base_repository.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/imports/import_watchlist.py" beforeDir="false" afterPath="$PROJECT_DIR$/data/imports/import_watchlist.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/imports/富途_美股_中文名称.json" beforeDir="false" afterPath="$PROJECT_DIR$/data/imports/富途_美股_中文名称.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/debug_lifting.py" beforeDir="false" afterPath="$PROJECT_DIR$/debug_lifting.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/repositories/stock_repository.py" beforeDir="false" afterPath="$PROJECT_DIR$/repositories/stock_repository.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/repositories/watchlist_repository.py" beforeDir="false" afterPath="$PROJECT_DIR$/repositories/watchlist_repository.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/init/init_watchlist_data.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/init/init_watchlist_data.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/utils/data_fetcher.py" beforeDir="false" afterPath="$PROJECT_DIR$/utils/data_fetcher.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/utils/stock_info.py" beforeDir="false" afterPath="$PROJECT_DIR$/utils/stock_info.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/utils/format_utils.py" beforeDir="false" afterPath="$PROJECT_DIR$/utils/format_utils.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/项目重构方案.md" beforeDir="false" afterPath="$PROJECT_DIR$/项目重构方案.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -77,6 +66,11 @@
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
 }</component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/old" />
+    </key>
+  </component>
   <component name="RunManager" selected="Python.init_watchlist_data">
     <configuration name="蜡烛图" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="investing" />
@@ -244,7 +238,7 @@
       <updated>1732341184588</updated>
       <workItem from="1732341185718" duration="8849000" />
       <workItem from="1732355058927" duration="2638000" />
-      <workItem from="1754230374019" duration="1676000" />
+      <workItem from="1754230374019" duration="6136000" />
     </task>
     <servers />
   </component>
@@ -252,10 +246,10 @@
     <option name="version" value="3" />
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
-    <SUITE FILE_PATH="coverage/investing$import_watchlist.coverage" NAME="import_watchlist 覆盖结果" MODIFIED="1754231737748" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/data/imports" />
+    <SUITE FILE_PATH="coverage/investing$import_watchlist.coverage" NAME="import_watchlist 覆盖结果" MODIFIED="1754233871250" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/data/imports" />
     <SUITE FILE_PATH="coverage/investing$csv.coverage" NAME="读取csv生成蜡烛图 Coverage Results" MODIFIED="1732355231161" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/options" />
     <SUITE FILE_PATH="coverage/investing$watchlist_repository.coverage" NAME="watchlist_repository 覆盖结果" MODIFIED="1754231021035" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/repositories" />
     <SUITE FILE_PATH="coverage/investing$.coverage" NAME="蜡烛图 Coverage Results" MODIFIED="1732347548022" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/options" />
-    <SUITE FILE_PATH="coverage/investing$init_watchlist_data.coverage" NAME="init_watchlist_data 覆盖结果" MODIFIED="1754231813493" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/services/init" />
+    <SUITE FILE_PATH="coverage/investing$init_watchlist_data.coverage" NAME="init_watchlist_data 覆盖结果" MODIFIED="1754233937783" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/services/init" />
   </component>
 </project>

@@ -66,7 +66,7 @@ class DatabaseManager:
                 "check_same_thread": settings.database.check_same_thread,
                 "timeout": settings.database.timeout
             },
-            echo=settings.debug,  # 在调试模式下显示SQL
+            echo=False,  # 关闭SQL日志输出
         )
         
         # 注册SQLite优化事件

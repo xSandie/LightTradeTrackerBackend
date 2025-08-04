@@ -3,7 +3,7 @@ import sys
 import os
 sys.path.append('ashare/utils')
 from smart_data_manager import get_stock_data_with_info
-from ashare.indicators.lifting_sequence import find_local_minima
+from old.indicators.lifting_sequence import find_local_minima
 
 # 获取数据
 df = get_stock_data_with_info('000938', 'cn', '2025-06-13', '2025-07-31')

@@ -298,14 +298,25 @@ class DailyStockRepository(BaseRepository[DailyStockData]):
                     return {
                         'symbol': symbol,
                         'market': market,
+                        'has_data': False,
                         'total_records': 0,
+                        'latest_date': None,
+                        'date_range': None,
                         'message': 'No data found'
                     }
+                
+                # 构建日期范围字符串
+                date_range = None
+                if stats.start_date and stats.end_date:
+                    date_range = f"{stats.start_date.isoformat()} ~ {stats.end_date.isoformat()}"
                 
                 summary = {
                     'symbol': symbol,
                     'market': market,
+                    'has_data': True,
                     'total_records': stats.total_records,
+                    'latest_date': stats.end_date,  # 最新日期
+                    'date_range': date_range,
                     'start_date': stats.start_date.isoformat() if stats.start_date else None,
                     'end_date': stats.end_date.isoformat() if stats.end_date else None,
                     'min_close': float(stats.min_close) if stats.min_close else None,

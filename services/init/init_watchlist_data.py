@@ -16,16 +16,19 @@
 import sys
 import os
 from datetime import datetime, timedelta
+import pandas as pd
 
-# 添加项目根目录到路径
+# 添加项目根目录到Python路径
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 sys.path.insert(0, project_root)
 
 from config.database import db_manager
 from repositories.watchlist_repository import WatchlistRepository
 from repositories.stock_repository import DailyStockRepository
+from core.models import DailyStockDataDTO
 from utils.data_fetcher import get_stock_data_smart
 from utils.stock_info import get_stock_name
+from services.data_service import DataService
 
 def show_watchlist_info():
     """显示自选股票信息"""
@@ -146,8 +149,26 @@ def init_watchlist_data(start_date, end_date,market='cn', source=None, category=
                     continue
                 
                 # 保存数据到数据库
-                # 这里需要将DataFrame转换为DailyStockData对象列表
-                # 暂时跳过保存，因为需要实现数据转换逻辑
+                # 将DataFrame转换为DailyStockDataDTO对象列表
+                try:
+                    stock_data_list = DataService.dataframe_to_stock_dto_list(df, symbol, market)
+                    
+                    # 使用stock_repository保存数据
+                    stock_repo = DailyStockRepository(db_manager)
+                    saved_records = stock_repo.save_stock_data(stock_data_list)
+                    
+                    print(f"  ✓ 保存 {symbol} - {len(saved_records)} 条记录到数据库")
+                    
+                except Exception as save_error:
+                    print(f"  ✗ 保存失败 {symbol} - {str(save_error)}")
+                    stats['failed'] += 1
+                    stats['details'].append({
+                        'symbol': symbol,
+                        'name': name,
+                        'status': 'failed',
+                        'message': f'保存数据失败: {str(save_error)}'
+                    })
+                    continue
                 
                 print(f"  ✓ 成功 {symbol} - 获取 {len(df)} 条记录")
                 stats['success'] += 1

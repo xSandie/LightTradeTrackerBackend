@@ -224,13 +224,13 @@ def main():
     """
     # ==================== 配置参数 ====================
     # 要导入的JSON文件路径
-    json_file_path = '中信_去重_修正.json'
+    json_file_path = '富途_美股_中文名称.json'
     
     # 数据来源
-    source = '中信证券'
+    source = '富途牛牛'
     
     # 分类标签
-    category = 'A股自选'
+    category = '美股自选'
     
     # 是否覆盖已存在的记录（True=覆盖，False=跳过）
     overwrite = False

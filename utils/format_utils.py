@@ -57,3 +57,6 @@ def format_currency(value, currency_symbol='¥', decimal_places=2):
         return f"{currency_symbol}{round(float(value), decimal_places):,.{decimal_places}f}"
     except (ValueError, TypeError):
         return str(value)
+
+
+# dataframe_to_stock_dto_list 函数已移动到 services/data_service.py
