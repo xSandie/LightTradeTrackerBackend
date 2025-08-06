@@ -20,7 +20,7 @@
 venv/
 # production
 /build
-
+exports/
 # misc
 .DS_Store
 *.pem

@@ -11,7 +11,7 @@ import pandas as pd
 from config.database import DatabaseManager
 from repositories.stock_repository import DailyStockRepository
 from services.data_service import DataService
-from utils.data_fetcher import get_stock_data_smart
+from utils.data_fetcher import get_stock_data_smart, fetch_stock_data_with_date_range
 from core.models import DailyStockDataDTO
 from core.exceptions import DataNotFoundError, DataValidationError
 
@@ -39,14 +39,18 @@ class StockRefreshService:
                           symbol: str, 
                           market: str, 
                           mode: str = 'incremental',
-                          days_back: int = 30) -> Dict[str, Any]:
+                          days_back: int = 30,
+                          start_date: Optional[str] = None,
+                          end_date: Optional[str] = None) -> Dict[str, Any]:
         """刷新指定股票的数据
         
         Args:
             symbol: 股票代码
             market: 市场代码 ('us', 'hk', 'cn')
-            mode: 刷新模式 ('incremental' 增量更新, 'full' 全量更新)
+            mode: 刷新模式 ('incremental' 增量更新, 'full' 全量更新, 'range' 指定日期范围)
             days_back: 增量更新时向前追溯的天数
+            start_date: 指定开始日期 (可选，格式: 'YYYY-MM-DD')
+            end_date: 指定结束日期 (可选，格式: 'YYYY-MM-DD')
             
         Returns:
             Dict[str, Any]: 刷新结果统计
@@ -67,11 +71,18 @@ class StockRefreshService:
         }
         
         try:
-            # 1. 确定数据获取的起始日期
-            start_date = self._determine_start_date(symbol, market, mode, days_back)
+            # 1. 确定数据获取的日期范围
+            if mode == 'range' and (start_date or end_date):
+                # 使用指定的日期范围
+                fetch_start_date = start_date
+                fetch_end_date = end_date
+            else:
+                # 使用传统的起始日期确定逻辑
+                fetch_start_date = self._determine_start_date(symbol, market, mode, days_back)
+                fetch_end_date = end_date  # 可能为None
             
             # 2. 获取股票数据
-            df = self._fetch_stock_data(symbol, market, start_date)
+            df = self._fetch_stock_data(symbol, market, fetch_start_date, fetch_end_date)
             
             if df is None or df.empty:
                 result['message'] = '未获取到股票数据'
@@ -113,13 +124,17 @@ class StockRefreshService:
     def batch_refresh_stocks(self, 
                            stock_list: List[Tuple[str, str]], 
                            mode: str = 'incremental',
-                           days_back: int = 30) -> List[Dict[str, Any]]:
+                           days_back: int = 30,
+                           start_date: Optional[str] = None,
+                           end_date: Optional[str] = None) -> List[Dict[str, Any]]:
         """批量刷新多只股票的数据
         
         Args:
             stock_list: 股票列表，每个元素为 (symbol, market) 元组
-            mode: 刷新模式
+            mode: 刷新模式 ('incremental', 'full', 'range')
             days_back: 增量更新时向前追溯的天数
+            start_date: 指定开始日期 (可选，格式: 'YYYY-MM-DD')
+            end_date: 指定结束日期 (可选，格式: 'YYYY-MM-DD')
             
         Returns:
             List[Dict[str, Any]]: 每只股票的刷新结果
@@ -131,7 +146,9 @@ class StockRefreshService:
         
         for symbol, market in stock_list:
             try:
-                result = self.refresh_stock_data(symbol, market, mode, days_back)
+                result = self.refresh_stock_data(
+                    symbol, market, mode, days_back, start_date, end_date
+                )
                 results.append(result)
                 
                 if result['success']:
@@ -148,6 +165,112 @@ class StockRefreshService:
         
         self.logger.info(f"批量刷新完成，成功: {success_count}/{len(stock_list)}")
         return results
+    
+    def refresh_existing_stocks_to_latest(self, 
+                                        max_days_behind: int = 1,
+                                        markets: Optional[List[str]] = None) -> Dict[str, Any]:
+        """刷新有日线数据的股票到最新状态
+        
+        Args:
+            max_days_behind: 最大允许落后天数，超过此天数的股票将被刷新
+            markets: 指定要刷新的市场列表，如果为None则刷新所有市场
+            
+        Returns:
+            Dict[str, Any]: 刷新结果统计
+        """
+        self.logger.info(f"开始刷新有数据的股票到最新状态，最大落后天数: {max_days_behind}")
+        
+        result = {
+            'success': False,
+            'total_stocks_checked': 0,
+            'stocks_need_refresh': 0,
+            'stocks_refreshed': 0,
+            'refresh_results': [],
+            'errors': [],
+            'start_time': datetime.now(),
+            'end_time': None
+        }
+        
+        try:
+            # 1. 获取所有市场
+            if markets is None:
+                markets = self.stock_repo.get_markets()
+            
+            self.logger.info(f"将检查市场: {markets}")
+            
+            # 2. 收集需要刷新的股票
+            stocks_to_refresh = []
+            today = date.today()
+            
+            for market in markets:
+                try:
+                    # 获取该市场的所有股票代码
+                    symbols = self.stock_repo.get_symbols_by_market(market)
+                    self.logger.info(f"市场 {market} 有 {len(symbols)} 只股票")
+                    
+                    for symbol in symbols:
+                        result['total_stocks_checked'] += 1
+                        
+                        try:
+                            # 获取最新日期
+                            latest_date = self.stock_repo.get_latest_date(symbol, market)
+                            
+                            if latest_date:
+                                days_behind = (today - latest_date).days
+                                
+                                # 如果数据落后超过指定天数，加入刷新列表
+                                if days_behind > max_days_behind:
+                                    stocks_to_refresh.append((symbol, market, days_behind))
+                                    result['stocks_need_refresh'] += 1
+                                    self.logger.debug(f"股票 {symbol} ({market}) 数据落后 {days_behind} 天，需要刷新")
+                            
+                        except Exception as e:
+                            error_msg = f"检查股票 {symbol} ({market}) 状态失败: {str(e)}"
+                            self.logger.warning(error_msg)
+                            result['errors'].append(error_msg)
+                            
+                except Exception as e:
+                    error_msg = f"获取市场 {market} 股票列表失败: {str(e)}"
+                    self.logger.error(error_msg)
+                    result['errors'].append(error_msg)
+            
+            self.logger.info(f"检查完成，共 {result['total_stocks_checked']} 只股票，其中 {result['stocks_need_refresh']} 只需要刷新")
+            
+            # 3. 批量刷新需要更新的股票
+            if stocks_to_refresh:
+                self.logger.info(f"开始刷新 {len(stocks_to_refresh)} 只股票")
+                
+                # 准备股票列表（去掉days_behind信息）
+                stock_list = [(symbol, market) for symbol, market, _ in stocks_to_refresh]
+                
+                # 使用增量模式刷新，获取最近几天的数据以确保连续性
+                refresh_results = self.batch_refresh_stocks(
+                    stock_list=stock_list,
+                    mode='incremental',
+                    days_back=7  # 获取最近7天数据确保连续性
+                )
+                
+                result['refresh_results'] = refresh_results
+                
+                # 统计成功刷新的股票数量
+                result['stocks_refreshed'] = sum(1 for r in refresh_results if r.get('success', False))
+                
+                self.logger.info(f"刷新完成，成功刷新 {result['stocks_refreshed']}/{len(stocks_to_refresh)} 只股票")
+            else:
+                self.logger.info("所有股票数据都是最新的，无需刷新")
+            
+            result['success'] = True
+            
+        except Exception as e:
+            error_msg = f"刷新有数据股票失败: {str(e)}"
+            self.logger.error(error_msg)
+            result['errors'].append(error_msg)
+            
+        finally:
+            result['end_time'] = datetime.now()
+            result['duration_seconds'] = (result['end_time'] - result['start_time']).total_seconds()
+        
+        return result
     
     def get_refresh_status(self, symbol: str, market: str) -> Dict[str, Any]:
         """获取股票数据的刷新状态
@@ -230,16 +353,36 @@ class StockRefreshService:
     def _fetch_stock_data(self, 
                          symbol: str, 
                          market: str, 
-                         start_date: Optional[str] = None) -> Optional[pd.DataFrame]:
-        """获取股票数据"""
-        try:
-            self.logger.debug(f"获取股票数据: {symbol} ({market}), 起始日期: {start_date}")
+                         start_date: Optional[str] = None,
+                         end_date: Optional[str] = None) -> Optional[pd.DataFrame]:
+        """获取股票数据
+        
+        Args:
+            symbol: 股票代码
+            market: 市场代码
+            start_date: 开始日期 (可选，格式: 'YYYY-MM-DD')
+            end_date: 结束日期 (可选，格式: 'YYYY-MM-DD')
             
-            # 使用现有的数据获取工具
-            df = get_stock_data_smart(symbol, market, start_date=start_date)
+        Returns:
+            Optional[pd.DataFrame]: 股票数据，如果获取失败则返回None
+        """
+        try:
+            self.logger.debug(f"获取股票数据: {symbol} ({market}), 日期范围: {start_date} ~ {end_date}")
+            
+            # 优先使用新的日期范围获取方法
+            if start_date or end_date:
+                df = fetch_stock_data_with_date_range(
+                    symbol=symbol, 
+                    market=market, 
+                    start_date=start_date,
+                    end_date=end_date
+                )
+            else:
+                # 如果没有指定日期范围，使用原有的智能获取方法
+                df = get_stock_data_smart(symbol, market)
             
             if df is not None and not df.empty:
-                self.logger.debug(f"成功获取 {len(df)} 条数据")
+                self.logger.debug(f"成功获取 {len(df)} 条数据，日期范围: {df['date'].min()} ~ {df['date'].max()}")
                 return df
             else:
                 self.logger.warning(f"未获取到数据: {symbol} ({market})")

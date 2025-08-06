@@ -123,6 +123,11 @@ class AnalysisComputationError(AnalysisError):
     pass
 
 
+class StockAnalysisException(AnalysisError):
+    """股票分析异常"""
+    pass
+
+
 class ConfigurationError(InvestingError):
     """配置相关异常"""
     pass

@@ -39,6 +39,22 @@ def format_percentage(value, decimal_places=2):
     except (ValueError, TypeError):
         return str(value)
 
+def format_stock_display_name(symbol, market, name=''):
+    """格式化股票显示名称
+    
+    Args:
+        symbol: 股票代码
+        market: 市场代码
+        name: 股票名称
+        
+    Returns:
+        str: 格式化后的显示名称
+    """
+    if name:
+        return f"{name}({symbol})"
+    else:
+        return f"{symbol}({market})"
+
 def format_currency(value, currency_symbol='¥', decimal_places=2):
     """格式化为货币格式
     

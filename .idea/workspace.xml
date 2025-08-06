@@ -6,17 +6,13 @@
   <component name="ChangeListManager">
     <list default="true" id="7f7cc854-2f33-4c0f-bb55-59a30bbc6e50" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/config/database.py" beforeDir="false" afterPath="$PROJECT_DIR$/config/database.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/databases/stock_data.db-shm" beforeDir="false" afterPath="$PROJECT_DIR$/data/databases/stock_data.db-shm" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/databases/stock_data.db-wal" beforeDir="false" afterPath="$PROJECT_DIR$/data/databases/stock_data.db-wal" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/imports/import_watchlist.py" beforeDir="false" afterPath="$PROJECT_DIR$/data/imports/import_watchlist.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/imports/富途_美股_中文名称.json" beforeDir="false" afterPath="$PROJECT_DIR$/data/imports/富途_美股_中文名称.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/debug_lifting.py" beforeDir="false" afterPath="$PROJECT_DIR$/debug_lifting.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/repositories/stock_repository.py" beforeDir="false" afterPath="$PROJECT_DIR$/repositories/stock_repository.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/services/init/init_watchlist_data.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/init/init_watchlist_data.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/utils/data_fetcher.py" beforeDir="false" afterPath="$PROJECT_DIR$/utils/data_fetcher.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/utils/format_utils.py" beforeDir="false" afterPath="$PROJECT_DIR$/utils/format_utils.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/项目重构方案.md" beforeDir="false" afterPath="$PROJECT_DIR$/项目重构方案.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/exceptions.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/exceptions.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/databases/stock_data.db-shm" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/databases/stock_data.db-wal" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/indicators/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/indicators/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/indicators/lifting_sequence.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/refresh_stock_cli.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/stock_refresh_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/stock_refresh_service.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -37,7 +33,7 @@
   &quot;associatedIndex&quot;: 5
 }</component>
   <component name="ProjectId" id="2pEpeWBhugBmmn7GNDNkhy0H8MU" />
-  <component name="ProjectLevelVcsManager">
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true">
     <ConfirmationsSetting value="2" id="Add" />
   </component>
   <component name="ProjectViewState">
