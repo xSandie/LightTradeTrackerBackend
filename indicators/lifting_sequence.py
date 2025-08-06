@@ -45,11 +45,17 @@ class LiftingSequenceIndicator(BaseIndicator):
         Returns:
             bool: 数据是否有效
         """
-        required_columns = ['date', 'close']
-        if not all(col in data.columns for col in required_columns):
+        # 检查数据是否为空或数据点不足
+        if data.empty or len(data) < 20:  # 至少需要20个数据点
             return False
         
-        if data.empty or len(data) < 20:  # 至少需要20个数据点
+        # 检查close列是否存在
+        if 'close' not in data.columns:
+            return False
+        
+        # 检查date：可能是列也可能是index
+        has_date = ('date' in data.columns) or (data.index.name == 'date') or isinstance(data.index, pd.DatetimeIndex)
+        if not has_date:
             return False
         
         return True
@@ -83,11 +89,21 @@ class LiftingSequenceIndicator(BaseIndicator):
         """
         try:
             close = pd.Series(data['close']).reset_index(drop=True)
-            dates = pd.Series(data['date']).reset_index(drop=True)
+            high = pd.Series(data['high']).reset_index(drop=True)
+            low = pd.Series(data['low']).reset_index(drop=True)
+            
+            # 获取日期数据：可能是列也可能是index
+            if 'date' in data.columns:
+                dates = pd.Series(data['date']).reset_index(drop=True)
+            else:
+                # date作为index的情况
+                dates = pd.Series(data.index).reset_index(drop=True)
             
             # 查找底部抬升区域
             regions = self._find_lifting_zones(
                 close, 
+                high,
+                low,
                 dates, 
                 window=window, 
                 max_range=max_range
@@ -115,7 +131,7 @@ class LiftingSequenceIndicator(BaseIndicator):
             self.logger.error(f"计算底部抬升区域失败: {str(e)}")
             raise StockAnalysisException(f"计算底部抬升区域失败: {str(e)}")
     
-    def _find_lifting_zones(self, close: pd.Series, dates: pd.Series, 
+    def _find_lifting_zones(self, close: pd.Series, high: pd.Series, low: pd.Series, dates: pd.Series, 
                            window: int = 20,
                            max_range: float = 0.1) -> List[Dict[str, Any]]:
         """
@@ -125,10 +141,12 @@ class LiftingSequenceIndicator(BaseIndicator):
         - 窗口大小为window根K线，分为4个子区间（每window/4根K线）
         - 找每个子区间的最小值，比较这些最小值是否递增
         - 整体上涨趋势：当前收盘价高于窗口起始收盘价，涨幅>0且≤10%
-        - 窗口内价格波动比例(max - min) / min ≤ 10%
+        - 窗口内价格波动比例使用最高价和最低价：(max_high - min_low) / min_low ≤ 10%
         
         Args:
             close: 收盘价序列
+            high: 最高价序列
+            low: 最低价序列
             dates: 日期序列
             window: 滑动窗口大小
             max_range: 最大波动范围
@@ -149,10 +167,12 @@ class LiftingSequenceIndicator(BaseIndicator):
             
             # 提取窗口数据
             window_close = close[window_start:window_end + 1]
+            window_high = high[window_start:window_end + 1]
+            window_low = low[window_start:window_end + 1]
             window_dates = dates[window_start:window_end + 1]
             
             # 检查是否符合底部抬升条件
-            if self._is_simple_lifting_pattern(window_close, max_range):
+            if self._is_simple_lifting_pattern(window_close, window_high, window_low, max_range):
                 # 分为4个子区间，找每个子区间的最小值
                 sub_window_size = window // 4
                 sub_mins = []
@@ -175,23 +195,27 @@ class LiftingSequenceIndicator(BaseIndicator):
                 region = {
                     'window_start': window_start,
                     'window_end': window_end,
-                    'start_date': window_dates.iloc[0],
-                    'end_date': window_dates.iloc[-1],
+                    'start_date': self._format_date(window_dates.iloc[0]),
+                    'end_date': self._format_date(window_dates.iloc[-1]),
+                    'duration_days': window,
                     'indices': [window_start + idx for idx in sub_min_indices],
                     'minima_prices': sub_mins,
-                    'minima_dates': [window_dates.iloc[idx] for idx in sub_min_indices],
+                    'minima_dates': [self._format_date(window_dates.iloc[idx]) for idx in sub_min_indices],
+                    'minima_count': len(sub_mins),
                     'window_gain': ((window_close.iloc[-1] - window_close.iloc[0]) / window_close.iloc[0]) * 100
                 }
                 regions.append(region)
         
         return regions
     
-    def _is_simple_lifting_pattern(self, window_close: pd.Series, max_range: float) -> bool:
+    def _is_simple_lifting_pattern(self, window_close: pd.Series, window_high: pd.Series, window_low: pd.Series, max_range: float) -> bool:
         """
         检查窗口是否符合简化的底部抬升模式
         
         Args:
             window_close: 窗口内收盘价序列
+            window_high: 窗口内最高价序列
+            window_low: 窗口内最低价序列
             max_range: 最大波动范围
             
         Returns:
@@ -203,16 +227,16 @@ class LiftingSequenceIndicator(BaseIndicator):
         
         start_price = window_close.iloc[0]
         end_price = window_close.iloc[-1]
-        window_min = window_close.min()
-        window_max = window_close.max()
+        window_min_low = window_low.min()  # 窗口内最低的低价
+        window_max_high = window_high.max()  # 窗口内最高的高价
         
         # 1. 整体上涨趋势：当前收盘价高于窗口起始收盘价，涨幅>0且≤10%
         trend_gain = (end_price - start_price) / start_price
         if not (0 < trend_gain <= 0.1):
             return False
         
-        # 2. 窗口内价格波动比例(max - min) / min ≤ 10%
-        range_pct = (window_max - window_min) / window_min
+        # 2. 窗口内价格波动比例使用最高价和最低价：(max_high - min_low) / min_low ≤ 10%
+        range_pct = (window_max_high - window_min_low) / window_min_low
         if range_pct > max_range:
             return False
         
@@ -232,6 +256,36 @@ class LiftingSequenceIndicator(BaseIndicator):
                 return False
         
         return True
+    
+    def _format_date(self, date_value) -> str:
+        """
+        格式化日期为字符串
+        
+        Args:
+            date_value: 日期值（可能是字符串、datetime对象或其他格式）
+            
+        Returns:
+            str: 格式化后的日期字符串 (YYYY-MM-DD)
+        """
+        try:
+            if isinstance(date_value, str):
+                # 如果已经是字符串，尝试解析后重新格式化
+                if len(date_value) == 10 and date_value.count('-') == 2:
+                    return date_value  # 已经是 YYYY-MM-DD 格式
+                else:
+                    # 尝试解析其他格式的字符串
+                    parsed_date = pd.to_datetime(date_value)
+                    return parsed_date.strftime('%Y-%m-%d')
+            elif hasattr(date_value, 'strftime'):
+                # datetime 对象
+                return date_value.strftime('%Y-%m-%d')
+            else:
+                # 其他类型，尝试转换为 datetime
+                parsed_date = pd.to_datetime(date_value)
+                return parsed_date.strftime('%Y-%m-%d')
+        except Exception as e:
+            # 如果所有方法都失败，返回字符串表示
+            return str(date_value)
     
     def _filter_minima_by_gap(self, minima_indices: List[int], min_gap: int) -> List[int]:
         """
@@ -336,7 +390,7 @@ class LiftingSequenceIndicator(BaseIndicator):
 
 if __name__ == '__main__':
     # 示例：使用新的LiftingSequenceIndicator类
-    symbol = '600326'
+    symbol = '002230'
     market = 'cn'
     
     # 创建指标实例
@@ -352,7 +406,7 @@ if __name__ == '__main__':
             min_points=3,
             window=48,
             min_gap=2,
-            max_range=0.3,
+            max_range=0.1,
         )
         
         # 显示结果

@@ -56,11 +56,12 @@ class BaseIndicator(ABC):
         Returns:
             bool: 数据是否有效
         """
-        pass
+        return True
     
     def get_stock_data(self, symbol: str, market: str, 
                       start_date: Optional[str] = None, 
-                      end_date: Optional[str] = None) -> pd.DataFrame:
+                      end_date: Optional[str] = None,
+                      force_update: bool = False) -> pd.DataFrame:
         """
         获取股票数据
         
@@ -69,12 +70,13 @@ class BaseIndicator(ABC):
             market: 市场类型
             start_date: 开始日期
             end_date: 结束日期
+            force_update: 是否强制更新数据
             
         Returns:
             pd.DataFrame: 股票数据
         """
         try:
-            data = get_stock_data_smart(symbol, market, start_date, end_date)
+            data = get_stock_data_smart(symbol, market, start_date, end_date, force_update=force_update)
             if not self.validate_data(data):
                 raise StockAnalysisException(f"数据验证失败: {symbol} ({market})")
             return data
@@ -100,8 +102,11 @@ class BaseIndicator(ABC):
             Dict[str, Any]: 分析结果
         """
         try:
+            # 从 kwargs 中分离 force_update 参数
+            force_update = kwargs.pop('force_update', False)
+            
             # 获取股票数据
-            data = self.get_stock_data(symbol, market, start_date, end_date)
+            data = self.get_stock_data(symbol, market, start_date, end_date, force_update=force_update)
             
             # 计算指标
             results = self.calculate(data, **kwargs)
@@ -113,8 +118,8 @@ class BaseIndicator(ABC):
                 'indicator_name': self.name,
                 'analysis_time': datetime.now().isoformat(),
                 'data_range': {
-                    'start_date': data['date'].min().strftime('%Y-%m-%d') if not data.empty else None,
-                    'end_date': data['date'].max().strftime('%Y-%m-%d') if not data.empty else None,
+                    'start_date': self._get_date_range(data, 'min') if not data.empty else None,
+                    'end_date': self._get_date_range(data, 'max') if not data.empty else None,
                     'total_records': len(data)
                 }
             })
@@ -127,6 +132,40 @@ class BaseIndicator(ABC):
         except Exception as e:
             self.logger.error(f"分析股票失败: {symbol} ({market}), 错误: {str(e)}")
             raise StockAnalysisException(f"分析股票失败: {str(e)}")
+    
+    def _get_date_range(self, data: pd.DataFrame, operation: str) -> str:
+        """
+        获取数据的日期范围
+        
+        Args:
+            data: 股票数据DataFrame
+            operation: 操作类型 ('min' 或 'max')
+            
+        Returns:
+            str: 格式化后的日期字符串
+        """
+        try:
+            if 'date' in data.columns:
+                # date 是列的情况
+                date_series = data['date']
+            else:
+                # date 是索引的情况
+                date_series = data.index
+            
+            if operation == 'min':
+                date_value = date_series.min()
+            else:  # max
+                date_value = date_series.max()
+            
+            # 格式化日期
+            if hasattr(date_value, 'strftime'):
+                return date_value.strftime('%Y-%m-%d')
+            else:
+                # 如果不是 datetime 对象，尝试转换
+                parsed_date = pd.to_datetime(date_value)
+                return parsed_date.strftime('%Y-%m-%d')
+        except Exception as e:
+            return str(date_value) if 'date_value' in locals() else 'Unknown'
     
     def get_display_name(self, symbol: str, market: str, show_market: bool = False) -> str:
         """
