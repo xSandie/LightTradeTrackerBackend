@@ -5,17 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="7f7cc854-2f33-4c0f-bb55-59a30bbc6e50" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/services/strategies/README.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/strategies/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/strategies/base_backtest_service.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/strategies/example_backtest.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/strategies/lifting_backtest_service.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cli/commands/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/indicators/base_indicator.py" beforeDir="false" afterPath="$PROJECT_DIR$/indicators/base_indicator.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/indicators/lifting_sequence.py" beforeDir="false" afterPath="$PROJECT_DIR$/indicators/lifting_sequence.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/项目重构方案.md" beforeDir="false" afterPath="$PROJECT_DIR$/项目重构方案.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cli/commands/scan_lifting.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan_lifting.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/database.py" beforeDir="false" afterPath="$PROJECT_DIR$/config/database.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/models.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/repositories/stock_repository.py" beforeDir="false" afterPath="$PROJECT_DIR$/repositories/stock_repository.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/init/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/init/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/strategies/example_backtest.py" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -36,7 +32,7 @@
   &quot;associatedIndex&quot;: 5
 }</component>
   <component name="ProjectId" id="2pEpeWBhugBmmn7GNDNkhy0H8MU" />
-  <component name="ProjectLevelVcsManager" settingsEditedManually="true">
+  <component name="ProjectLevelVcsManager">
     <ConfirmationsSetting value="2" id="Add" />
   </component>
   <component name="ProjectViewState">

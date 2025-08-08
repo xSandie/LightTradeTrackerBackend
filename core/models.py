@@ -87,6 +87,52 @@ class DailyStockData(Base):
         return f"<StockData(symbol='{self.symbol}', market='{self.market}', date='{self.date}', close={self.close})>"
 
 
+class AStockMarket(Base):
+    """A股市场股票信息表（SQLAlchemy模型）"""
+    __tablename__ = 'a_stock_market'
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    symbol = Column(String(20), nullable=False, unique=True)  # 股票代码
+    name = Column(String(100), nullable=False)  # 股票名称
+    industry = Column(String(100))  # 所属行业
+    listing_date = Column(Date)  # 上市日期
+    total_share = Column(BigInteger)  # 总股本
+    market_cap = Column(DECIMAL(20, 2))  # 总市值
+    exchange = Column(String(20))  # 交易所（上交所/深交所）
+    is_active = Column(Boolean, default=True)  # 是否活跃
+    last_refreshed_at = Column(DateTime)  # 最后刷新时间
+    created_at = Column(DateTime, default=datetime.now)
+    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
+    
+    # 创建索引
+    __table_args__ = (
+        Index('idx_a_stock_symbol', 'symbol', unique=True),
+        Index('idx_a_stock_industry', 'industry'),
+        Index('idx_a_stock_exchange', 'exchange'),
+        Index('idx_a_stock_listing_date', 'listing_date'),
+    )
+    
+    def to_dict(self) -> Dict[str, Any]:
+        """转换为字典格式"""
+        return {
+            'id': self.id,
+            'symbol': self.symbol,
+            'name': self.name,
+            'industry': self.industry,
+            'listing_date': self.listing_date.isoformat() if self.listing_date else None,
+            'total_share': self.total_share,
+            'market_cap': float(self.market_cap) if self.market_cap else None,
+            'exchange': self.exchange,
+            'is_active': self.is_active,
+            'last_refreshed_at': self.last_refreshed_at.isoformat() if self.last_refreshed_at else None,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'updated_at': self.updated_at.isoformat() if self.updated_at else None
+        }
+    
+    def __repr__(self):
+        return f"<AStockMarket(symbol='{self.symbol}', name='{self.name}', exchange='{self.exchange}')>"
+
+
 class Watchlist(Base):
     """自选股表（SQLAlchemy模型）"""
     __tablename__ = 'watchlist'
@@ -176,8 +222,49 @@ class DailyStockDataDTO:
 
 
 @dataclass
+class AStockMarketDTO:
+    """A股市场股票传输对象"""
+    symbol: str
+    name: str
+    industry: Optional[str] = None
+    listing_date: Optional[str] = None
+    total_share: Optional[int] = None
+    market_cap: Optional[float] = None
+    exchange: Optional[str] = None
+    is_active: bool = True
+    
+    @classmethod
+    def from_model(cls, model: 'AStockMarket') -> 'AStockMarketDTO':
+        """从SQLAlchemy模型创建DTO"""
+        return cls(
+            symbol=model.symbol,
+            name=model.name,
+            industry=model.industry,
+            listing_date=model.listing_date.isoformat() if model.listing_date else None,
+            total_share=model.total_share,
+            market_cap=float(model.market_cap) if model.market_cap else None,
+            exchange=model.exchange,
+            is_active=model.is_active
+        )
+    
+    def to_model(self) -> 'AStockMarket':
+        """转换为SQLAlchemy模型"""
+        from datetime import datetime as dt
+        return AStockMarket(
+            symbol=self.symbol,
+            name=self.name,
+            industry=self.industry,
+            listing_date=dt.fromisoformat(self.listing_date).date() if self.listing_date else None,
+            total_share=self.total_share,
+            market_cap=self.market_cap,
+            exchange=self.exchange,
+            is_active=self.is_active
+        )
+
+
+@dataclass
 class WatchlistItemDTO:
-    """自选股项目传输对象"""
+    """自选股传输对象"""
     symbol: str
     name: str
     market: str

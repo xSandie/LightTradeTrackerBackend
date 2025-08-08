@@ -376,4 +376,29 @@ class DailyStockRepository(BaseRepository[DailyStockData]):
         except SQLAlchemyError as e:
             self.logger.error(f"Database error getting recent data: {e}")
             raise DatabaseQueryError(f"Failed to get recent data: {str(e)}") from e
+    
+    def count_records(self, symbol: str, market: str, start_date: Optional[str] = None, end_date: Optional[str] = None) -> int:
+        """统计指定条件下的记录数量"""
+        try:
+            with self.get_session() as session:
+                query = session.query(func.count(DailyStockData.id)).filter(
+                    and_(
+                        DailyStockData.symbol == symbol,
+                        DailyStockData.market == market
+                    )
+                )
+                
+                # 添加日期范围过滤
+                if start_date:
+                    query = query.filter(DailyStockData.date >= start_date)
+                if end_date:
+                    query = query.filter(DailyStockData.date <= end_date)
+                
+                count = query.scalar()
+                self.logger.debug(f"Counted {count} records for {symbol}:{market}")
+                return count
+                
+        except SQLAlchemyError as e:
+            self.logger.error(f"Database error counting records: {e}")
+            raise DatabaseQueryError(f"Failed to count records: {str(e)}") from e
 

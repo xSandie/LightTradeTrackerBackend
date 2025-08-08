@@ -40,6 +40,7 @@ class LiftingScanCommand:
                 source: str = None,
                 market: str = None,
                 refresh_data: bool = True,
+                force_refresh: bool = False,
                 output_file: str = None) -> Dict[str, Any]:
         """
         执行底部抬升扫描
@@ -48,6 +49,7 @@ class LiftingScanCommand:
             source: 自选股来源过滤
             market: 市场过滤
             refresh_data: 是否刷新数据到最新
+            force_refresh: 是否强制刷新（忽略数据检查）
             output_file: 输出文件路径
             
         Returns:
@@ -67,7 +69,7 @@ class LiftingScanCommand:
         # 2. 刷新股票数据
         if refresh_data:
             print("\n2. 刷新股票数据到最新...")
-            self._refresh_watchlist_data(watchlist)
+            self._refresh_watchlist_data(watchlist, force_refresh)
         
         # 3. 扫描底部抬升
         print("\n3. 扫描底部抬升模式...")
@@ -82,6 +84,7 @@ class LiftingScanCommand:
                 'source': source,
                 'market': market,
                 'refresh_data': refresh_data,
+                'force_refresh': force_refresh,
                 'scan_period': '最近1个月'
             }
         }
@@ -120,10 +123,11 @@ class LiftingScanCommand:
             self.logger.error(f"获取自选股票列表失败: {str(e)}")
             return []
     
-    def _refresh_watchlist_data(self, watchlist: List[Dict[str, str]]) -> None:
+    def _refresh_watchlist_data(self, watchlist: List[Dict[str, str]], force_refresh: bool = False) -> None:
         """刷新自选股票数据"""
         total = len(watchlist)
         success_count = 0
+        skipped_count = 0
         
         for i, stock in enumerate(watchlist, 1):
             symbol = stock['symbol']
@@ -131,7 +135,16 @@ class LiftingScanCommand:
             name = stock.get('name', '')
             
             try:
-                print(f"  [{i}/{total}] 刷新 {symbol} ({market}) {name}...")
+                print(f"  [{i}/{total}] 检查 {symbol} ({market}) {name}...")
+                
+                # 如果不是强制刷新，先检查数据是否需要更新
+                if not force_refresh:
+                    if self._should_skip_refresh(symbol, market):
+                        print(f"    ⏭ 跳过刷新 - 数据已是最新")
+                        skipped_count += 1
+                        continue
+                
+                print(f"    🔄 开始刷新数据...")
                 
                 # 增量刷新最近30天数据
                 result = self.refresh_service.refresh_stock_data(
@@ -151,7 +164,61 @@ class LiftingScanCommand:
                 print(f"    ✗ 刷新失败: {str(e)}")
                 continue
         
-        print(f"\n数据刷新完成: {success_count}/{total} 成功")
+        print(f"\n数据刷新完成: {success_count}/{total} 成功, {skipped_count}/{total} 跳过")
+    
+    def _should_skip_refresh(self, symbol: str, market: str) -> bool:
+        """检查是否应该跳过数据刷新
+        
+        如果数据库中已有今天的数据或者本周五的数据（对于周末），则跳过刷新
+        
+        Args:
+            symbol: 股票代码
+            market: 市场
+            
+        Returns:
+            bool: True表示应该跳过刷新，False表示需要刷新
+        """
+        try:
+            from datetime import datetime, timedelta
+            
+            # 获取当前日期
+            today = datetime.now().date()
+            
+            # 获取股票的最新数据日期
+            latest_date = self.stock_repo.get_latest_date(symbol, market)
+            
+            if latest_date is None:
+                # 没有数据，需要刷新
+                return False
+            
+            # 如果最新数据就是今天，跳过刷新
+            if latest_date >= today:
+                return True
+            
+            # 检查是否是周末，如果是周末且有本周五的数据，也跳过刷新
+            current_weekday = today.weekday()  # 0=Monday, 6=Sunday
+            
+            if current_weekday >= 5:  # 周六(5)或周日(6)
+                # 计算本周五的日期
+                days_since_friday = current_weekday - 4  # 4=Friday
+                if current_weekday == 6:  # 如果是周日
+                    days_since_friday = 2
+                elif current_weekday == 5:  # 如果是周六
+                    days_since_friday = 1
+                
+                friday_date = today - timedelta(days=days_since_friday)
+                
+                # 如果有本周五的数据，跳过刷新
+                if latest_date >= friday_date:
+                    return True
+            
+            # 其他情况需要刷新
+            return False
+            
+        except Exception as e:
+            self.logger.warning(f"检查数据状态失败 {symbol}:{market}: {str(e)}")
+            # 出错时保守处理，进行刷新
+            return False
     
     def _scan_lifting_patterns(self, watchlist: List[Dict[str, str]]) -> List[Dict[str, Any]]:
         """扫描底部抬升模式"""
@@ -298,7 +365,10 @@ def main():
     parser.add_argument('--source', type=str, help='自选股来源过滤')
     parser.add_argument('--market', type=str, help='市场过滤 (us/hk/cn)')
     parser.add_argument('--no-refresh', action='store_true', help='不刷新数据')
+    parser.add_argument('--force-refresh', action='store_true', help='强制刷新数据（忽略数据检查）')
     parser.add_argument('--output', type=str, help='输出文件名')
+    parser.add_argument('--scan-scope', choices=['watchlist', 'all'], default='watchlist',
+                       help='扫描范围: watchlist=自选股票, all=全局股票 (默认: watchlist)')
     
     args = parser.parse_args()
     
@@ -314,7 +384,9 @@ def main():
             source=args.source,
             market=args.market,
             refresh_data=not args.no_refresh,
-            output_file=args.output
+            force_refresh=args.force_refresh,
+            output_file=args.output,
+            scan_scope=args.scan_scope
         )
         
         print(f"\n扫描完成!")
