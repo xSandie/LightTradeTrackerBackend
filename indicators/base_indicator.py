@@ -77,6 +77,16 @@ class BaseIndicator(ABC):
         """
         try:
             data = get_stock_data_smart(symbol, market, start_date, end_date, force_update=force_update)
+            
+            # 统一数据格式：确保date是索引
+            if 'date' in data.columns:
+                # 如果date是列，转换为索引
+                data = data.set_index('date')
+            
+            # 确保索引是日期类型
+            if not isinstance(data.index, pd.DatetimeIndex):
+                data.index = pd.to_datetime(data.index)
+            
             if not self.validate_data(data):
                 raise StockAnalysisException(f"数据验证失败: {symbol} ({market})")
             return data

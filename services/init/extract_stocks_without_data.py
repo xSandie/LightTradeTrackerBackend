@@ -14,7 +14,8 @@ from datetime import datetime
 import json
 
 # 添加项目根目录到路径
-sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+
 
 from config.database import DatabaseManager
 from repositories.watchlist_repository import WatchlistRepository

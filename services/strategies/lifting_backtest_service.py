@@ -9,7 +9,8 @@ try:
 except ImportError:
     import sys
     import os
-    sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+
     from services.strategies.base_backtest_service import BaseBacktestService
     from indicators.lifting_sequence import LiftingSequenceIndicator
 

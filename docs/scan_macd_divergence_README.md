@@ -30,7 +30,10 @@
 # 扫描所有自选股票的MACD背离信号（默认：日线+周线+月线，最近60天）
 python cli/commands/scan_macd_divergence.py
 
-# 只扫描中国A股市场
+# 扫描全部A股市场（而非自选股票）
+python cli/commands/scan_macd_divergence.py --scan-scope all
+
+# 只扫描中国A股市场的自选股票
 python cli/commands/scan_macd_divergence.py --market cn
 
 # 不刷新数据，使用现有数据扫描
@@ -54,6 +57,15 @@ python cli/commands/scan_macd_divergence.py --force-refresh
 
 # 指定输出文件名
 python cli/commands/scan_macd_divergence.py --output my_macd_scan.json
+
+# 扫描全部A股市场，不刷新数据，回看30天
+python cli/commands/scan_macd_divergence.py --scan-scope all --no-refresh --lookback-days 30
+
+# 只显示最近1周内的背离信号
+python cli/commands/scan_macd_divergence.py --recent-signals-only
+
+# 组合使用：扫描日线数据，只显示最近1周内的底背离信号
+python cli/commands/scan_macd_divergence.py --timeframes daily --divergence-type bullish --recent-signals-only
 ```
 
 ### 参数说明
@@ -68,6 +80,8 @@ python cli/commands/scan_macd_divergence.py --output my_macd_scan.json
 | `--timeframes` | 时间周期 | daily weekly monthly | `--timeframes daily weekly` |
 | `--lookback-days` | 回看天数 | 60 | `--lookback-days 30` |
 | `--divergence-type` | 背离类型 | both | `--divergence-type bullish` |
+| `--scan-scope` | 扫描范围 | watchlist | `--scan-scope all` (全部A股) |
+| `--recent-signals-only` | 仅显示最近1周内的信号 | False | `--recent-signals-only` |
 
 ### 背离类型选项
 
@@ -170,4 +184,22 @@ python cli/commands/scan_macd_divergence.py --divergence-type bullish --market c
 ```bash
 # 只扫描顶背离信号，寻找潜在卖点
 python cli/commands/scan_macd_divergence.py --divergence-type bearish --timeframes daily
+```
+
+### 场景5：全市场扫描
+```bash
+# 扫描全部A股市场，寻找MACD背离机会
+python cli/commands/scan_macd_divergence.py --scan-scope all --no-refresh --lookback-days 30
+
+# 扫描全部A股的底背离信号，寻找买入机会
+python cli/commands/scan_macd_divergence.py --scan-scope all --divergence-type bullish --timeframes daily weekly
+```
+
+### 场景6：短期信号筛选
+```bash
+# 只关注最近1周内出现的背离信号，适合短线交易
+python cli/commands/scan_macd_divergence.py --recent-signals-only --timeframes daily
+
+# 结合全市场扫描，寻找最近1周内的新机会
+python cli/commands/scan_macd_divergence.py --scan-scope all --recent-signals-only --divergence-type bullish
 ```

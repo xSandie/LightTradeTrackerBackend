@@ -55,6 +55,24 @@ def format_stock_display_name(symbol, market, name=''):
     else:
         return f"{symbol}({market})"
 
+def format_number(value, decimal_places=2):
+    """格式化数字
+    
+    Args:
+        value: 数值
+        decimal_places: 小数位数，默认2位
+        
+    Returns:
+        str: 格式化后的数字字符串
+    """
+    if value is None:
+        return None
+    
+    try:
+        return f"{round(float(value), decimal_places):,.{decimal_places}f}"
+    except (ValueError, TypeError):
+        return str(value)
+
 def format_currency(value, currency_symbol='¥', decimal_places=2):
     """格式化为货币格式
     

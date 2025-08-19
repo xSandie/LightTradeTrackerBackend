@@ -13,7 +13,8 @@ try:
 except ImportError:
     import sys
     import os
-    sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+
     from repositories.stock_repository import DailyStockRepository
     from config.database import DatabaseManager
 

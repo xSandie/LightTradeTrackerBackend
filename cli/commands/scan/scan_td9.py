@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-扫描自选股票MACD顶底背离信号命令
+扫描自选股票TD9信号命令
 
-扫描自选股票列表，检测最近指定时间范围内的日线、周线、月线MACD顶底背离信号。
+扫描自选股票列表，检测最近1个月的日线、周线、月线TD9买入卖出信号。
 """
 
 import os
@@ -15,19 +15,21 @@ from typing import List, Dict, Any
 import pandas as pd
 
 # 添加项目根目录到路径
-sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+
 
 from config.database import DatabaseManager
 from repositories.watchlist_repository import WatchlistRepository
 from repositories.stock_repository import DailyStockRepository
 from repositories.a_stock_market_repository import AStockMarketRepository
 from services.stock_refresh_service import StockRefreshService
-from indicators.macd_divergence import MACDDivergenceIndicator
+from indicators.td9_count import TD9Indicator
 from utils.format_utils import format_stock_display_name
+from models.scan_interface import ScanResult, ScanResultFactory, TD9ScanParameters
 
 
-class MACDDivergenceScanCommand:
-    """MACD顶底背离信号扫描命令类"""
+class TD9ScanCommand:
+    """TD9信号扫描命令类"""
     
     def __init__(self):
         self.logger = logging.getLogger(f"{__name__}.{self.__class__.__name__}")
@@ -36,7 +38,7 @@ class MACDDivergenceScanCommand:
         self.stock_repo = DailyStockRepository(self.db_manager)
         self.a_stock_repo = AStockMarketRepository(self.db_manager)
         self.refresh_service = StockRefreshService(self.db_manager)
-        self.macd_indicator = MACDDivergenceIndicator()
+        self.td9_indicator = TD9Indicator()
         
     def execute(self, 
                 source: str = None,
@@ -45,11 +47,12 @@ class MACDDivergenceScanCommand:
                 force_refresh: bool = False,
                 output_file: str = None,
                 timeframes: List[str] = ['daily', 'weekly', 'monthly'],
-                lookback_days: int = 60,
-                divergence_type: str = 'both',
-                scan_scope: str = 'watchlist') -> Dict[str, Any]:
+                signal_type: str = 'both',
+                scan_scope: str = 'watchlist',
+                start_date: str = None,
+                end_date: str = None) -> ScanResult:
         """
-        执行MACD背离信号扫描
+        执行TD9信号扫描
         
         Args:
             source: 自选股来源过滤
@@ -58,63 +61,74 @@ class MACDDivergenceScanCommand:
             force_refresh: 是否强制刷新（忽略数据检查）
             output_file: 输出文件路径
             timeframes: 时间周期列表
-            lookback_days: 背离检测回看天数
-            divergence_type: 背离类型 ('bullish'=只看多, 'bearish'=只看空, 'both'=都扫描)
+            signal_type: 信号类型 ('buy'=只买入, 'sell'=只卖出, 'both'=都扫描)
             scan_scope: 扫描范围 ('watchlist'=自选股票, 'all'=全局股票)
+            start_date: 扫描开始日期 (格式: YYYY-MM-DD)，默认为30天前
+            end_date: 扫描结束日期 (格式: YYYY-MM-DD)，默认为今天
             
         Returns:
-            Dict[str, Any]: 扫描结果
+            ScanResult: 扫描结果
         """
-        scope_name = "自选股票" if scan_scope == 'watchlist' else "全局股票"
-        print(f"开始扫描{scope_name}MACD顶底背离信号...")
+        # 设置默认日期范围
+        if start_date is None:
+            start_date = (datetime.now() - timedelta(days=30)).strftime('%Y-%m-%d')
+        if end_date is None:
+            end_date = datetime.now().strftime('%Y-%m-%d')
+            
+        if scan_scope == 'all':
+            print(f"开始扫描全局股票TD9信号（{start_date} 至 {end_date}）...")
+        else:
+            print(f"开始扫描自选股票TD9信号（{start_date} 至 {end_date}）...")
         
         # 1. 获取股票列表
-        print(f"\n1. 获取{scope_name}列表...")
-        if scan_scope == 'watchlist':
-            watchlist = self._get_watchlist(source, market)
-        else:
+        if scan_scope == 'all':
+            print("\n1. 获取全局股票列表...")
             watchlist = self._get_all_stocks(market)
-        print(f"找到 {len(watchlist)} 只{scope_name}")
+            print(f"找到 {len(watchlist)} 只全局股票")
+        else:
+            print("\n1. 获取自选股票列表...")
+            watchlist = self._get_watchlist(source, market)
+            print(f"找到 {len(watchlist)} 只自选股票")
         
         if not watchlist:
+            scope_name = "全局股票" if scan_scope == 'all' else "自选股票"
             print(f"没有找到{scope_name}")
-            return {'stocks_with_signals': [], 'total_scanned': 0, 'scan_time': datetime.now()}
+            return {'stocks_with_signals': [], 'total_scanned': 0, 'scan_time': datetime.now(), 'scan_scope': scan_scope}
         
         # 2. 刷新股票数据
         if refresh_data:
             print("\n2. 刷新股票数据到最新...")
             self._refresh_watchlist_data(watchlist, force_refresh)
         
-        # 3. 扫描MACD背离信号
-        print("\n3. 扫描MACD背离信号...")
-        divergence_results = self._scan_macd_divergences(watchlist, timeframes, lookback_days, divergence_type)
+        # 3. 扫描TD9信号
+        print("\n3. 扫描TD9信号...")
+        td9_results = self._scan_td9_signals(watchlist, timeframes, signal_type, start_date, end_date)
         
         # 4. 输出结果
-        result = {
-            'stocks_with_signals': divergence_results,
-            'total_scanned': len(watchlist),
-            'scan_time': datetime.now(),
-            'scan_parameters': {
+        scan_result = ScanResultFactory.create_td9_result(
+            result_items=td9_results,
+            total_scanned=len(watchlist),
+            scan_time=datetime.now(),
+            scan_parameters={
                 'source': source,
                 'market': market,
-                'refresh_data': refresh_data,
-                'force_refresh': force_refresh,
                 'timeframes': timeframes,
-                'lookback_days': lookback_days,
-                'divergence_type': divergence_type,
+                'signal_type': signal_type,
                 'scan_scope': scan_scope,
-                'scan_period': f'最近{lookback_days}天'
+                'scan_period': f'{start_date} 至 {end_date}'
             }
-        }
+        )
         
-        self._print_results(result)
+        # 为了保持向后兼容性，转换为字典用于打印和保存
+        result_dict = scan_result.to_dict()
+        self._print_results(result_dict)
         
         # 5. 保存到文件
         if output_file or True:  # 默认保存
-            output_path = self._save_results(result, output_file)
+            output_path = self._save_results(result_dict, output_file)
             print(f"\n结果已保存到: {output_path}")
         
-        return result
+        return scan_result
     
     def _get_watchlist(self, source: str = None, market: str = None) -> List[Dict[str, str]]:
         """获取自选股票列表"""
@@ -190,12 +204,12 @@ class MACDDivergenceScanCommand:
                 
                 print(f"    🔄 开始刷新数据...")
                 
-                # 增量刷新最近90天数据（MACD需要更多历史数据）
+                # 增量刷新最近30天数据
                 result = self.refresh_service.refresh_stock_data(
                     symbol=symbol,
                     market=market,
                     mode='incremental',
-                    days_back=90
+                    days_back=30
                 )
                 
                 if result.get('success', False):
@@ -211,7 +225,17 @@ class MACDDivergenceScanCommand:
         print(f"\n数据刷新完成: {success_count}/{total} 成功, {skipped_count}/{total} 跳过")
     
     def _should_skip_refresh(self, symbol: str, market: str) -> bool:
-        """检查是否应该跳过数据刷新"""
+        """检查是否应该跳过数据刷新
+        
+        如果数据库中已有今天的数据或者本周五的数据（对于周末），则跳过刷新
+        
+        Args:
+            symbol: 股票代码
+            market: 市场
+            
+        Returns:
+            bool: True表示应该跳过刷新，False表示需要刷新
+        """
         try:
             from datetime import datetime, timedelta
             
@@ -254,26 +278,28 @@ class MACDDivergenceScanCommand:
             # 出错时保守处理，进行刷新
             return False
     
-    def _scan_macd_divergences(self, watchlist: List[Dict[str, str]], timeframes: List[str], 
-                              lookback_days: int = 60, divergence_type: str = 'both') -> List[Dict[str, Any]]:
+    def _scan_td9_signals(self, watchlist: List[Dict[str, str]], timeframes: List[str], signal_type: str = 'both', start_date: str = None, end_date: str = None) -> List[Dict[str, Any]]:
         """
-        扫描MACD背离信号
+        扫描TD9信号
         
         Args:
             watchlist: 自选股票列表
             timeframes: 时间周期列表
-            lookback_days: 背离检测回看天数
-            divergence_type: 背离类型 ('bullish'=只看多, 'bearish'=只看空, 'both'=都扫描)
+            signal_type: 信号类型 ('buy'=只买入, 'sell'=只卖出, 'both'=都扫描)
+            start_date: 扫描开始日期
+            end_date: 扫描结束日期
         
         Returns:
-            List[Dict[str, Any]]: 有背离信号的股票列表
+            List[Dict[str, Any]]: 有信号的股票列表
         """
         stocks_with_signals = []
         total = len(watchlist)
         
-        # 计算扫描日期范围
-        end_date = datetime.now().strftime('%Y-%m-%d')
-        start_date = (datetime.now() - timedelta(days=lookback_days + 60)).strftime('%Y-%m-%d')  # 多取60天数据用于MACD计算
+        # 使用传入的日期范围
+        if start_date is None:
+            start_date = (datetime.now() - timedelta(days=30)).strftime('%Y-%m-%d')
+        if end_date is None:
+            end_date = datetime.now().strftime('%Y-%m-%d')
         
         for i, stock in enumerate(watchlist, 1):
             symbol = stock['symbol']
@@ -291,69 +317,40 @@ class MACDDivergenceScanCommand:
                     end_date=end_date
                 )
                 
-                if stock_data.empty or len(stock_data) < 60:
+                if stock_data.empty or len(stock_data) < 13:
                     print(f"    - 数据不足，跳过")
                     continue
                 
                 # 重置索引，将date从索引转为普通列
                 stock_data = stock_data.reset_index()
                 
-                # 分析不同时间周期的背离信号
-                timeframe_results = {}
+                # 运行TD9算法
+                result = self.td9_indicator.calculate(
+                    data=stock_data,
+                    timeframes=timeframes
+                )
                 
-                for timeframe in timeframes:
-                    try:
-                        # 根据时间周期重采样数据
-                        resampled_data = self._resample_data(stock_data, timeframe)
-                        
-                        if len(resampled_data) < 60:
-                            continue
-                        
-                        # 运行MACD背离算法
-                        result = self.macd_indicator.calculate(
-                            data=resampled_data,
-                            lookback_days=lookback_days
-                        )
-                        
-                        # 获取最近的背离信号
-                        recent_divergences = self.macd_indicator.get_recent_divergences(
-                            result, days=lookback_days
-                        )
-                        
-                        # 根据背离类型过滤
-                        filtered_divergences = self._filter_divergences_by_type(
-                            recent_divergences, divergence_type
-                        )
-                        
-                        if self._has_divergences(filtered_divergences):
-                            timeframe_results[timeframe] = {
-                                'divergences': filtered_divergences,
-                                'bearish_count': len(filtered_divergences['bearish_divergences']),
-                                'bullish_count': len(filtered_divergences['bullish_divergences']),
-                                'latest_macd': result['latest_macd']
-                            }
-                    
-                    except Exception as e:
-                        self.logger.warning(f"分析{timeframe}周期失败 {symbol}: {str(e)}")
-                        continue
+                signals = result.get('signals', {})
                 
-                # 如果有任何时间周期发现背离信号
-                if timeframe_results:
+                # 检查是否有指定日期范围内的信号
+                recent_signals = self._filter_recent_signals(signals, signal_type, start_date, end_date)
+                
+                if recent_signals:
                     stock_info = {
                         'symbol': symbol,
                         'market': market,
                         'name': name,
                         'display_name': format_stock_display_name(symbol, market, name),
-                        'timeframe_results': timeframe_results,
-                        'total_divergences_count': self._count_total_divergences(timeframe_results)
+                        'signals': recent_signals,
+                        'total_signals_count': self._count_total_signals(signals)
                     }
                     stocks_with_signals.append(stock_info)
                     
-                    # 打印背离摘要
-                    divergence_summary = self._get_divergence_summary(timeframe_results)
-                    print(f"    ✓ 发现MACD背离信号: {divergence_summary}")
+                    # 打印信号摘要
+                    signal_summary = self._get_signal_summary(recent_signals)
+                    print(f"    ✓ 发现TD9信号: {signal_summary}")
                 else:
-                    print(f"    - 未发现MACD背离信号")
+                    print(f"    - 未发现最近TD9信号")
                     
             except Exception as e:
                 print(f"    ✗ 分析失败: {str(e)}")
@@ -361,140 +358,166 @@ class MACDDivergenceScanCommand:
         
         return stocks_with_signals
     
-    def _resample_data(self, data: pd.DataFrame, timeframe: str) -> pd.DataFrame:
-        """根据时间周期重采样数据"""
-        df = data.copy()
-        df['date'] = pd.to_datetime(df['date'])
-        df = df.set_index('date')
+    def _filter_recent_signals(self, signals: Dict[str, Any], signal_type: str = 'both', start_date: str = None, end_date: str = None) -> Dict[str, Any]:
+        """
+        过滤指定日期范围内的信号
         
-        if timeframe == 'daily':
-            return df.reset_index()
-        elif timeframe == 'weekly':
-            # 重采样为周数据
-            weekly_data = df.resample('W').agg({
-                'open': 'first',
-                'high': 'max',
-                'low': 'min',
-                'close': 'last',
-                'volume': 'sum'
-            }).dropna()
-            return weekly_data.reset_index()
-        elif timeframe == 'monthly':
-            # 重采样为月数据
-            monthly_data = df.resample('ME').agg({
-                'open': 'first',
-                'high': 'max',
-                'low': 'min',
-                'close': 'last',
-                'volume': 'sum'
-            }).dropna()
-            return monthly_data.reset_index()
+        Args:
+            signals: 所有信号数据
+            signal_type: 信号类型 ('buy'=只买入, 'sell'=只卖出, 'both'=都扫描)
+            start_date: 开始日期
+            end_date: 结束日期
+        
+        Returns:
+            Dict[str, Any]: 过滤后的信号数据
+        """
+        # 使用传入的日期范围
+        if start_date is None:
+            start_date_obj = datetime.now() - timedelta(days=30)
         else:
-            return df.reset_index()
-    
-    def _filter_divergences_by_type(self, divergences: Dict[str, List], divergence_type: str) -> Dict[str, List]:
-        """根据背离类型过滤背离信号"""
-        if divergence_type == 'bullish':
-            return {
-                'bearish_divergences': [],
-                'bullish_divergences': divergences['bullish_divergences']
-            }
-        elif divergence_type == 'bearish':
-            return {
-                'bearish_divergences': divergences['bearish_divergences'],
-                'bullish_divergences': []
-            }
-        else:  # 'both'
-            return divergences
-    
-    def _has_divergences(self, divergences: Dict[str, List]) -> bool:
-        """检查是否有背离信号"""
-        return (len(divergences['bearish_divergences']) > 0 or 
-                len(divergences['bullish_divergences']) > 0)
-    
-    def _count_total_divergences(self, timeframe_results: Dict[str, Any]) -> Dict[str, int]:
-        """统计总背离数量"""
-        total_counts = {'bearish': 0, 'bullish': 0}
+            start_date_obj = pd.to_datetime(start_date)
         
-        for timeframe_data in timeframe_results.values():
-            total_counts['bearish'] += timeframe_data['bearish_count']
-            total_counts['bullish'] += timeframe_data['bullish_count']
+        if end_date is None:
+            end_date_obj = datetime.now()
+        else:
+            end_date_obj = pd.to_datetime(end_date)
+        recent_signals = {}
+        
+        for timeframe, timeframe_signals in signals.items():
+            recent_buy_signals = []
+            recent_sell_signals = []
+            
+            # 根据信号类型过滤买入信号
+            if signal_type in ['buy', 'both']:
+                for signal in timeframe_signals.get('buy_signals', []):
+                    signal_date = pd.to_datetime(signal['date'])
+                    if start_date_obj <= signal_date <= end_date_obj:
+                        recent_buy_signals.append(signal)
+            
+            # 根据信号类型过滤卖出信号
+            if signal_type in ['sell', 'both']:
+                for signal in timeframe_signals.get('sell_signals', []):
+                    signal_date = pd.to_datetime(signal['date'])
+                    if start_date_obj <= signal_date <= end_date_obj:
+                        recent_sell_signals.append(signal)
+            
+            # 如果有最近信号，添加到结果中
+            if recent_buy_signals or recent_sell_signals:
+                recent_signals[timeframe] = {
+                    'buy_signals': recent_buy_signals,
+                    'sell_signals': recent_sell_signals,
+                    'total_buy_signals': len(recent_buy_signals),
+                    'total_sell_signals': len(recent_sell_signals)
+                }
+        
+        return recent_signals
+    
+    def _count_total_signals(self, signals: Dict[str, Any]) -> Dict[str, int]:
+        """统计总信号数量"""
+        total_counts = {}
+        
+        for timeframe, timeframe_signals in signals.items():
+            total_counts[timeframe] = {
+                'buy': timeframe_signals.get('total_buy_signals', 0),
+                'sell': timeframe_signals.get('total_sell_signals', 0)
+            }
         
         return total_counts
     
-    def _get_divergence_summary(self, timeframe_results: Dict[str, Any]) -> str:
-        """获取背离摘要"""
+    def _get_signal_summary(self, recent_signals: Dict[str, Any]) -> str:
+        """获取信号摘要"""
         summary_parts = []
         
-        for timeframe, data in timeframe_results.items():
-            bearish_count = data['bearish_count']
-            bullish_count = data['bullish_count']
+        for timeframe, signals in recent_signals.items():
+            buy_count = signals['total_buy_signals']
+            sell_count = signals['total_sell_signals']
             
-            if bearish_count > 0 or bullish_count > 0:
+            if buy_count > 0 or sell_count > 0:
                 timeframe_name = {'daily': '日线', 'weekly': '周线', 'monthly': '月线'}.get(timeframe, timeframe)
-                summary_parts.append(f"{timeframe_name}(顶背离{bearish_count}/底背离{bullish_count})")
+                summary_parts.append(f"{timeframe_name}(买{buy_count}/卖{sell_count})")
         
         return ', '.join(summary_parts)
     
     def _print_results(self, result: Dict[str, Any]) -> None:
         """打印扫描结果"""
-        stocks_with_signals = result['stocks_with_signals']
+        stocks_with_signals = result['result_items']
         total_scanned = result['total_scanned']
         scan_time = result['scan_time']
         timeframes = result['scan_parameters']['timeframes']
-        lookback_days = result['scan_parameters']['lookback_days']
         
         print(f"\n" + "="*60)
-        print(f"MACD顶底背离信号扫描结果")
+        print(f"TD9信号扫描结果")
         print(f"="*60)
-        print(f"扫描时间: {scan_time.strftime('%Y-%m-%d %H:%M:%S')}")
-        print(f"扫描范围: 最近{lookback_days}天")
+        # 处理scan_time可能是字符串或datetime对象的情况
+        if isinstance(scan_time, str):
+            print(f"扫描时间: {scan_time}")
+        else:
+            print(f"扫描时间: {scan_time.strftime('%Y-%m-%d %H:%M:%S')}")
+        print(f"扫描范围: {result['scan_parameters']['scan_period']}")
         print(f"时间周期: {', '.join(timeframes)}")
         print(f"总扫描股票: {total_scanned} 只")
-        print(f"发现背离信号: {len(stocks_with_signals)} 只")
+        print(f"发现TD9信号: {len(stocks_with_signals)} 只")
         print(f"命中率: {len(stocks_with_signals)/total_scanned*100:.1f}%" if total_scanned > 0 else "命中率: 0%")
         
         if stocks_with_signals:
-            print(f"\n发现MACD背离信号的股票:")
-            print(f"{'-'*120}")
-            print(f"{'序号':<4} {'股票':<20} {'日线背离':<20} {'周线背离':<20} {'月线背离':<20} {'总计':<15}")
-            print(f"{'-'*120}")
+            print(f"\n发现TD9信号的股票:")
+            print(f"{'-'*100}")
+            print(f"{'序号':<4} {'股票':<20} {'日线信号':<15} {'周线信号':<15} {'月线信号':<15} {'最新信号日期':<12}")
+            print(f"{'-'*100}")
             
             for i, stock in enumerate(stocks_with_signals, 1):
-                timeframe_results = stock['timeframe_results']
+                signals = stock['signals']
                 
-                # 获取各时间周期的背离统计
-                daily_summary = self._get_timeframe_divergence_summary(timeframe_results.get('daily', {}))
-                weekly_summary = self._get_timeframe_divergence_summary(timeframe_results.get('weekly', {}))
-                monthly_summary = self._get_timeframe_divergence_summary(timeframe_results.get('monthly', {}))
+                # 获取各时间周期的信号统计
+                daily_summary = self._get_timeframe_summary(signals.get('daily', {}))
+                weekly_summary = self._get_timeframe_summary(signals.get('weekly', {}))
+                monthly_summary = self._get_timeframe_summary(signals.get('monthly', {}))
                 
-                # 获取总计
-                total_counts = stock['total_divergences_count']
-                total_summary = f"顶{total_counts['bearish']}/底{total_counts['bullish']}"
+                # 获取最新信号日期
+                latest_date = self._get_latest_signal_date(signals)
                 
-                print(f"{i:<4} {stock['display_name']:<20} {daily_summary:<20} {weekly_summary:<20} {monthly_summary:<20} {total_summary:<15}")
+                print(f"{i:<4} {stock['display_name']:<20} {daily_summary:<15} {weekly_summary:<15} {monthly_summary:<15} {latest_date:<12}")
         else:
-            print(f"\n未发现任何MACD背离信号股票")
+            print(f"\n未发现任何TD9信号股票")
     
-    def _get_timeframe_divergence_summary(self, timeframe_data: Dict[str, Any]) -> str:
-        """获取时间周期背离摘要"""
-        if not timeframe_data:
+    def _get_timeframe_summary(self, timeframe_signals: Dict[str, Any]) -> str:
+        """获取时间周期信号摘要"""
+        if not timeframe_signals:
             return "-"
         
-        bearish_count = timeframe_data.get('bearish_count', 0)
-        bullish_count = timeframe_data.get('bullish_count', 0)
+        buy_count = timeframe_signals.get('total_buy_signals', 0)
+        sell_count = timeframe_signals.get('total_sell_signals', 0)
         
-        if bearish_count == 0 and bullish_count == 0:
+        if buy_count == 0 and sell_count == 0:
             return "-"
         
-        return f"顶{bearish_count}/底{bullish_count}"
+        return f"买{buy_count}/卖{sell_count}"
+    
+    def _get_latest_signal_date(self, signals: Dict[str, Any]) -> str:
+        """获取最新信号日期"""
+        latest_date = None
+        
+        for timeframe_signals in signals.values():
+            # 检查买入信号
+            for signal in timeframe_signals.get('buy_signals', []):
+                signal_date = pd.to_datetime(signal['date'])
+                if latest_date is None or signal_date > latest_date:
+                    latest_date = signal_date
+            
+            # 检查卖出信号
+            for signal in timeframe_signals.get('sell_signals', []):
+                signal_date = pd.to_datetime(signal['date'])
+                if latest_date is None or signal_date > latest_date:
+                    latest_date = signal_date
+        
+        return latest_date.strftime('%Y-%m-%d') if latest_date else "-"
     
     def _save_results(self, result: Dict[str, Any], output_file: str = None) -> str:
         """保存结果到文件"""
         if output_file is None:
             # 生成默认文件名
             timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-            output_file = f"macd_divergence_scan_results_{timestamp}.json"
+            output_file = f"td9_scan_results_{timestamp}.json"
         
         # 确保输出目录存在
         output_dir = "/Users/xiangshuhan/Documents/code/python/projects/investing/data/exports"
@@ -504,24 +527,11 @@ class MACDDivergenceScanCommand:
         
         # 转换datetime对象为字符串以便JSON序列化
         result_copy = result.copy()
-        result_copy['scan_time'] = result['scan_time'].strftime('%Y-%m-%d %H:%M:%S')
-        
-        # 处理timeframe_results中的datetime对象
-        for stock in result_copy['stocks_with_signals']:
-            for timeframe_data in stock['timeframe_results'].values():
-                if 'latest_macd' in timeframe_data and 'date' in timeframe_data['latest_macd']:
-                    timeframe_data['latest_macd']['date'] = timeframe_data['latest_macd']['date'].strftime('%Y-%m-%d')
-                
-                # 处理背离信号中的日期
-                for divergence_list in timeframe_data['divergences'].values():
-                    for divergence in divergence_list:
-                        if 'date' in divergence:
-                            divergence['date'] = pd.to_datetime(divergence['date']).strftime('%Y-%m-%d')
-                        # 处理峰值和谷值中的日期
-                        for key in divergence.keys():
-                            if key.endswith('_peak1') or key.endswith('_peak2') or key.endswith('_trough1') or key.endswith('_trough2'):
-                                if 'date' in divergence[key]:
-                                    divergence[key]['date'] = pd.to_datetime(divergence[key]['date']).strftime('%Y-%m-%d')
+        # 处理scan_time可能是字符串或datetime对象的情况
+        if isinstance(result['scan_time'], str):
+            result_copy['scan_time'] = result['scan_time']
+        else:
+            result_copy['scan_time'] = result['scan_time'].strftime('%Y-%m-%d %H:%M:%S')
         
         try:
             with open(output_path, 'w', encoding='utf-8') as f:
@@ -536,7 +546,7 @@ def main():
     """主函数"""
     import argparse
     
-    parser = argparse.ArgumentParser(description='扫描自选股票MACD顶底背离信号')
+    parser = argparse.ArgumentParser(description='扫描自选股票TD9信号')
     parser.add_argument('--source', type=str, help='自选股来源过滤')
     parser.add_argument('--market', type=str, help='市场过滤 (us/hk/cn)')
     parser.add_argument('--no-refresh', action='store_true', help='不刷新数据')
@@ -544,12 +554,12 @@ def main():
     parser.add_argument('--output', type=str, help='输出文件名')
     parser.add_argument('--timeframes', nargs='+', default=['daily', 'weekly', 'monthly'], 
                        help='时间周期 (daily/weekly/monthly)')
-    parser.add_argument('--lookback-days', type=int, default=60,
-                       help='背离检测回看天数 (默认: 60)')
-    parser.add_argument('--divergence-type', choices=['bullish', 'bearish', 'both'], default='both',
-                       help='背离类型: bullish=只看多背离, bearish=只看空背离, both=都扫描 (默认: both)')
+    parser.add_argument('--signal-type', choices=['buy', 'sell', 'both'], default='both',
+                       help='信号类型: buy=只买入信号, sell=只卖出信号, both=都扫描 (默认: both)')
     parser.add_argument('--scan-scope', choices=['watchlist', 'all'], default='watchlist',
                        help='扫描范围: watchlist=自选股票, all=全局股票 (默认: watchlist)')
+    parser.add_argument('--start-date', type=str, help='扫描开始日期 (格式: YYYY-MM-DD)，默认为30天前')
+    parser.add_argument('--end-date', type=str, help='扫描结束日期 (格式: YYYY-MM-DD)，默认为今天')
     
     args = parser.parse_args()
     
@@ -560,7 +570,7 @@ def main():
     )
     
     try:
-        scanner = MACDDivergenceScanCommand()
+        scanner = TD9ScanCommand()
         result = scanner.execute(
             source=args.source,
             market=args.market,
@@ -568,9 +578,10 @@ def main():
             force_refresh=args.force_refresh,
             output_file=args.output,
             timeframes=args.timeframes,
-            lookback_days=args.lookback_days,
-            divergence_type=args.divergence_type,
-            scan_scope=args.scan_scope
+            signal_type=args.signal_type,
+            scan_scope=args.scan_scope,
+            start_date=args.start_date,
+            end_date=args.end_date
         )
         
         print(f"\n扫描完成!")
