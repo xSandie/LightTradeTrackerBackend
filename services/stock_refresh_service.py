@@ -48,7 +48,7 @@ class StockRefreshService:
             symbol: 股票代码
             market: 市场代码 ('us', 'hk', 'cn')
             mode: 刷新模式 ('incremental' 增量更新, 'full' 全量更新, 'range' 指定日期范围)
-            days_back: 增量更新时向前追溯的天数
+            days_back: 增量更新时，如果没有历史数据则向前追溯的天数
             start_date: 指定开始日期 (可选，格式: 'YYYY-MM-DD')
             end_date: 指定结束日期 (可选，格式: 'YYYY-MM-DD')
             
@@ -80,6 +80,15 @@ class StockRefreshService:
                 # 使用传统的起始日期确定逻辑
                 fetch_start_date = self._determine_start_date(symbol, market, mode, days_back)
                 fetch_end_date = end_date  # 可能为None
+                
+                # 检查是否需要跳过更新
+                if fetch_start_date == 'SKIP_UPDATE':
+                    result.update({
+                        'success': True,
+                        'message': '数据已是最新，跳过更新'
+                    })
+                    self.logger.info(f"股票 {symbol} ({market}) 数据已是最新，跳过更新")
+                    return result
             
             # 2. 获取股票数据
             df = self._fetch_stock_data(symbol, market, fetch_start_date, fetch_end_date)
@@ -132,7 +141,7 @@ class StockRefreshService:
         Args:
             stock_list: 股票列表，每个元素为 (symbol, market) 元组
             mode: 刷新模式 ('incremental', 'full', 'range')
-            days_back: 增量更新时向前追溯的天数
+            days_back: 增量更新时，如果没有历史数据则向前追溯的天数
             start_date: 指定开始日期 (可选，格式: 'YYYY-MM-DD')
             end_date: 指定结束日期 (可选，格式: 'YYYY-MM-DD')
             
@@ -243,11 +252,11 @@ class StockRefreshService:
                 # 准备股票列表（去掉days_behind信息）
                 stock_list = [(symbol, market) for symbol, market, _ in stocks_to_refresh]
                 
-                # 使用增量模式刷新，获取最近几天的数据以确保连续性
+                # 使用增量模式刷新，从最新日期的下一天开始获取数据
                 refresh_results = self.batch_refresh_stocks(
                     stock_list=stock_list,
                     mode='incremental',
-                    days_back=7  # 获取最近7天数据确保连续性
+                    days_back=7  # 仅在没有历史数据时使用的回溯天数
                 )
                 
                 result['refresh_results'] = refresh_results
@@ -336,8 +345,16 @@ class StockRefreshService:
         try:
             latest_date = self.stock_repo.get_latest_date(symbol, market)
             if latest_date:
-                # 从最新日期前几天开始，确保数据连续性
-                start_date = latest_date - timedelta(days=days_back)
+                today = date.today()
+                days_behind = (today - latest_date).days
+                
+                # 如果数据已经是最新的（今天或昨天的数据），跳过更新
+                if days_behind <= 1:
+                    self.logger.debug(f"股票 {symbol} ({market}) 数据已是最新，跳过更新")
+                    return 'SKIP_UPDATE'  # 返回特殊标记表示跳过更新
+                
+                # 从最新日期的下一天开始，避免重复获取数据
+                start_date = latest_date + timedelta(days=1)
                 return start_date.strftime('%Y-%m-%d')
             else:
                 # 如果没有历史数据，获取最近一段时间的数据

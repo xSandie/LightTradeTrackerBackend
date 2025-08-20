@@ -183,7 +183,7 @@ class BaseScanCommand(ABC):
                 source: Optional[str] = None,
                 market: Optional[str] = None,
                 refresh_data: bool = True,
-                force_refresh: bool = False,
+                force_refresh_days: Optional[int] = None,
                 output_file: Optional[str] = None,
                 scan_scope: str = 'watchlist',
                 **kwargs) -> Any:
@@ -201,7 +201,10 @@ class BaseScanCommand(ABC):
             source: 自选股来源过滤
             market: 市场过滤
             refresh_data: 是否刷新数据
-            force_refresh: 是否强制刷新
+            force_refresh_days: 强制刷新指定天数范围内的数据。
+                              - None: 默认增量刷新
+                              - 0: 强制刷新所有历史数据
+                              - >0: 强制刷新最近N天的数据（用于解决盘中数据不准确问题）
             output_file: 输出文件路径
             scan_scope: 扫描范围（'watchlist' 或 'all'）
             **kwargs: 其他扫描参数
@@ -212,7 +215,8 @@ class BaseScanCommand(ABC):
         # 1. 获取扫描参数
         scan_parameters = self._get_scan_parameters(
             source=source, market=market, refresh_data=refresh_data,
-            force_refresh=force_refresh, scan_scope=scan_scope, **kwargs
+            force_refresh_days=force_refresh_days, 
+            scan_scope=scan_scope, **kwargs
         )
         
         # 2. 获取股票列表
@@ -222,7 +226,7 @@ class BaseScanCommand(ABC):
         
         # 3. 刷新数据
         if refresh_data:
-            self._refresh_stock_data(stocks, force_refresh)
+            self._refresh_stock_data(stocks, force_refresh_days)
         
         # 4. 执行扫描
         scan_items = self._scan_stocks(stocks, **kwargs)
@@ -307,19 +311,50 @@ class BaseScanCommand(ABC):
             return []
     
     def _refresh_stock_data(self, stocks: List[Dict[str, Any]], 
-                           force_refresh: bool = False) -> None:
+                           force_refresh_days: Optional[int] = None) -> None:
         """刷新股票数据
         
         Args:
             stocks: 股票列表
-            force_refresh: 是否强制刷新
+            force_refresh_days: 强制刷新指定天数范围内的数据
+                              - None: 默认增量刷新
+                              - 0: 强制刷新所有历史数据
+                              - >0: 强制刷新最近N天的数据（用于解决盘中数据不准确问题）
         """
         print(f"\n刷新 {len(stocks)} 只股票的数据...")
         
         # 批量刷新
         stock_tuples = [(stock['symbol'], stock['market']) for stock in stocks]
         try:
-            self.refresh_service.batch_refresh_stocks(stock_tuples)
+            # 根据参数选择刷新模式
+            if force_refresh_days is not None:
+                if force_refresh_days == 0:
+                    # 强制全量刷新
+                    print("执行强制全量刷新")
+                    self.refresh_service.batch_refresh_stocks(
+                        stock_tuples, 
+                        mode='full'
+                    )
+                else:
+                    # 强制刷新指定天数范围内的数据
+                    from datetime import datetime, timedelta
+                    end_date = datetime.now().strftime('%Y-%m-%d')
+                    start_date = (datetime.now() - timedelta(days=force_refresh_days)).strftime('%Y-%m-%d')
+                    
+                    print(f"强制刷新最近 {force_refresh_days} 天的数据 ({start_date} ~ {end_date})")
+                    self.refresh_service.batch_refresh_stocks(
+                        stock_tuples, 
+                        mode='range',
+                        start_date=start_date,
+                        end_date=end_date
+                    )
+            else:
+                # 默认增量刷新
+                self.refresh_service.batch_refresh_stocks(
+                    stock_tuples, 
+                    mode='incremental'
+                )
+            
             print("数据刷新完成")
         except Exception as e:
             self.logger.error(f"批量刷新失败: {str(e)}")

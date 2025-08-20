@@ -235,12 +235,12 @@ class NarrowRangeScanCommand(BaseScanCommand):
             return
         
         print(f"\n符合条件的股票列表:")
-        print(f"{'序号':<4} {'股票代码':<10} {'股票名称':<12} {'现价':<8} {'振幅%':<8} {'位置%':<8} {'建议':<20}")
+        print(f"{'序号':<4}\t{'股票代码':<10}\t{'股票名称':<12}\t{'现价':<8}\t{'振幅%':<8}\t{'位置%':<8}\t{'建议':<20}")
         print("-" * 80)
         
         for i, item in enumerate(scan_result.result_items, 1):
-             print(f"{i:<4} {item.stock_info.symbol:<10} {item.stock_info.name:<12} "
-                   f"{item.current_price:<8.2f} {item.range_pct:<8.2f} {item.price_position:<8.1f} "
+             print(f"{i:<4}\t{item.stock_info.symbol:<10}\t{item.stock_info.name:<12}\t"
+                   f"{item.current_price:<8.2f}\t{item.range_pct:<8.2f}\t{item.price_position:<8.1f}\t"
                    f"{item.recommendation:<20}")
     
     def _save_results(self, scan_result: Any, output_file: str) -> None:
@@ -280,7 +280,7 @@ class NarrowRangeScanCommand(BaseScanCommand):
                 source: Optional[str] = None,
                 market: Optional[str] = None,
                 refresh_data: bool = True,
-                force_refresh: bool = False,
+                force_refresh_days: Optional[int] = None,
                 output_file: Optional[str] = None,
                 scan_scope: str = 'watchlist',
                 lookback_days: int = 90,
@@ -294,7 +294,10 @@ class NarrowRangeScanCommand(BaseScanCommand):
             source: 自选股来源过滤
             market: 市场过滤
             refresh_data: 是否刷新数据
-            force_refresh: 是否强制刷新
+            force_refresh_days: 强制刷新指定天数范围内的数据
+                              - None: 默认增量刷新
+                              - 0: 强制刷新所有历史数据
+                              - >0: 强制刷新最近N天的数据（用于解决盘中数据不准确问题）
             output_file: 输出文件路径
             scan_scope: 扫描范围 ('watchlist'=自选股票, 'all'=全局股票)
             lookback_days: 回看天数，默认90天（约3个月）
@@ -313,7 +316,7 @@ class NarrowRangeScanCommand(BaseScanCommand):
             source=source,
             market=market,
             refresh_data=refresh_data,
-            force_refresh=force_refresh,
+            force_refresh_days=force_refresh_days,
             output_file=output_file,
             scan_scope=scan_scope,
             lookback_days=lookback_days,
@@ -335,7 +338,7 @@ def main():
     parser.add_argument('--market', type=str, help='市场过滤')
     parser.add_argument('--refresh-data', action='store_true', default=True, help='刷新数据到最新')
     parser.add_argument('--no-refresh-data', action='store_false', dest='refresh_data', help='不刷新数据')
-    parser.add_argument('--force-refresh', action='store_true', help='强制刷新数据')
+    parser.add_argument('--force-refresh-days', type=int, help='强制刷新指定天数范围内的数据。0=刷新所有历史数据，>0=刷新最近N天数据（用于解决盘中数据不准确问题）')
     parser.add_argument('--output-file', type=str, help='输出文件路径')
     parser.add_argument('--scan-scope', choices=['watchlist', 'all'], default='watchlist', 
                        help='扫描范围: watchlist=自选股票, all=全局股票')
@@ -360,7 +363,7 @@ def main():
             source=args.source,
             market=args.market,
             refresh_data=args.refresh_data,
-            force_refresh=args.force_refresh,
+            force_refresh_days=args.force_refresh_days,
             output_file=args.output_file,
             scan_scope=args.scan_scope,
             lookback_days=args.lookback_days,
