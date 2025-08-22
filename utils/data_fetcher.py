@@ -63,7 +63,24 @@ def fetch_stock_data(symbol, market):
                 
         elif market == 'cn':
             df = ak.stock_zh_a_hist(symbol=symbol, period='daily', adjust='qfq')
-            df['date'] = pd.to_datetime(df['日期'])
+            
+            # 检查返回的数据是否为空
+            if df is None or df.empty:
+                raise Exception(f"akshare返回空数据，可能股票代码不存在或已退市")
+            
+            # 检查可能的日期列名
+            date_column = None
+            possible_date_columns = ['日期', 'date', '时间', 'Date', 'TIME']
+            for col in possible_date_columns:
+                if col in df.columns:
+                    date_column = col
+                    break
+            
+            if date_column is None:
+                raise Exception(f"无法找到日期列，可用列: {list(df.columns)}")
+            
+            df['date'] = pd.to_datetime(df[date_column])
+            
             # 重命名中文列名为英文
             column_mapping = {
                 '收盘': 'close',
@@ -90,7 +107,16 @@ def fetch_stock_data(symbol, market):
         return df
         
     except Exception as e:
-        raise Exception(f"获取{market}市场股票{symbol}数据失败: {str(e)}")
+        error_msg = str(e)
+        # 特殊处理常见的网络错误
+        if 'SSLError' in error_msg or 'SSL:' in error_msg:
+            raise Exception(f"获取{market}市场股票{symbol}数据失败: 网络SSL连接错误，请检查网络连接或稍后重试")
+        elif 'ConnectionError' in error_msg or 'timeout' in error_msg.lower():
+            raise Exception(f"获取{market}市场股票{symbol}数据失败: 网络连接超时，请检查网络连接")
+        elif 'akshare返回空数据' in error_msg:
+            raise Exception(f"获取{market}市场股票{symbol}数据失败: {error_msg}")
+        else:
+            raise Exception(f"获取{market}市场股票{symbol}数据失败: {error_msg}")
 
 def validate_stock_data(df):
     """验证股票数据的完整性
@@ -164,7 +190,24 @@ def fetch_stock_data_with_date_range(symbol: str, market: str, start_date: str =
                 kwargs['end_date'] = end_date.replace('-', '')
                 
             df = ak.stock_zh_a_hist(**kwargs)
-            df['date'] = pd.to_datetime(df['日期'])
+            
+            # 检查返回的数据是否为空
+            if df is None or df.empty:
+                raise Exception(f"akshare返回空数据，可能股票代码不存在或已退市")
+            
+            # 检查可能的日期列名
+            date_column = None
+            possible_date_columns = ['日期', 'date', '时间', 'Date', 'TIME']
+            for col in possible_date_columns:
+                if col in df.columns:
+                    date_column = col
+                    break
+            
+            if date_column is None:
+                raise Exception(f"无法找到日期列，可用列: {list(df.columns)}")
+            
+            df['date'] = pd.to_datetime(df[date_column])
+            
             # 重命名中文列名为英文
             column_mapping = {
                 '收盘': 'close',
@@ -203,7 +246,16 @@ def fetch_stock_data_with_date_range(symbol: str, market: str, start_date: str =
         # ValueError直接抛出，不包装
         raise e
     except Exception as e:
-        raise Exception(f"获取{market}市场股票{symbol}数据失败（{start_date} ~ {end_date}）: {str(e)}")
+        error_msg = str(e)
+        # 特殊处理常见的网络错误
+        if 'SSLError' in error_msg or 'SSL:' in error_msg:
+            raise Exception(f"获取{market}市场股票{symbol}数据失败（{start_date} ~ {end_date}）: 网络SSL连接错误，请检查网络连接或稍后重试")
+        elif 'ConnectionError' in error_msg or 'timeout' in error_msg.lower():
+            raise Exception(f"获取{market}市场股票{symbol}数据失败（{start_date} ~ {end_date}）: 网络连接超时，请检查网络连接")
+        elif 'akshare返回空数据' in error_msg:
+            raise Exception(f"获取{market}市场股票{symbol}数据失败（{start_date} ~ {end_date}）: {error_msg}")
+        else:
+            raise Exception(f"获取{market}市场股票{symbol}数据失败（{start_date} ~ {end_date}）: {error_msg}")
 
 
 def get_stock_data_smart(symbol: str, market: str, start_date: str = None, end_date: str = None, force_update: bool = False) -> pd.DataFrame:

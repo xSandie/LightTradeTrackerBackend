@@ -6,9 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="7f7cc854-2f33-4c0f-bb55-59a30bbc6e50" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cli/commands/scan/base_scan_command.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/base_scan_command.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_narrow_range.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_narrow_range.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_td9.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_td9.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_vegas_channel.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_vegas_channel.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/utils/data_fetcher.py" beforeDir="false" afterPath="$PROJECT_DIR$/utils/data_fetcher.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

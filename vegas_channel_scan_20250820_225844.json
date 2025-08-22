@@ -1,0 +1,16 @@
+{
+  "scan_time": "2025-08-20T22:58:44.466980",
+  "scan_parameters": {
+    "scope": "watchlist",
+    "fast_ma1": 144,
+    "fast_ma2": 169,
+    "slow_ma1": 576,
+    "slow_ma2": 676,
+    "min_signal_strength": 0.6,
+    "min_volume_ratio": 1.0,
+    "output_file": null
+  },
+  "total_scanned": 564,
+  "total_matched": 0,
+  "matched_stocks": []
+}

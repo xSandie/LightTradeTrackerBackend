@@ -9,180 +9,229 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
 import argparse
 import json
 from datetime import datetime
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 import logging
+from dataclasses import dataclass
 
-from indicators.vegas_channel import VegasChannelIndicator
+from indicators.ma.vegas_channel import VegasChannelIndicator
 from repositories.watchlist_repository import WatchlistRepository
 from repositories.a_stock_market_repository import AStockMarketRepository
 from config.database import DatabaseManager
 from utils.format_utils import format_number, format_percentage
 from core.exceptions import StockAnalysisException
+from cli.commands.scan.base_scan_command import BaseScanCommand
 
 # 配置日志
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-def scan_vegas_channel(args):
-    """扫描Vegas通道股票"""
+
+@dataclass
+class VegasChannelScanResultItem:
+    """Vegas通道扫描结果项"""
+    symbol: str
+    name: str
+    current_price: float
+    latest_date: str
+    signal_description: str
+    recommendation: str
+    fast_channel: Dict[str, Any]
+    slow_channel: Dict[str, Any]
+    parameters: Dict[str, Any]
     
-    # 创建指标实例
-    indicator = VegasChannelIndicator()
+    def to_dict(self) -> Dict[str, Any]:
+        """转换为字典格式"""
+        return {
+            'symbol': self.symbol,
+            'name': self.name,
+            'current_price': self.current_price,
+            'latest_date': self.latest_date,
+            'signal_description': self.signal_description,
+            'recommendation': self.recommendation,
+            'fast_channel': self.fast_channel,
+            'slow_channel': self.slow_channel,
+            'parameters': self.parameters
+        }
+
+
+@dataclass
+class VegasChannelScanParameters:
+    """Vegas通道扫描参数"""
+    scope: str = 'watchlist'
+    fast_ma1: int = 144
+    fast_ma2: int = 169
+    slow_ma1: int = 576
+    slow_ma2: int = 676
+    min_signal_strength: float = 0.6
+    min_volume_ratio: float = 1.0
+    output_file: Optional[str] = None
     
-    # 准备扫描参数
-    scan_params = {
-        'fast_ma1': args.fast_ma1,
-        'fast_ma2': args.fast_ma2,
-        'slow_ma1': args.slow_ma1,
-        'slow_ma2': args.slow_ma2,
-        'channel_type': args.channel_type,
-        'price_type': args.price_type
-    }
+    def to_dict(self) -> Dict[str, Any]:
+        """转换为字典格式"""
+        return {
+            'scope': self.scope,
+            'fast_ma1': self.fast_ma1,
+            'fast_ma2': self.fast_ma2,
+            'slow_ma1': self.slow_ma1,
+            'slow_ma2': self.slow_ma2,
+            'min_signal_strength': self.min_signal_strength,
+            'min_volume_ratio': self.min_volume_ratio,
+            'output_file': self.output_file
+        }
+
+
+class VegasChannelScanCommand(BaseScanCommand):
+    """Vegas通道扫描命令"""
     
-    print(f"Vegas通道扫描参数:")
-    print(f"  快速通道: {args.fast_ma1}日 - {args.fast_ma2}日")
-    print(f"  慢速通道: {args.slow_ma1}日 - {args.slow_ma2}日")
-    print(f"  通道类型: {args.channel_type}")
-    print(f"  价格类型: {args.price_type}")
-    print(f"  扫描范围: {'自选股' if args.scope == 'watchlist' else '全市场'}")
-    print("-" * 60)
+    def __init__(self):
+        super().__init__()
+        self.indicator = None
     
-    # 获取股票列表
-    stocks_to_scan = []
+    def _setup_indicators(self) -> None:
+        """初始化指标"""
+        self.indicator = VegasChannelIndicator()
     
-    if args.scope == 'watchlist':
-        # 扫描自选股
-        try:
-            db_manager = DatabaseManager()
-            watchlist_repo = WatchlistRepository(db_manager)
-            watchlist_items = watchlist_repo.get_watchlist()
-            
-            if not watchlist_items:
-                print("自选股列表为空")
-                return
-            
-            stocks_to_scan = [(item.symbol, item.name) for item in watchlist_items]
-            print(f"从自选股中获取到 {len(stocks_to_scan)} 只股票")
-            
-        except Exception as e:
-            print(f"获取自选股列表失败: {e}")
-            return
-    else:
-        # 扫描全市场
-        try:
-            db_manager = DatabaseManager()
-            market_repo = AStockMarketRepository(db_manager)
-            all_stocks = market_repo.get_all_stocks()
-            
-            if not all_stocks:
-                print("市场股票列表为空")
-                return
-            
-            stocks_to_scan = [(stock.symbol, stock.name) for stock in all_stocks]
-            print(f"从全市场获取到 {len(stocks_to_scan)} 只股票")
-            
-        except Exception as e:
-            print(f"获取市场股票列表失败: {e}")
-            return
+    def _get_scan_parameters(self, source=None, market=None, refresh_data=True, 
+                           force_refresh_days=None, scan_scope='watchlist', **kwargs) -> Dict[str, Any]:
+        """获取扫描参数"""
+        params = VegasChannelScanParameters(
+            scope=scan_scope,
+            fast_ma1=kwargs.get('fast_ma1', 144),
+            fast_ma2=kwargs.get('fast_ma2', 169),
+            slow_ma1=kwargs.get('slow_ma1', 576),
+            slow_ma2=kwargs.get('slow_ma2', 676),
+            min_signal_strength=kwargs.get('min_signal_strength', 0.6),
+            min_volume_ratio=kwargs.get('min_volume_ratio', 1.0),
+            output_file=kwargs.get('output_file')
+        )
+        return params.to_dict()
     
-    # 开始扫描
-    matched_stocks = []
-    failed_count = 0
-    
-    print(f"\n开始扫描...")
-    
-    for i, (symbol, name) in enumerate(stocks_to_scan, 1):
-        try:
-            # 显示进度
-            if i % 50 == 0 or i == len(stocks_to_scan):
-                print(f"进度: {i}/{len(stocks_to_scan)} ({i/len(stocks_to_scan)*100:.1f}%)")
-            
-            # 分析股票
-            result = indicator.analyze_stock(symbol, **scan_params)
-            
-            # 检查是否符合条件
-            if result['signal']:
-                stock_info = {
-                    'symbol': symbol,
-                    'name': name,
-                    'current_price': result['current_price'],
-                    'latest_date': result['latest_date'].strftime('%Y-%m-%d'),
-                    'signal_description': result['signal_description'],
-                    'recommendation': indicator.get_recommendation(result),
-                    'fast_channel': result['fast_channel'],
-                    'slow_channel': result['slow_channel'],
-                    'parameters': result['parameters']
-                }
-                matched_stocks.append(stock_info)
-                
-        except Exception as e:
-            failed_count += 1
-            if args.verbose:
-                logger.warning(f"分析股票 {symbol} {name} 失败: {str(e)}")
-    
-    # 输出结果
-    print(f"\n扫描完成!")
-    print(f"总计扫描: {len(stocks_to_scan)} 只股票")
-    print(f"扫描失败: {failed_count} 只股票")
-    print(f"符合条件: {len(matched_stocks)} 只股票")
-    print("=" * 60)
-    
-    if matched_stocks:
-        # 按信号强度排序（同时踩入双通道的排在前面）
-        def sort_key(stock):
-            fast_in = stock['fast_channel']['in_channel']
-            slow_in = stock['slow_channel']['in_channel']
-            if fast_in and slow_in:
-                return 0  # 双通道
-            elif fast_in:
-                return 1  # 快速通道
-            elif slow_in:
-                return 2  # 慢速通道
-            else:
-                return 3  # 其他
+    def _scan_stocks(self, stocks: List[Dict[str, Any]], **kwargs) -> List[VegasChannelScanResultItem]:
+        """扫描股票"""
+        matched_stocks = []
         
-        matched_stocks.sort(key=sort_key)
+        # 从kwargs中获取参数
+        min_signal_strength = kwargs.get('min_signal_strength', 0.6)
+        min_volume_ratio = kwargs.get('min_volume_ratio', 1.0)
+        slow_ma1 = kwargs.get('slow_ma1', 576)
+        slow_ma2 = kwargs.get('slow_ma2', 676)
         
-        # 显示结果
-        for i, stock in enumerate(matched_stocks, 1):
-            print(f"{i}. {stock['symbol']} {stock['name']}")
-            print(f"   当前价格: {format_number(stock['current_price'])} ({stock['latest_date']})")
-            print(f"   信号状态: {stock['signal_description']}")
-            print(f"   投资建议: {stock['recommendation']}")
-            
-            # 显示通道详情
-            if stock['fast_channel']['in_channel']:
-                fast = stock['fast_channel']
-                print(f"   快速通道: {format_number(fast['lower'])} - {format_number(fast['upper'])} (位置: {format_percentage(fast['position_pct']/100)})")
-            
-            if stock['slow_channel']['in_channel']:
-                slow = stock['slow_channel']
-                print(f"   慢速通道: {format_number(slow['lower'])} - {format_number(slow['upper'])} (位置: {format_percentage(slow['position_pct']/100)})")
-            
-            print()
+        print(f"\n开始扫描...")
         
-        # 保存结果到文件
-        if args.output:
+        for i, stock in enumerate(stocks, 1):
             try:
-                output_data = {
-                    'scan_time': datetime.now().isoformat(),
-                    'scan_parameters': scan_params,
-                    'scan_scope': args.scope,
-                    'total_scanned': len(stocks_to_scan),
-                    'total_failed': failed_count,
-                    'total_matched': len(matched_stocks),
-                    'matched_stocks': matched_stocks
-                }
+                # 显示进度
+                if i % 50 == 0 or i == len(stocks):
+                    print(f"进度: {i}/{len(stocks)} ({i/len(stocks)*100:.1f}%)")
                 
-                with open(args.output, 'w', encoding='utf-8') as f:
-                    json.dump(output_data, f, ensure_ascii=False, indent=2, default=str)
+                symbol = stock['symbol']
+                name = stock['name']
+                market = stock['market']
                 
-                print(f"结果已保存到: {args.output}")
+                # 获取股票数据
+                stock_data = self.stock_repo.get_stock_data(symbol, market, limit=1000)
+                if not stock_data or len(stock_data) < max(slow_ma1, slow_ma2):
+                    continue
                 
+                # 分析Vegas通道信号
+                analysis_result = self.indicator.analyze(stock_data)
+                
+                if analysis_result and analysis_result.get('signal_strength', 0) >= min_signal_strength:
+                    result_item = VegasChannelScanResultItem(
+                        symbol=symbol,
+                        name=name,
+                        market=market,
+                        current_price=analysis_result['current_price'],
+                        signal_status=analysis_result['signal_status'],
+                        signal_strength=analysis_result['signal_strength'],
+                        investment_advice=analysis_result['investment_advice'],
+                        channel_upper=analysis_result['channel_upper'],
+                        channel_lower=analysis_result['channel_lower'],
+                        channel_width=analysis_result['channel_width'],
+                        price_position=analysis_result['price_position'],
+                        volume_ratio=analysis_result.get('volume_ratio', 1.0),
+                        trend_direction=analysis_result['trend_direction'],
+                        risk_level=analysis_result['risk_level']
+                    )
+                    matched_stocks.append(result_item)
+                    
             except Exception as e:
-                print(f"保存结果失败: {e}")
-    else:
-        print("没有找到符合条件的股票")
+                self.logger.warning(f"分析股票 {stock} 时出错: {e}")
+                continue
+        
+        return matched_stocks
+    
+    def _create_scan_result(self, scan_items: List[Any], total_scanned: int, scan_parameters: Dict[str, Any]) -> Dict[str, Any]:
+        """创建扫描结果"""
+        return {
+            'scan_time': datetime.now().isoformat(),
+            'scan_parameters': scan_parameters,
+            'total_scanned': total_scanned,
+            'total_matched': len(scan_items),
+            'matched_stocks': [stock.to_dict() for stock in scan_items]
+        }
+    
+    def _print_results(self, scan_result: Dict[str, Any]) -> None:
+        """打印扫描结果"""
+        total_scanned = scan_result.get('total_scanned', 0)
+        total_matched = scan_result.get('total_matched', 0)
+        matched_stocks = scan_result.get('matched_stocks', [])
+        
+        print(f"\n扫描完成!")
+        print(f"总计扫描: {total_scanned} 只股票")
+        print(f"符合条件: {total_matched} 只股票")
+        print("=" * 60)
+        
+        if matched_stocks:
+            # 按信号强度排序（同时踩入双通道的排在前面）
+            def sort_key(stock_dict):
+                fast_in = stock_dict.get('fast_channel', {}).get('in_channel', False)
+                slow_in = stock_dict.get('slow_channel', {}).get('in_channel', False)
+                if fast_in and slow_in:
+                    return 0  # 双通道
+                elif fast_in:
+                    return 1  # 快速通道
+                elif slow_in:
+                    return 2  # 慢速通道
+                else:
+                    return 3  # 其他
+            
+            matched_stocks.sort(key=sort_key)
+            
+            # 显示结果
+            for i, stock in enumerate(matched_stocks, 1):
+                print(f"{i}. {stock.get('symbol', '')} {stock.get('name', '')}")
+                print(f"   当前价格: {format_number(stock.get('current_price', 0))} ({stock.get('latest_date', '')})")
+                print(f"   信号状态: {stock.get('signal_description', '')}")
+                print(f"   投资建议: {stock.get('recommendation', '')}")
+                
+                # 显示通道详情
+                fast_channel = stock.get('fast_channel', {})
+                if fast_channel.get('in_channel', False):
+                    print(f"   快速通道: {format_number(fast_channel.get('lower', 0))} - {format_number(fast_channel.get('upper', 0))} (位置: {format_percentage(fast_channel.get('position_pct', 0)/100)})")
+                
+                slow_channel = stock.get('slow_channel', {})
+                if slow_channel.get('in_channel', False):
+                    print(f"   慢速通道: {format_number(slow_channel.get('lower', 0))} - {format_number(slow_channel.get('upper', 0))} (位置: {format_percentage(slow_channel.get('position_pct', 0)/100)})")
+                
+                print()
+        else:
+            print("没有找到符合条件的股票")
+    
+    def _save_results(self, scan_result: Dict[str, Any], output_file: str) -> None:
+        """保存扫描结果到文件"""
+        try:
+            with open(output_file, 'w', encoding='utf-8') as f:
+                json.dump(scan_result, f, ensure_ascii=False, indent=2)
+            print(f"\n结果已保存到: {output_file}")
+        except Exception as e:
+            print(f"保存结果失败: {e}")
+    
+    def _generate_auto_output_path(self) -> str:
+        """生成自动输出文件路径"""
+        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        return f"vegas_channel_scan_{timestamp}.json"
+
 
 def main():
     """主函数"""
@@ -254,7 +303,19 @@ def main():
         logging.getLogger().setLevel(logging.DEBUG)
     
     try:
-        scan_vegas_channel(args)
+        # 创建扫描命令并执行
+        scan_command = VegasChannelScanCommand()
+        scan_command.verbose = args.verbose
+        scan_command.execute(
+            scan_scope=args.scope,
+            output_file=args.output,
+            fast_ma1=args.fast_ma1,
+            fast_ma2=args.fast_ma2,
+            slow_ma1=args.slow_ma1,
+            slow_ma2=args.slow_ma2,
+            channel_type=args.channel_type,
+            price_type=args.price_type
+        )
     except KeyboardInterrupt:
         print("\n扫描被用户中断")
     except Exception as e:
@@ -262,6 +323,7 @@ def main():
         if args.verbose:
             import traceback
             traceback.print_exc()
+
 
 if __name__ == '__main__':
     main()
