@@ -25,7 +25,8 @@ from repositories.a_stock_market_repository import AStockMarketRepository
 from services.stock_refresh_service import StockRefreshService
 from indicators.lifting_sequence import LiftingSequenceIndicator
 from utils.format_utils import format_stock_display_name
-from models.scan_interface import ScanResult, ScanResultFactory, LiftingScanParameters
+from models.scan_interface import ScanResult, LiftingScanParameters
+from models.scan_result_factory import ScanResultFactory
 
 
 class LiftingScanCommand:

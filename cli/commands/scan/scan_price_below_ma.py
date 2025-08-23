@@ -27,7 +27,8 @@ from repositories.a_stock_market_repository import AStockMarketRepository
 from services.stock_refresh_service import StockRefreshService
 from indicators.price_below_ma import PriceBelowMAIndicator
 from utils import format_utils
-from models.scan_interface import ScanResult, PriceBelowMAScanParameters, ScanResultFactory, StockInfo, PriceBelowMAScanResultItem
+from models.scan_interface import ScanResult, PriceBelowMAScanParameters, StockInfo, PriceBelowMAScanResultItem
+from models.scan_result_factory import ScanResultFactory
 
 
 class PriceBelowMAScanCommand:

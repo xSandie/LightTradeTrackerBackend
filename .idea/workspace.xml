@@ -6,8 +6,56 @@
   <component name="ChangeListManager">
     <list default="true" id="7f7cc854-2f33-4c0f-bb55-59a30bbc6e50" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_vegas_channel.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_vegas_channel.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/utils/data_fetcher.py" beforeDir="false" afterPath="$PROJECT_DIR$/utils/data_fetcher.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/check_data_format.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/cli/commands/scan/price_below_ma_refactored.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/price_below_ma_refactored.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_lifting.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_lifting.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_macd_divergence.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_macd_divergence.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_narrow_range.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_narrow_range.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_near_ma.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_near_ma.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_price_below_ma.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_price_below_ma.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_td9.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_td9.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/debug_lifting.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/models/scan_interface.py" beforeDir="false" afterPath="$PROJECT_DIR$/models/scan_interface.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/database/README_初始化功能.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/database/README_自选股票管理.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/database/__init__.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/database/db_operations.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/database/stock_data.db" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/database/test_global_stocks.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/database/tmp/manage_watchlist.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/database/tmp/quick_init_example.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/database/tmp/test.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/database/tmp/tmp.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/database/tmp/verify_stock_info.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/database/tmp/watchlist_中信证券手机客户端_20250801_164707.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/database/tmp/中信.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/database/tmp/中信_去重.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/database/tmp/中信_去重_修正.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/database/tmp/富途_美股.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/database/watchlist_manager.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/graph/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/graph/example_usage.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/graph/lifting_chart.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/graph/requirements.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/smart_data_manager.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old/utils/__init__.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/repositories/stock_repository.py" beforeDir="false" afterPath="$PROJECT_DIR$/repositories/stock_repository.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test_a_stock_init.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/test_macd_divergence.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/test_narrow_range.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/__init__.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/run_data_fetcher_tests.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/run_repository_tests.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_data_fetcher.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_indicators/__init__.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_repository/__init__.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_repository/test_example.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_repository/test_stock_repository.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_repository/test_watchlist_repository.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_scan_results.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_services/__init__.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_stock_refresh_service.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/项目重构方案.md" beforeDir="false" afterPath="$PROJECT_DIR$/项目重构方案.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

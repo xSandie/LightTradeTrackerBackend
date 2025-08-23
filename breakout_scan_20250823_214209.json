@@ -1,0 +1,1593 @@
+{
+  "result_items": [
+    {
+      "symbol": "600026",
+      "market": "cn",
+      "name": "中远海能",
+      "display_name": "600026(中远海能)",
+      "is_breakout": true,
+      "signal_strength": 0.8999999999999999,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 4.6,
+        "high_price": 10.46,
+        "low_price": 9.99,
+        "avg_price": 10.23,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 10.46,
+        "avg_volume": 279677.45,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 10.46,
+        "volume_ratio": 4.97,
+        "breakout_days_count": 1,
+        "breakout_details": [
+          {
+            "date": "2025-08-22",
+            "close_price": 10.79,
+            "breakout_amount": 0.33,
+            "breakout_pct": 3.15,
+            "volume": 1389917
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "002185",
+      "market": "cn",
+      "name": "华天科技",
+      "display_name": "002185(华天科技)",
+      "is_breakout": true,
+      "signal_strength": 0.8999999999999999,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 6.2,
+        "high_price": 10.48,
+        "low_price": 9.85,
+        "avg_price": 10.16,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 10.48,
+        "avg_volume": 649063.0,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 10.48,
+        "volume_ratio": 3.3,
+        "breakout_days_count": 5,
+        "breakout_details": [
+          {
+            "date": "2025-08-18",
+            "close_price": 10.67,
+            "breakout_amount": 0.19,
+            "breakout_pct": 1.81,
+            "volume": 1475093
+          },
+          {
+            "date": "2025-08-19",
+            "close_price": 10.81,
+            "breakout_amount": 0.33,
+            "breakout_pct": 3.15,
+            "volume": 1727076
+          },
+          {
+            "date": "2025-08-20",
+            "close_price": 10.89,
+            "breakout_amount": 0.41,
+            "breakout_pct": 3.91,
+            "volume": 1171117
+          },
+          {
+            "date": "2025-08-21",
+            "close_price": 10.79,
+            "breakout_amount": 0.31,
+            "breakout_pct": 2.96,
+            "volume": 1099883
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 11.27,
+            "breakout_amount": 0.79,
+            "breakout_pct": 7.54,
+            "volume": 2144913
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "605337",
+      "market": "cn",
+      "name": "李子园",
+      "display_name": "605337(李子园)",
+      "is_breakout": true,
+      "signal_strength": 0.8999999999999999,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 6.18,
+        "high_price": 13.34,
+        "low_price": 12.54,
+        "avg_price": 12.94,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 13.34,
+        "avg_volume": 73489.9,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 13.34,
+        "volume_ratio": 6.4,
+        "breakout_days_count": 4,
+        "breakout_details": [
+          {
+            "date": "2025-08-19",
+            "close_price": 14.05,
+            "breakout_amount": 0.71,
+            "breakout_pct": 5.32,
+            "volume": 309454
+          },
+          {
+            "date": "2025-08-20",
+            "close_price": 13.98,
+            "breakout_amount": 0.64,
+            "breakout_pct": 4.8,
+            "volume": 470475
+          },
+          {
+            "date": "2025-08-21",
+            "close_price": 13.6,
+            "breakout_amount": 0.26,
+            "breakout_pct": 1.95,
+            "volume": 265504
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 13.5,
+            "breakout_amount": 0.16,
+            "breakout_pct": 1.2,
+            "volume": 138928
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "000938",
+      "market": "cn",
+      "name": "紫光股份",
+      "display_name": "000938(紫光股份)",
+      "is_breakout": true,
+      "signal_strength": 0.8999999999999999,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 6.24,
+        "high_price": 25.76,
+        "low_price": 24.2,
+        "avg_price": 24.98,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 25.76,
+        "avg_volume": 551585.55,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 25.76,
+        "volume_ratio": 3.33,
+        "breakout_days_count": 5,
+        "breakout_details": [
+          {
+            "date": "2025-08-18",
+            "close_price": 26.46,
+            "breakout_amount": 0.7,
+            "breakout_pct": 2.72,
+            "volume": 1338248
+          },
+          {
+            "date": "2025-08-19",
+            "close_price": 26.2,
+            "breakout_amount": 0.44,
+            "breakout_pct": 1.71,
+            "volume": 824460
+          },
+          {
+            "date": "2025-08-20",
+            "close_price": 27.71,
+            "breakout_amount": 1.95,
+            "breakout_pct": 7.57,
+            "volume": 1834995
+          },
+          {
+            "date": "2025-08-21",
+            "close_price": 27.25,
+            "breakout_amount": 1.49,
+            "breakout_pct": 5.78,
+            "volume": 1566466
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 28.5,
+            "breakout_amount": 2.74,
+            "breakout_pct": 10.64,
+            "volume": 1836191
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "002429",
+      "market": "cn",
+      "name": "兆驰股份",
+      "display_name": "002429(兆驰股份)",
+      "is_breakout": true,
+      "signal_strength": 0.8999999999999999,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 5.23,
+        "high_price": 4.71,
+        "low_price": 4.47,
+        "avg_price": 4.59,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 4.71,
+        "avg_volume": 359285.35,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 4.71,
+        "volume_ratio": 9.43,
+        "breakout_days_count": 5,
+        "breakout_details": [
+          {
+            "date": "2025-08-18",
+            "close_price": 4.85,
+            "breakout_amount": 0.14,
+            "breakout_pct": 2.97,
+            "volume": 1233305
+          },
+          {
+            "date": "2025-08-19",
+            "close_price": 4.88,
+            "breakout_amount": 0.17,
+            "breakout_pct": 3.61,
+            "volume": 814870
+          },
+          {
+            "date": "2025-08-20",
+            "close_price": 4.97,
+            "breakout_amount": 0.26,
+            "breakout_pct": 5.52,
+            "volume": 876105
+          },
+          {
+            "date": "2025-08-21",
+            "close_price": 5.47,
+            "breakout_amount": 0.76,
+            "breakout_pct": 16.14,
+            "volume": 3045734
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 5.52,
+            "breakout_amount": 0.81,
+            "breakout_pct": 17.2,
+            "volume": 3389322
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "601989",
+      "market": "cn",
+      "name": "中国重工",
+      "display_name": "601989(中国重工)",
+      "is_breakout": true,
+      "signal_strength": 0.8999999999999999,
+      "analysis_date": "2025-08-12",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 7.66,
+        "high_price": 4.88,
+        "low_price": 4.52,
+        "avg_price": 4.7,
+        "consolidation_period": "2025-07-09 ~ 2025-08-05",
+        "trading_days": 20,
+        "consolidation_high": 4.88,
+        "avg_volume": 1920144.9,
+        "_consolidation_start_idx": 22,
+        "_consolidation_end_idx": 42
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 4.88,
+        "volume_ratio": 6.0,
+        "breakout_days_count": 5,
+        "breakout_details": [
+          {
+            "date": "2025-08-06",
+            "close_price": 5.15,
+            "breakout_amount": 0.27,
+            "breakout_pct": 5.53,
+            "volume": 9656851
+          },
+          {
+            "date": "2025-08-07",
+            "close_price": 5.21,
+            "breakout_amount": 0.33,
+            "breakout_pct": 6.76,
+            "volume": 11517755
+          },
+          {
+            "date": "2025-08-08",
+            "close_price": 5.15,
+            "breakout_amount": 0.27,
+            "breakout_pct": 5.53,
+            "volume": 6469259
+          },
+          {
+            "date": "2025-08-11",
+            "close_price": 5.01,
+            "breakout_amount": 0.13,
+            "breakout_pct": 2.66,
+            "volume": 5609153
+          },
+          {
+            "date": "2025-08-12",
+            "close_price": 5.1,
+            "breakout_amount": 0.22,
+            "breakout_pct": 4.51,
+            "volume": 5832456
+          }
+        ],
+        "recent_period": "2025-08-06 ~ 2025-08-12"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "600702",
+      "market": "cn",
+      "name": "舍得酒业",
+      "display_name": "600702(舍得酒业)",
+      "is_breakout": true,
+      "signal_strength": 0.8999999999999999,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 6.55,
+        "high_price": 54.88,
+        "low_price": 51.4,
+        "avg_price": 53.14,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 54.88,
+        "avg_volume": 65996.25,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 54.88,
+        "volume_ratio": 5.73,
+        "breakout_days_count": 4,
+        "breakout_details": [
+          {
+            "date": "2025-08-19",
+            "close_price": 57.84,
+            "breakout_amount": 2.96,
+            "breakout_pct": 5.39,
+            "volume": 303221
+          },
+          {
+            "date": "2025-08-20",
+            "close_price": 62.7,
+            "breakout_amount": 7.82,
+            "breakout_pct": 14.25,
+            "volume": 378411
+          },
+          {
+            "date": "2025-08-21",
+            "close_price": 59.3,
+            "breakout_amount": 4.42,
+            "breakout_pct": 8.05,
+            "volume": 261066
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 60.91,
+            "breakout_amount": 6.03,
+            "breakout_pct": 10.99,
+            "volume": 186630
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "002145",
+      "market": "cn",
+      "name": "中核钛白",
+      "display_name": "002145(中核钛白)",
+      "is_breakout": true,
+      "signal_strength": 0.8999999999999999,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 6.72,
+        "high_price": 4.46,
+        "low_price": 4.17,
+        "avg_price": 4.31,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 4.46,
+        "avg_volume": 405842.25,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 4.46,
+        "volume_ratio": 7.45,
+        "breakout_days_count": 2,
+        "breakout_details": [
+          {
+            "date": "2025-08-21",
+            "close_price": 4.9,
+            "breakout_amount": 0.44,
+            "breakout_pct": 9.87,
+            "volume": 3023708
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 4.84,
+            "breakout_amount": 0.38,
+            "breakout_pct": 8.52,
+            "volume": 2629616
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "CHAU",
+      "market": "us",
+      "name": "2 倍做多 CSI 300 中国 A 股日 ETF",
+      "display_name": "CHAU(2 倍做多 CSI 300 中国 A 股日 ETF)",
+      "is_breakout": true,
+      "signal_strength": 0.8,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 9.38,
+        "high_price": 16.96,
+        "low_price": 15.44,
+        "avg_price": 16.2,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 16.96,
+        "avg_volume": 232151.3,
+        "_consolidation_start_idx": 28,
+        "_consolidation_end_idx": 48
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 16.96,
+        "volume_ratio": 4.61,
+        "breakout_days_count": 5,
+        "breakout_details": [
+          {
+            "date": "2025-08-18",
+            "close_price": 17.34,
+            "breakout_amount": 0.38,
+            "breakout_pct": 2.24,
+            "volume": 502847
+          },
+          {
+            "date": "2025-08-19",
+            "close_price": 16.97,
+            "breakout_amount": 0.01,
+            "breakout_pct": 0.06,
+            "volume": 376907
+          },
+          {
+            "date": "2025-08-20",
+            "close_price": 17.71,
+            "breakout_amount": 0.75,
+            "breakout_pct": 4.42,
+            "volume": 416113
+          },
+          {
+            "date": "2025-08-21",
+            "close_price": 17.7,
+            "breakout_amount": 0.74,
+            "breakout_pct": 4.36,
+            "volume": 189258
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 18.85,
+            "breakout_amount": 1.89,
+            "breakout_pct": 11.14,
+            "volume": 1069400
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "002819",
+      "market": "cn",
+      "name": "东方中科",
+      "display_name": "002819(东方中科)",
+      "is_breakout": true,
+      "signal_strength": 0.8,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 9.12,
+        "high_price": 31.2,
+        "low_price": 28.48,
+        "avg_price": 29.84,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 31.2,
+        "avg_volume": 70122.25,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 31.2,
+        "volume_ratio": 3.1,
+        "breakout_days_count": 5,
+        "breakout_details": [
+          {
+            "date": "2025-08-18",
+            "close_price": 31.59,
+            "breakout_amount": 0.39,
+            "breakout_pct": 1.25,
+            "volume": 217357
+          },
+          {
+            "date": "2025-08-19",
+            "close_price": 32.48,
+            "breakout_amount": 1.28,
+            "breakout_pct": 4.1,
+            "volume": 214799
+          },
+          {
+            "date": "2025-08-20",
+            "close_price": 32.05,
+            "breakout_amount": 0.85,
+            "breakout_pct": 2.72,
+            "volume": 142833
+          },
+          {
+            "date": "2025-08-21",
+            "close_price": 32.93,
+            "breakout_amount": 1.73,
+            "breakout_pct": 5.54,
+            "volume": 213502
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 32.47,
+            "breakout_amount": 1.27,
+            "breakout_pct": 4.07,
+            "volume": 134576
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "601788",
+      "market": "cn",
+      "name": "光大证券",
+      "display_name": "601788(光大证券)",
+      "is_breakout": true,
+      "signal_strength": 0.8,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 9.28,
+        "high_price": 19.5,
+        "low_price": 17.77,
+        "avg_price": 18.63,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 19.5,
+        "avg_volume": 544907.1,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 19.5,
+        "volume_ratio": 3.97,
+        "breakout_days_count": 1,
+        "breakout_details": [
+          {
+            "date": "2025-08-22",
+            "close_price": 20.78,
+            "breakout_amount": 1.28,
+            "breakout_pct": 6.56,
+            "volume": 2163855
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "600004",
+      "market": "cn",
+      "name": "白云机场",
+      "display_name": "600004(白云机场)",
+      "is_breakout": true,
+      "signal_strength": 0.8,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 4.62,
+        "high_price": 9.75,
+        "low_price": 9.31,
+        "avg_price": 9.53,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 9.75,
+        "avg_volume": 150786.25,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 9.75,
+        "volume_ratio": 3.78,
+        "breakout_days_count": 2,
+        "breakout_details": [
+          {
+            "date": "2025-08-21",
+            "close_price": 9.85,
+            "breakout_amount": 0.1,
+            "breakout_pct": 1.03,
+            "volume": 569986
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 9.93,
+            "breakout_amount": 0.18,
+            "breakout_pct": 1.85,
+            "volume": 352404
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "002475",
+      "market": "cn",
+      "name": "立讯精密",
+      "display_name": "002475(立讯精密)",
+      "is_breakout": true,
+      "signal_strength": 0.8,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 8.68,
+        "high_price": 39.05,
+        "low_price": 35.8,
+        "avg_price": 37.42,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 39.05,
+        "avg_volume": 933516.5,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 39.05,
+        "volume_ratio": 2.15,
+        "breakout_days_count": 5,
+        "breakout_details": [
+          {
+            "date": "2025-08-18",
+            "close_price": 39.59,
+            "breakout_amount": 0.54,
+            "breakout_pct": 1.38,
+            "volume": 1538959
+          },
+          {
+            "date": "2025-08-19",
+            "close_price": 39.1,
+            "breakout_amount": 0.05,
+            "breakout_pct": 0.13,
+            "volume": 1088496
+          },
+          {
+            "date": "2025-08-20",
+            "close_price": 40.05,
+            "breakout_amount": 1.0,
+            "breakout_pct": 2.56,
+            "volume": 1327847
+          },
+          {
+            "date": "2025-08-21",
+            "close_price": 42.19,
+            "breakout_amount": 3.14,
+            "breakout_pct": 8.04,
+            "volume": 2006844
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 42.7,
+            "breakout_amount": 3.65,
+            "breakout_pct": 9.35,
+            "volume": 1401673
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "300339",
+      "market": "cn",
+      "name": "润和软件",
+      "display_name": "300339(润和软件)",
+      "is_breakout": true,
+      "signal_strength": 0.8,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 8.79,
+        "high_price": 56.8,
+        "low_price": 52.02,
+        "avg_price": 54.41,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 56.8,
+        "avg_volume": 393576.25,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 56.8,
+        "volume_ratio": 4.71,
+        "breakout_days_count": 5,
+        "breakout_details": [
+          {
+            "date": "2025-08-18",
+            "close_price": 59.96,
+            "breakout_amount": 3.16,
+            "breakout_pct": 5.56,
+            "volume": 1508910
+          },
+          {
+            "date": "2025-08-19",
+            "close_price": 64.77,
+            "breakout_amount": 7.97,
+            "breakout_pct": 14.03,
+            "volume": 1854429
+          },
+          {
+            "date": "2025-08-20",
+            "close_price": 63.31,
+            "breakout_amount": 6.51,
+            "breakout_pct": 11.46,
+            "volume": 1296560
+          },
+          {
+            "date": "2025-08-21",
+            "close_price": 62.89,
+            "breakout_amount": 6.09,
+            "breakout_pct": 10.72,
+            "volume": 963120
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 64.84,
+            "breakout_amount": 8.04,
+            "breakout_pct": 14.15,
+            "volume": 1082145
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "603043",
+      "market": "cn",
+      "name": "广州酒家",
+      "display_name": "603043(广州酒家)",
+      "is_breakout": true,
+      "signal_strength": 0.8,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 4.23,
+        "high_price": 16.4,
+        "low_price": 15.72,
+        "avg_price": 16.06,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 16.4,
+        "avg_volume": 29675.95,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 16.4,
+        "volume_ratio": 2.38,
+        "breakout_days_count": 3,
+        "breakout_details": [
+          {
+            "date": "2025-08-20",
+            "close_price": 16.6,
+            "breakout_amount": 0.2,
+            "breakout_pct": 1.22,
+            "volume": 63478
+          },
+          {
+            "date": "2025-08-21",
+            "close_price": 16.87,
+            "breakout_amount": 0.47,
+            "breakout_pct": 2.87,
+            "volume": 70545
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 16.81,
+            "breakout_amount": 0.41,
+            "breakout_pct": 2.5,
+            "volume": 48103
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "002230",
+      "market": "cn",
+      "name": "科大讯飞",
+      "display_name": "002230(科大讯飞)",
+      "is_breakout": true,
+      "signal_strength": 0.8,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 6.78,
+        "high_price": 50.62,
+        "low_price": 47.3,
+        "avg_price": 48.96,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 50.62,
+        "avg_volume": 365754.2,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 50.62,
+        "volume_ratio": 2.73,
+        "breakout_days_count": 2,
+        "breakout_details": [
+          {
+            "date": "2025-08-21",
+            "close_price": 50.98,
+            "breakout_amount": 0.36,
+            "breakout_pct": 0.71,
+            "volume": 737964
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 52.22,
+            "breakout_amount": 1.6,
+            "breakout_pct": 3.16,
+            "volume": 997709
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "600006",
+      "market": "cn",
+      "name": "东风股份",
+      "display_name": "600006(东风股份)",
+      "is_breakout": true,
+      "signal_strength": 0.8,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 8.85,
+        "high_price": 7.79,
+        "low_price": 7.13,
+        "avg_price": 7.46,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 7.79,
+        "avg_volume": 407100.55,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 7.79,
+        "volume_ratio": 3.95,
+        "breakout_days_count": 3,
+        "breakout_details": [
+          {
+            "date": "2025-08-20",
+            "close_price": 7.89,
+            "breakout_amount": 0.1,
+            "breakout_pct": 1.28,
+            "volume": 895060
+          },
+          {
+            "date": "2025-08-21",
+            "close_price": 7.93,
+            "breakout_amount": 0.14,
+            "breakout_pct": 1.8,
+            "volume": 585545
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 8.48,
+            "breakout_amount": 0.69,
+            "breakout_pct": 8.86,
+            "volume": 1607272
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "601698",
+      "market": "cn",
+      "name": "中国卫通",
+      "display_name": "601698(中国卫通)",
+      "is_breakout": true,
+      "signal_strength": 0.8,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 7.87,
+        "high_price": 21.26,
+        "low_price": 19.65,
+        "avg_price": 20.45,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 21.26,
+        "avg_volume": 399085.8,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 21.26,
+        "volume_ratio": 2.79,
+        "breakout_days_count": 1,
+        "breakout_details": [
+          {
+            "date": "2025-08-22",
+            "close_price": 21.93,
+            "breakout_amount": 0.67,
+            "breakout_pct": 3.15,
+            "volume": 1115024
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "601127",
+      "market": "cn",
+      "name": "赛力斯",
+      "display_name": "601127(赛力斯)",
+      "is_breakout": true,
+      "signal_strength": 0.8,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 4.02,
+        "high_price": 131.44,
+        "low_price": 126.26,
+        "avg_price": 128.85,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 131.44,
+        "avg_volume": 146585.3,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 131.44,
+        "volume_ratio": 2.88,
+        "breakout_days_count": 4,
+        "breakout_details": [
+          {
+            "date": "2025-08-19",
+            "close_price": 131.47,
+            "breakout_amount": 0.03,
+            "breakout_pct": 0.02,
+            "volume": 421776
+          },
+          {
+            "date": "2025-08-20",
+            "close_price": 131.8,
+            "breakout_amount": 0.36,
+            "breakout_pct": 0.27,
+            "volume": 279318
+          },
+          {
+            "date": "2025-08-21",
+            "close_price": 132.0,
+            "breakout_amount": 0.56,
+            "breakout_pct": 0.43,
+            "volume": 300190
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 133.96,
+            "breakout_amount": 2.52,
+            "breakout_pct": 1.92,
+            "volume": 306628
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "300223",
+      "market": "cn",
+      "name": "北京君正",
+      "display_name": "300223(北京君正)",
+      "is_breakout": true,
+      "signal_strength": 0.8,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 9.03,
+        "high_price": 71.2,
+        "low_price": 65.05,
+        "avg_price": 68.12,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 71.2,
+        "avg_volume": 135403.0,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 71.2,
+        "volume_ratio": 2.42,
+        "breakout_days_count": 4,
+        "breakout_details": [
+          {
+            "date": "2025-08-18",
+            "close_price": 71.72,
+            "breakout_amount": 0.52,
+            "breakout_pct": 0.73,
+            "volume": 222980
+          },
+          {
+            "date": "2025-08-20",
+            "close_price": 73.8,
+            "breakout_amount": 2.6,
+            "breakout_pct": 3.65,
+            "volume": 246069
+          },
+          {
+            "date": "2025-08-21",
+            "close_price": 73.13,
+            "breakout_amount": 1.93,
+            "breakout_pct": 2.71,
+            "volume": 327001
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 76.0,
+            "breakout_amount": 4.8,
+            "breakout_pct": 6.74,
+            "volume": 297829
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "600754",
+      "market": "cn",
+      "name": "XD锦江酒",
+      "display_name": "600754(XD锦江酒)",
+      "is_breakout": true,
+      "signal_strength": 0.8,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 3.3,
+        "high_price": 22.8,
+        "low_price": 22.06,
+        "avg_price": 22.43,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 22.8,
+        "avg_volume": 89329.25,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 22.8,
+        "volume_ratio": 2.06,
+        "breakout_days_count": 3,
+        "breakout_details": [
+          {
+            "date": "2025-08-20",
+            "close_price": 23.08,
+            "breakout_amount": 0.28,
+            "breakout_pct": 1.23,
+            "volume": 167803
+          },
+          {
+            "date": "2025-08-21",
+            "close_price": 23.39,
+            "breakout_amount": 0.59,
+            "breakout_pct": 2.59,
+            "volume": 184040
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 23.41,
+            "breakout_amount": 0.61,
+            "breakout_pct": 2.68,
+            "volume": 138190
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "605108",
+      "market": "cn",
+      "name": "同庆楼",
+      "display_name": "605108(同庆楼)",
+      "is_breakout": true,
+      "signal_strength": 0.8,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 5.56,
+        "high_price": 19.95,
+        "low_price": 18.87,
+        "avg_price": 19.41,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 19.95,
+        "avg_volume": 31011.65,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 19.95,
+        "volume_ratio": 3.23,
+        "breakout_days_count": 4,
+        "breakout_details": [
+          {
+            "date": "2025-08-19",
+            "close_price": 20.09,
+            "breakout_amount": 0.14,
+            "breakout_pct": 0.7,
+            "volume": 54971
+          },
+          {
+            "date": "2025-08-20",
+            "close_price": 20.73,
+            "breakout_amount": 0.78,
+            "breakout_pct": 3.91,
+            "volume": 100061
+          },
+          {
+            "date": "2025-08-21",
+            "close_price": 20.44,
+            "breakout_amount": 0.49,
+            "breakout_pct": 2.46,
+            "volume": 59233
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 20.49,
+            "breakout_amount": 0.54,
+            "breakout_pct": 2.71,
+            "volume": 38577
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "603236",
+      "market": "cn",
+      "name": "移远通信",
+      "display_name": "603236(移远通信)",
+      "is_breakout": true,
+      "signal_strength": 0.8,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 9.43,
+        "high_price": 87.58,
+        "low_price": 79.69,
+        "avg_price": 83.64,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 87.58,
+        "avg_volume": 88940.3,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 87.58,
+        "volume_ratio": 2.02,
+        "breakout_days_count": 5,
+        "breakout_details": [
+          {
+            "date": "2025-08-18",
+            "close_price": 87.94,
+            "breakout_amount": 0.36,
+            "breakout_pct": 0.41,
+            "volume": 138906
+          },
+          {
+            "date": "2025-08-19",
+            "close_price": 92.8,
+            "breakout_amount": 5.22,
+            "breakout_pct": 5.96,
+            "volume": 179251
+          },
+          {
+            "date": "2025-08-20",
+            "close_price": 94.38,
+            "breakout_amount": 6.8,
+            "breakout_pct": 7.76,
+            "volume": 133440
+          },
+          {
+            "date": "2025-08-21",
+            "close_price": 96.06,
+            "breakout_amount": 8.48,
+            "breakout_pct": 9.68,
+            "volume": 147135
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 97.21,
+            "breakout_amount": 9.63,
+            "breakout_pct": 11.0,
+            "volume": 129517
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    },
+    {
+      "symbol": "601633",
+      "market": "cn",
+      "name": "长城汽车",
+      "display_name": "601633(长城汽车)",
+      "is_breakout": true,
+      "signal_strength": 0.8,
+      "analysis_date": "2025-08-22",
+      "consolidation": {
+        "is_consolidating": true,
+        "range_pct": 9.82,
+        "high_price": 23.72,
+        "low_price": 21.5,
+        "avg_price": 22.61,
+        "consolidation_period": "2025-07-21 ~ 2025-08-15",
+        "trading_days": 20,
+        "consolidation_high": 23.72,
+        "avg_volume": 210310.8,
+        "_consolidation_start_idx": 30,
+        "_consolidation_end_idx": 50
+      },
+      "breakout": {
+        "is_breakout": true,
+        "has_price_breakout": true,
+        "has_volume_breakout": true,
+        "consolidation_high": 23.72,
+        "volume_ratio": 3.59,
+        "breakout_days_count": 5,
+        "breakout_details": [
+          {
+            "date": "2025-08-18",
+            "close_price": 25.0,
+            "breakout_amount": 1.28,
+            "breakout_pct": 5.4,
+            "volume": 754430
+          },
+          {
+            "date": "2025-08-19",
+            "close_price": 24.44,
+            "breakout_amount": 0.72,
+            "breakout_pct": 3.04,
+            "volume": 323816
+          },
+          {
+            "date": "2025-08-20",
+            "close_price": 25.14,
+            "breakout_amount": 1.42,
+            "breakout_pct": 5.99,
+            "volume": 325540
+          },
+          {
+            "date": "2025-08-21",
+            "close_price": 25.84,
+            "breakout_amount": 2.12,
+            "breakout_pct": 8.94,
+            "volume": 502822
+          },
+          {
+            "date": "2025-08-22",
+            "close_price": 25.85,
+            "breakout_amount": 2.13,
+            "breakout_pct": 8.98,
+            "volume": 255334
+          }
+        ],
+        "recent_period": "2025-08-18 ~ 2025-08-22"
+      },
+      "parameters": {
+        "consolidation_days": 20,
+        "max_range_pct": 10.0,
+        "breakout_days": 5,
+        "min_volume_ratio": 1.2
+      },
+      "recommendation": "强烈买入信号"
+    }
+  ],
+  "total_scanned": 564,
+  "scan_time": "2025-08-23 21:42:09",
+  "scan_parameters": {
+    "consolidation_days": 20,
+    "max_range_pct": 10.0,
+    "breakout_days": 5,
+    "min_volume_ratio": 1.2,
+    "min_signal_strength": 0.8,
+    "source": null,
+    "market": null,
+    "refresh_data": true,
+    "scan_scope": "watchlist"
+  }
+}

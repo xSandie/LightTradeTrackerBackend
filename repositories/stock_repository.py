@@ -16,7 +16,7 @@ from sqlalchemy import and_, or_, desc, asc, func
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 
 from repositories.base_repository import BaseRepository
-from core.models import DailyStockData, DailyStockDataDTO
+from core.models import DailyStockData, DailyStockDataDTO, Watchlist, AStockMarket
 from core.exceptions import (
     DatabaseError, DatabaseQueryError, DatabaseIntegrityError,
     DataNotFoundError, DataValidationError
@@ -401,4 +401,92 @@ class DailyStockRepository(BaseRepository[DailyStockData]):
         except SQLAlchemyError as e:
             self.logger.error(f"Database error counting records: {e}")
             raise DatabaseQueryError(f"Failed to count records: {str(e)}") from e
+    
+    def get_watchlist_stocks(self, source: str = 'default') -> List[Tuple[str, str]]:
+        """获取自选股列表
+        
+        Args:
+            source: 自选股来源
+            
+        Returns:
+            List[Tuple[str, str]]: (symbol, market) 元组列表
+        """
+        try:
+            with self.get_session() as session:
+                query = session.query(Watchlist.symbol, Watchlist.market).filter(
+                    and_(
+                        Watchlist.source == source,
+                        Watchlist.is_active == True
+                    )
+                ).order_by(Watchlist.symbol)
+                
+                stocks = query.all()
+                self.logger.debug(f"Retrieved {len(stocks)} watchlist stocks from source: {source}")
+                return [(stock.symbol, stock.market) for stock in stocks]
+                
+        except SQLAlchemyError as e:
+            self.logger.error(f"Database error getting watchlist stocks: {e}")
+            raise DatabaseQueryError(f"Failed to get watchlist stocks: {str(e)}") from e
+    
+    def get_stocks_by_market(self, market: str = 'A股') -> List[Tuple[str, str]]:
+        """获取指定市场的所有股票
+        
+        Args:
+            market: 市场名称
+            
+        Returns:
+            List[Tuple[str, str]]: (symbol, market) 元组列表
+        """
+        try:
+            with self.get_session() as session:
+                if market == 'A股':
+                    # 从A股市场表获取
+                    query = session.query(AStockMarket.symbol).filter(
+                        AStockMarket.is_active == True
+                    ).order_by(AStockMarket.symbol)
+                    
+                    stocks = query.all()
+                    result = [(stock.symbol, 'A股') for stock in stocks]
+                else:
+                    # todo 之后考虑修改逻辑 从日线数据表获取唯一股票
+                    query = session.query(DailyStockData.symbol).filter(
+                        DailyStockData.market == market
+                    ).distinct().order_by(DailyStockData.symbol)
+                    
+                    stocks = query.all()
+                    result = [(stock.symbol, market) for stock in stocks]
+                
+                self.logger.debug(f"Retrieved {len(result)} stocks from market: {market}")
+                return result
+                
+        except SQLAlchemyError as e:
+            self.logger.error(f"Database error getting stocks by market: {e}")
+            raise DatabaseQueryError(f"Failed to get stocks by market: {str(e)}") from e
+    
+    def get_all_stocks(self) -> List[Tuple[str, str]]:
+        """获取所有股票
+        
+        Returns:
+            List[Tuple[str, str]]: (symbol, market) 元组列表
+        """
+        try:
+            with self.get_session() as session:
+                # 从日线数据表获取所有唯一的股票和市场组合
+                query = session.query(
+                    DailyStockData.symbol, 
+                    DailyStockData.market
+                ).distinct().order_by(
+                    DailyStockData.market, 
+                    DailyStockData.symbol
+                )
+                
+                stocks = query.all()
+                result = [(stock.symbol, stock.market) for stock in stocks]
+                
+                self.logger.debug(f"Retrieved {len(result)} unique stocks from all markets")
+                return result
+                
+        except SQLAlchemyError as e:
+            self.logger.error(f"Database error getting all stocks: {e}")
+            raise DatabaseQueryError(f"Failed to get all stocks: {str(e)}") from e
 

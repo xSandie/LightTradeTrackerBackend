@@ -19,7 +19,8 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
 
 from cli.commands.scan.base_scan_command import BaseScanCommand
 from indicators.narrow_range import NarrowRangeIndicator
-from models.scan_interface import ScanResult, ScanResultFactory, StockInfo
+from models.scan_interface import ScanResult, StockInfo
+from models.scan_result_factory import ScanResultFactory
 from utils import format_utils
 
 
