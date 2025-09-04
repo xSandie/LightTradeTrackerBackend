@@ -9,6 +9,7 @@
 import os
 import sys
 import json
+import csv
 import logging
 from datetime import datetime, timedelta
 from typing import List, Dict, Any
@@ -18,37 +19,133 @@ import pandas as pd
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
 
 
-from config.database import DatabaseManager
-from repositories.watchlist_repository import WatchlistRepository
-from repositories.stock_repository import DailyStockRepository
-from repositories.a_stock_market_repository import AStockMarketRepository
-from services.stock_refresh_service import StockRefreshService
+from config.settings import settings
 from indicators.lifting_sequence import LiftingSequenceIndicator
 from utils.format_utils import format_stock_display_name
-from models.scan_interface import ScanResult, LiftingScanParameters
+from models.scan_interface import ScanResult
 from models.scan_result_factory import ScanResultFactory
+from cli.commands.scan.base_scan_command import BaseScanCommand
 
 
-class LiftingScanCommand:
+class LiftingScanCommand(BaseScanCommand):
     """底部抬升扫描命令类"""
     
     def __init__(self):
-        self.logger = logging.getLogger(f"{__name__}.{self.__class__.__name__}")
-        self.db_manager = DatabaseManager()
-        self.watchlist_repo = WatchlistRepository(self.db_manager)
-        self.stock_repo = DailyStockRepository(self.db_manager)
-        self.a_stock_repo = AStockMarketRepository(self.db_manager)
-        self.refresh_service = StockRefreshService(self.db_manager)
+        super().__init__()
         self.lifting_indicator = LiftingSequenceIndicator()
+    
+    def _setup_indicators(self) -> None:
+        """设置技术指标实例"""
+        # 在 __init__ 中已经初始化了 lifting_indicator
+        pass
+    
+    def _get_scan_parameters(self, **kwargs) -> Dict[str, Any]:
+        """获取扫描参数"""
+        scan_period = '最近1个月'
+        if kwargs.get('recent_signals_only', False):
+            scan_period += '（仅1周内信号）'
+            
+        return {
+            'source': kwargs.get('source'),
+            'market': kwargs.get('market'),
+            'refresh_data': kwargs.get('refresh_data', True),
+            'scan_period': scan_period,
+            'recent_signals_only': kwargs.get('recent_signals_only', False)
+        }
+    
+    def _scan_stocks(self, stocks: List[Dict[str, Any]], **kwargs) -> List[Any]:
+        """执行具体的股票扫描逻辑"""
+        # 转换为旧格式以兼容现有方法
+        watchlist = [{'symbol': stock['symbol'], 'market': stock['market'], 'name': stock.get('name', '')} for stock in stocks]
+        return self._scan_lifting_patterns(watchlist, kwargs.get('recent_signals_only', False))
+    
+    def _create_scan_result(self, scan_items: List[Any], total_scanned: int, scan_parameters: Any) -> Any:
+        """创建扫描结果对象"""
+        scan_time = datetime.now()
+        return ScanResultFactory.create_lifting_result(
+            result_items=scan_items,
+            total_scanned=total_scanned,
+            scan_time=scan_time,
+            scan_parameters=scan_parameters
+        )
+    
+    def _get_csv_headers(self) -> List[str]:
+        """获取CSV文件的列标题"""
+        return [
+            '股票代码', '股票名称', '市场', '显示名称',
+            '开始日期', '结束日期', '持续天数', '窗口涨幅(%)',
+            '总抬升区域数', '平均涨幅(%)', '最大涨幅(%)', '平均持续天数'
+        ]
+    
+    def _format_csv_row(self, result_item: Any) -> List[Any]:
+        """将结果项格式化为CSV行数据"""
+        region = result_item.last_lifting_region
+        stats = result_item.statistics
+        
+        return [
+            result_item.stock_info.symbol,
+            result_item.stock_info.name,
+            result_item.stock_info.market,
+            result_item.stock_info.display_name,
+            region['start_date'][:10],
+            region['end_date'][:10],
+            region['duration_days'],
+            round(region['window_gain'], 2),
+            result_item.total_regions,
+            round(stats['avg_gain'], 2),
+            round(stats['max_gain'], 2),
+            round(stats['avg_duration'], 1)
+        ]
+    
+    def _generate_auto_output_path(self) -> str:
+        """生成自动输出文件路径
+        
+        Returns:
+            str: 自动生成的输出文件路径
+        """
+        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        return f"lifting_scan_results_{timestamp}.json"
+    
+    def _save_results(self, scan_result: Any, output_file: str) -> None:
+        """保存扫描结果到文件
+        
+        Args:
+            scan_result: 扫描结果对象
+            output_file: 输出文件路径
+        """
+        try:
+            # 确保输出目录存在
+            output_dir = os.path.dirname(output_file)
+            if output_dir and not os.path.exists(output_dir):
+                os.makedirs(output_dir, exist_ok=True)
+            
+            # 保存JSON格式结果
+            with open(output_file, 'w', encoding='utf-8') as f:
+                json.dump(scan_result.to_dict(), f, ensure_ascii=False, indent=2, default=str)
+            
+            print(f"\n扫描结果已保存到: {output_file}")
+            
+        except Exception as e:
+            self.logger.error(f"保存结果文件失败: {str(e)}")
+            print(f"保存结果文件失败: {str(e)}")
+    
+
+    
+
+    
+
         
     def execute(self, 
                 source: str = None,
                 market: str = None,
                 refresh_data: bool = True,
-                force_refresh: bool = False,
+                force_refresh_days: int = None,
                 output_file: str = None,
                 scan_scope: str = 'watchlist',
-                recent_signals_only: bool = False) -> ScanResult:
+                recent_signals_only: bool = False,
+                output_csv: bool = True,
+                slow_refresh: bool = False,
+                **kwargs) -> ScanResult:
         """
         执行底部抬升扫描
         
@@ -56,225 +153,32 @@ class LiftingScanCommand:
             source: 自选股来源过滤
             market: 市场过滤
             refresh_data: 是否刷新数据到最新
-            force_refresh: 是否强制刷新（忽略数据检查）
+            force_refresh_days: 强制刷新指定天数范围内的数据
             output_file: 输出文件路径
             scan_scope: 扫描范围 ('watchlist'=自选股票, 'all'=全局股票)
             recent_signals_only: 是否仅显示最近1周内的信号
+            output_csv: 是否同时输出CSV格式文件（默认True）
+            slow_refresh: 是否启用慢刷新模式
+            **kwargs: 其他参数
             
         Returns:
             ScanResult: 统一的扫描结果对象
         """
-        if scan_scope == 'all':
-            print("开始扫描全A股市场底部抬升...")
-        else:
-            print("开始扫描自选股票底部抬升...")
-        
-        # 1. 获取股票列表
-        if scan_scope == 'all':
-            print("\n1. 获取全A股股票列表...")
-            watchlist = self._get_all_stocks(market)
-            print(f"找到 {len(watchlist)} 只全A股股票")
-        else:
-            print("\n1. 获取自选股票列表...")
-            watchlist = self._get_watchlist(source, market)
-            print(f"找到 {len(watchlist)} 只自选股票")
-        
-        if not watchlist:
-            scope_name = "全A股股票" if scan_scope == 'all' else "自选股票"
-            print(f"没有找到{scope_name}")
-            return {'stocks_with_lifting': [], 'total_scanned': 0, 'scan_time': datetime.now()}
-        
-        # 2. 刷新股票数据
-        if refresh_data:
-            print("\n2. 刷新股票数据到最新...")
-            self._refresh_watchlist_data(watchlist, force_refresh)
-        
-        # 3. 扫描底部抬升
-        print("\n3. 扫描底部抬升模式...")
-        lifting_results = self._scan_lifting_patterns(watchlist, recent_signals_only)
-        
-        # 4. 创建扫描参数
-        scan_period = '最近1个月'
-        if recent_signals_only:
-            scan_period += '（仅1周内信号）'
-            
-        scan_parameters = {
-            'source': source,
-            'market': market,
-            'refresh_data': refresh_data,
-            'force_refresh': force_refresh,
-            'scan_scope': scan_scope,
-            'scan_period': scan_period,
-            'recent_signals_only': recent_signals_only
-        }
-        
-        # 5. 创建统一的扫描结果对象
-        scan_time = datetime.now()
-        result = ScanResultFactory.create_lifting_result(
-            result_items=lifting_results,
-            total_scanned=len(watchlist),
-            scan_time=scan_time,
-            scan_parameters=scan_parameters
+        # 调用基类的统一执行流程
+        return super().execute(
+            source=source,
+            market=market,
+            refresh_data=refresh_data,
+            force_refresh_days=force_refresh_days,
+            output_file=output_file,
+            scan_scope=scan_scope,
+            output_csv=output_csv,
+            slow_refresh=slow_refresh,
+            recent_signals_only=recent_signals_only,
+            **kwargs
         )
-        
-        # 6. 输出结果（为了向后兼容，转换为字典格式）
-        result_dict = result.to_dict()
-        self._print_results(result_dict)
-        
-        # 7. 保存到文件
-        if output_file or True:  # 默认保存
-            output_path = self._save_results(result_dict, output_file)
-            print(f"\n结果已保存到: {output_path}")
-        
-        return result
     
-    def _get_watchlist(self, source: str = None, market: str = None) -> List[Dict[str, str]]:
-        """获取自选股票列表"""
-        try:
-            watchlist_items = self.watchlist_repo.get_watchlist(
-                source=source,
-                market=market,
-                is_active=True
-            )
-            
-            # 转换为简单的字典列表
-            stocks = []
-            for item in watchlist_items:
-                stocks.append({
-                    'symbol': item.symbol,
-                    'market': item.market,
-                    'name': item.name or '',
-                    'source': item.source
-                })
-            
-            return stocks
-            
-        except Exception as e:
-            self.logger.error(f"获取自选股票列表失败: {str(e)}")
-            return []
-    
-    def _get_all_stocks(self, market: str = None) -> List[Dict[str, str]]:
-        """获取全A股股票列表"""
-        try:
-            # 获取A股市场所有股票
-            a_stocks = self.a_stock_repo.get_all_stocks(is_active=True)
-            
-            # 转换为简单的字典列表
-            stocks = []
-            for stock in a_stocks:
-                # 如果指定了市场过滤，只返回cn市场的股票
-                if market and market != 'cn':
-                    continue
-                    
-                stocks.append({
-                    'symbol': stock.symbol,
-                    'market': 'cn',  # A股市场固定为cn
-                    'name': stock.name or '',
-                    'source': 'a_stock_market'
-                })
-            
-            return stocks
-            
-        except Exception as e:
-            self.logger.error(f"获取全A股股票列表失败: {str(e)}")
-            return []
-    
-    def _refresh_watchlist_data(self, watchlist: List[Dict[str, str]], force_refresh: bool = False) -> None:
-        """刷新自选股票数据"""
-        total = len(watchlist)
-        success_count = 0
-        skipped_count = 0
-        
-        for i, stock in enumerate(watchlist, 1):
-            symbol = stock['symbol']
-            market = stock['market']
-            name = stock.get('name', '')
-            
-            try:
-                print(f"  [{i}/{total}] 检查 {symbol} ({market}) {name}...")
-                
-                # 如果不是强制刷新，先检查数据是否需要更新
-                if not force_refresh:
-                    if self._should_skip_refresh(symbol, market):
-                        print(f"    ⏭ 跳过刷新 - 数据已是最新")
-                        skipped_count += 1
-                        continue
-                
-                print(f"    🔄 开始刷新数据...")
-                
-                # 增量刷新最近30天数据
-                result = self.refresh_service.refresh_stock_data(
-                    symbol=symbol,
-                    market=market,
-                    mode='incremental',
-                    days_back=30
-                )
-                
-                if result.get('success', False):
-                    success_count += 1
-                    print(f"    ✓ 成功刷新 {result.get('records_added', 0)} 条记录")
-                else:
-                    print(f"    ✗ 刷新失败: {result.get('error', '未知错误')}")
-                    
-            except Exception as e:
-                print(f"    ✗ 刷新失败: {str(e)}")
-                continue
-        
-        print(f"\n数据刷新完成: {success_count}/{total} 成功, {skipped_count}/{total} 跳过")
-    
-    def _should_skip_refresh(self, symbol: str, market: str) -> bool:
-        """检查是否应该跳过数据刷新
-        
-        如果数据库中已有今天的数据或者本周五的数据（对于周末），则跳过刷新
-        
-        Args:
-            symbol: 股票代码
-            market: 市场
-            
-        Returns:
-            bool: True表示应该跳过刷新，False表示需要刷新
-        """
-        try:
-            from datetime import datetime, timedelta
-            
-            # 获取当前日期
-            today = datetime.now().date()
-            
-            # 获取股票的最新数据日期
-            latest_date = self.stock_repo.get_latest_date(symbol, market)
-            
-            if latest_date is None:
-                # 没有数据，需要刷新
-                return False
-            
-            # 如果最新数据就是今天，跳过刷新
-            if latest_date >= today:
-                return True
-            
-            # 检查是否是周末，如果是周末且有本周五的数据，也跳过刷新
-            current_weekday = today.weekday()  # 0=Monday, 6=Sunday
-            
-            if current_weekday >= 5:  # 周六(5)或周日(6)
-                # 计算本周五的日期
-                days_since_friday = current_weekday - 4  # 4=Friday
-                if current_weekday == 6:  # 如果是周日
-                    days_since_friday = 2
-                elif current_weekday == 5:  # 如果是周六
-                    days_since_friday = 1
-                
-                friday_date = today - timedelta(days=days_since_friday)
-                
-                # 如果有本周五的数据，跳过刷新
-                if latest_date >= friday_date:
-                    return True
-            
-            # 其他情况需要刷新
-            return False
-            
-        except Exception as e:
-            self.logger.warning(f"检查数据状态失败 {symbol}:{market}: {str(e)}")
-            # 出错时保守处理，进行刷新
-            return False
+
     
     def _scan_lifting_patterns(self, watchlist: List[Dict[str, str]], recent_signals_only: bool = False) -> List[Dict[str, Any]]:
         """扫描底部抬升模式"""
@@ -365,13 +269,13 @@ class LiftingScanCommand:
         
         return lifting_stocks
     
-    def _print_results(self, result: Dict[str, Any]) -> None:
+    def _print_results(self, scan_result: Any) -> None:
         """打印扫描结果"""
-        lifting_stocks = result['result_items']
-        total_scanned = result['total_scanned']
-        scan_time = result['scan_time']
-        scan_parameters = result.get('scan_parameters', {})
-        scan_period = scan_parameters.get('scan_period', '最近1个月')
+        lifting_stocks = scan_result.result_items
+        total_scanned = scan_result.total_scanned
+        scan_time = scan_result.scan_time
+        scan_parameters = scan_result.scan_parameters
+        scan_period = scan_parameters.scan_period if scan_parameters else '最近1个月'
         
         print(f"\n" + "="*60)
         print(f"底部抬升扫描结果")
@@ -393,43 +297,22 @@ class LiftingScanCommand:
             print(f"{'-'*80}")
             
             for i, stock in enumerate(lifting_stocks, 1):
-                region = stock['last_lifting_region']
+                region = stock.last_lifting_region
                 start_date = region['start_date'][:10]  # 只取日期部分
                 end_date = region['end_date'][:10]
                 time_range = f"{start_date} ~ {end_date}"
+                gain = f"{region['window_gain']:.2f}%"
+                duration = f"{region['duration_days']}天"
                 
-                print(f"{i:<4} {stock['display_name']:<20} {time_range:<25} {region['window_gain']:>6.2f}% {region['duration_days']:>6}天")
+                print(f"{i:<4} {stock.stock_info.display_name:<20} {time_range:<25} {gain:<8} {duration:<8}")
         else:
             print(f"\n未发现任何底部抬升股票")
     
-    def _save_results(self, result: Dict[str, Any], output_file: str = None) -> str:
-        """保存结果到文件"""
-        if output_file is None:
-            # 生成默认文件名
-            timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-            output_file = f"lifting_scan_results_{timestamp}.json"
-        
-        # 确保输出目录存在
-        output_dir = "/Users/xiangshuhan/Documents/code/python/projects/investing/data/exports"
-        os.makedirs(output_dir, exist_ok=True)
-        
-        output_path = os.path.join(output_dir, output_file)
-        
-        # 转换datetime对象为字符串以便JSON序列化
-        result_copy = result.copy()
-        # 处理scan_time可能是字符串或datetime对象的情况
-        if isinstance(result['scan_time'], str):
-            result_copy['scan_time'] = result['scan_time']
-        else:
-            result_copy['scan_time'] = result['scan_time'].strftime('%Y-%m-%d %H:%M:%S')
-        
-        try:
-            with open(output_path, 'w', encoding='utf-8') as f:
-                json.dump(result_copy, f, ensure_ascii=False, indent=2)
-            return output_path
-        except Exception as e:
-            self.logger.error(f"保存结果文件失败: {str(e)}")
-            return ""
+
+    
+
+    
+
 
 
 def main():
@@ -437,13 +320,11 @@ def main():
     import argparse
     
     parser = argparse.ArgumentParser(description='扫描自选股票底部抬升')
-    parser.add_argument('--source', type=str, help='自选股来源过滤')
-    parser.add_argument('--market', type=str, help='市场过滤 (us/hk/cn)')
-    parser.add_argument('--no-refresh', action='store_true', help='不刷新数据')
-    parser.add_argument('--force-refresh', action='store_true', help='强制刷新数据（忽略数据检查）')
-    parser.add_argument('--output', type=str, help='输出文件名')
-    parser.add_argument('--scan-scope', choices=['watchlist', 'all'], default='watchlist',
-                       help='扫描范围: watchlist=自选股票, all=全局股票 (默认: watchlist)')
+    
+    # 添加基类通用参数
+    LiftingScanCommand.add_common_arguments(parser)
+    
+    # 添加特定于底部抬升扫描的参数
     parser.add_argument('--recent-signals-only', action='store_true',
                        help='仅显示最近1周内的信号')
     
@@ -457,14 +338,14 @@ def main():
     
     try:
         scanner = LiftingScanCommand()
+        
+        # 解析通用参数
+        common_params = LiftingScanCommand.parse_common_arguments(args)
+        
+        # 执行扫描
         result = scanner.execute(
-            source=args.source,
-            market=args.market,
-            refresh_data=not args.no_refresh,
-            force_refresh=args.force_refresh,
-            output_file=args.output,
-            scan_scope=args.scan_scope,
-            recent_signals_only=args.recent_signals_only
+            recent_signals_only=args.recent_signals_only,
+            **common_params
         )
         
         print(f"\n扫描完成!")

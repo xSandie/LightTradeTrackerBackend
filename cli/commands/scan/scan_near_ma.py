@@ -12,6 +12,7 @@ import os
 import sys
 import json
 import logging
+import pandas as pd
 from datetime import datetime
 from typing import List, Dict, Any, Optional
 
@@ -134,12 +135,68 @@ class NearMAScanCommand(BaseScanCommand):
             direction=kwargs.get('direction', 'both'),
             source=kwargs.get('source'),
             market=kwargs.get('market'),
-            refresh_data=kwargs.get('refresh_data', True),
+            refresh_data=kwargs.get('refresh_data'),
             scan_scope=kwargs.get('scan_scope', 'watchlist')
         )
     
+    def _scan_single_stock(self, stock: Dict[str, Any], data: pd.DataFrame, **kwargs) -> Any:
+        """扫描单只股票的逻辑"""
+        # 获取扫描参数对象
+        scan_params = self._get_scan_parameters(**kwargs)
+        
+        try:
+            result = self.indicator.analyze_stock(
+                stock['symbol'], 
+                stock['market'],
+                data,  # 直接传递数据
+                ma_period=scan_params.ma_period,
+                ma_type=scan_params.ma_type,
+                timeframe=scan_params.timeframe,
+                price_type=scan_params.price_type,
+                tolerance_pct=scan_params.tolerance_pct,
+                target_date=scan_params.target_date,
+                direction=scan_params.direction
+            )
+            
+            # 检查是否满足条件
+            if not result.get('data_sufficient', False):
+                return None
+            
+            if not result.get('signal', False):
+                return None
+            
+            # 符合条件，创建结果项
+            timeframe_names = {'D': '日', 'W': '周', 'M': '月'}
+            timeframe_name = timeframe_names.get(scan_params.timeframe.upper(), '日')
+            
+            return NearMAScanResultItem(
+                stock_info=StockInfo(
+                    symbol=stock['symbol'],
+                    market=stock['market'],
+                    name=stock.get('name', '')
+                ),
+                current_price=result['current_price'],
+                ma_value=result['ma_value'],
+                deviation_pct=result['deviation_pct'],
+                abs_deviation_pct=result['abs_deviation_pct'],
+                ma_period=scan_params.ma_period,
+                ma_type=scan_params.ma_type,
+                timeframe=scan_params.timeframe,
+                timeframe_name=timeframe_name,
+                price_type=scan_params.price_type,
+                tolerance_pct=scan_params.tolerance_pct,
+                direction=scan_params.direction,
+                target_date=scan_params.target_date or datetime.now().strftime('%Y-%m-%d'),
+                recommendation=result.get('recommendation', ''),
+                statistics=result.get('statistics', {})
+            )
+            
+        except Exception as e:
+            self.logger.error(f"分析股票 {stock['symbol']} 失败: {str(e)}")
+            return None
+    
     def _scan_stocks(self, stocks: List[Dict[str, Any]], **kwargs) -> List[Any]:
-        """执行具体的股票扫描逻辑"""
+        """执行具体的股票扫描逻辑（保留向后兼容）"""
         # 获取扫描参数对象
         scan_params = self._get_scan_parameters(**kwargs)
         ma_period = scan_params.ma_period
@@ -157,14 +214,27 @@ class NearMAScanCommand(BaseScanCommand):
         timeframe_name = timeframe_names.get(timeframe.upper(), '日')
         
         print(f"\n3. 开始扫描价格接近{ma_type}{ma_period}{timeframe_name}均线的股票...")
+
         
         for i, stock in enumerate(stocks, 1):
             print(f"  [{i}/{total_stocks}] 分析 {stock['symbol']} ({stock['market']}) {stock['name']}...", end="")
             
             try:
+                # 获取股票数据
+                data = self._get_stock_data(
+                    stock['symbol'], 
+                    stock['market'],
+                    force_update=scan_params.refresh_data
+                )
+                
+                if data.empty:
+                    print(f"\n    - 数据为空，跳过")
+                    continue
+                
                 result = self.indicator.analyze_stock(
                     stock['symbol'], 
                     stock['market'],
+                    data,  # 直接传递数据
                     ma_period=ma_period,
                     ma_type=ma_type,
                     timeframe=timeframe,
@@ -222,33 +292,8 @@ class NearMAScanCommand(BaseScanCommand):
                            total_scanned: int, 
                            scan_parameters: Any) -> Any:
         """创建扫描结果对象"""
-        # 创建结果项
-        result_items = []
-        for stock in scan_items:
-            stock_info = StockInfo(
-                symbol=stock['symbol'],
-                market=stock['market'],
-                name=stock['name']
-            )
-            
-            result_item = NearMAScanResultItem(
-                stock_info=stock_info,
-                current_price=stock['current_price'],
-                ma_value=stock['ma_value'],
-                deviation_pct=stock['deviation_pct'],
-                abs_deviation_pct=stock['abs_deviation_pct'],
-                ma_period=stock['ma_period'],
-                ma_type=stock['ma_type'],
-                timeframe=stock['timeframe'],
-                timeframe_name=stock['timeframe_name'],
-                price_type=stock['price_type'],
-                tolerance_pct=stock['tolerance_pct'],
-                direction=stock['direction'],
-                target_date=stock['target_date'],
-                recommendation=stock['recommendation'],
-                statistics=stock['statistics']
-            )
-            result_items.append(result_item)
+        # scan_items中已经是NearMAScanResultItem对象，直接使用
+        result_items = scan_items
         
         # 使用工厂方法创建结果
         return ScanResult(
@@ -285,7 +330,9 @@ class NearMAScanCommand(BaseScanCommand):
         """保存扫描结果到文件"""
         try:
             # 确保输出目录存在
-            os.makedirs(os.path.dirname(output_file), exist_ok=True)
+            output_dir = os.path.dirname(output_file)
+            if output_dir:  # 只有当目录路径不为空时才创建
+                os.makedirs(output_dir, exist_ok=True)
             
             # 转换为可序列化的格式
             result_dict = {
@@ -312,6 +359,59 @@ class NearMAScanCommand(BaseScanCommand):
         filename = f"near_ma_scan_results_{timestamp}.json"
         exports_dir = "/Users/xiangshuhan/Documents/code/python/projects/investing/data/exports"
         return os.path.join(exports_dir, filename)
+    
+    def _get_csv_headers(self) -> List[str]:
+        """获取CSV文件的列标题
+        
+        Returns:
+            List[str]: CSV列标题列表
+        """
+        return [
+            '股票代码', '市场', '股票名称', '当前价格', '均线值', 
+            '偏离百分比', '绝对偏离百分比', '均线周期', '均线类型',
+            '时间框架', '时间框架名称', '价格类型', '容忍百分比',
+            '方向', '目标日期', '建议', '统计信息'
+        ]
+    
+    def _format_csv_row(self, result_item: Any) -> List[Any]:
+        """将结果项格式化为CSV行数据
+        
+        Args:
+            result_item: NearMAScanResultItem实例
+            
+        Returns:
+            List[Any]: CSV行数据列表
+        """
+        # 处理统计信息，将字典转换为字符串
+        statistics_str = ''
+        if hasattr(result_item, 'statistics') and result_item.statistics:
+            stats_parts = []
+            for key, value in result_item.statistics.items():
+                if isinstance(value, (int, float)):
+                    stats_parts.append(f"{key}:{value:.2f}" if isinstance(value, float) else f"{key}:{value}")
+                else:
+                    stats_parts.append(f"{key}:{value}")
+            statistics_str = '; '.join(stats_parts)
+        
+        return [
+            result_item.stock_info.symbol,
+            result_item.stock_info.market,
+            result_item.stock_info.name,
+            f"{result_item.current_price:.2f}",
+            f"{result_item.ma_value:.2f}",
+            f"{result_item.deviation_pct:.2f}%",
+            f"{result_item.abs_deviation_pct:.2f}%",
+            result_item.ma_period,
+            result_item.ma_type,
+            result_item.timeframe,
+            result_item.timeframe_name,
+            result_item.price_type,
+            f"{result_item.tolerance_pct:.1f}%",
+            result_item.direction,
+            result_item.target_date,
+            result_item.recommendation,
+            statistics_str
+        ]
        
     def execute(self, 
                 source: Optional[str] = None,
@@ -320,6 +420,8 @@ class NearMAScanCommand(BaseScanCommand):
                 force_refresh_days: Optional[int] = None,
                 output_file: Optional[str] = None,
                 scan_scope: str = 'watchlist',
+                slow_refresh: bool = False,
+                output_csv: bool = True,
                 ma_period: int = 20,
                 ma_type: str = 'SMA',
                 timeframe: str = 'D',
@@ -340,6 +442,8 @@ class NearMAScanCommand(BaseScanCommand):
                               - >0: 强制刷新最近N天的数据（用于解决盘中数据不准确问题）
             output_file: 输出文件路径
             scan_scope: 扫描范围 ('watchlist'=自选股票, 'all'=全局股票)
+            slow_refresh: 是否启用慢刷新模式（默认False），启用后会在每次请求前延迟10秒
+            output_csv: 是否同时输出CSV格式文件（默认True）
             ma_period: 均线计算周期，默认20
             ma_type: 均线类型，'SMA'(简单移动平均) 或 'EMA'(指数移动平均)，默认'SMA'
             timeframe: 时间框架，'D'(日)/'W'(周)/'M'(月)，默认'D'
@@ -367,6 +471,8 @@ class NearMAScanCommand(BaseScanCommand):
             force_refresh_days=force_refresh_days,
             output_file=output_file,
             scan_scope=scan_scope,
+            slow_refresh=slow_refresh,
+            output_csv=output_csv,
             ma_period=ma_period,
             ma_type=ma_type,
             timeframe=timeframe,
@@ -384,12 +490,15 @@ def main():
     parser = argparse.ArgumentParser(description='价格接近均线股票扫描工具')
     parser.add_argument('--source', type=str, help='自选股来源过滤')
     parser.add_argument('--market', type=str, help='市场过滤')
-    parser.add_argument('--refresh-data', action='store_true', default=True, help='刷新数据到最新')
-    parser.add_argument('--no-refresh-data', action='store_false', dest='refresh_data', help='不刷新数据')
-    parser.add_argument('--force-refresh-days', type=int, help='强制刷新指定天数范围内的数据。0=刷新所有历史数据，>0=刷新最近N天数据（用于解决盘中数据不准确问题）')
+    parser.add_argument('--no-refresh', action='store_true', help='不刷新数据，使用本地缓存数据进行扫描')
+    parser.add_argument('--force-refresh', type=int, nargs='?', const=0, help='强制刷新数据。不带参数=刷新所有历史数据，带数字=刷新最近N天数据（用于解决盘中数据不准确问题）')
     parser.add_argument('--output-file', type=str, help='输出文件路径')
     parser.add_argument('--scan-scope', choices=['watchlist', 'all'], default='watchlist', 
                        help='扫描范围: watchlist=自选股票, all=全局股票')
+    parser.add_argument('--slow-refresh', action='store_true', default=False,
+                       help='启用慢刷新模式，每次请求前延迟10秒以避免API封禁')
+    parser.add_argument('--output-csv', action='store_true', default=True, help='同时输出CSV格式文件')
+    parser.add_argument('--no-output-csv', action='store_false', dest='output_csv', help='不输出CSV格式文件')
     parser.add_argument('--ma-period', type=int, default=20, help='均线计算周期，默认20')
     parser.add_argument('--ma-type', choices=['SMA', 'EMA'], default='SMA', 
                        help='均线类型，SMA=简单移动平均，EMA=指数移动平均，默认SMA')
@@ -405,6 +514,8 @@ def main():
     
     args = parser.parse_args()
     
+
+    
     # 配置日志
     logging.basicConfig(
         level=logging.INFO,
@@ -417,10 +528,12 @@ def main():
         result = scanner.execute(
             source=args.source,
             market=args.market,
-            refresh_data=args.refresh_data,
-            force_refresh_days=args.force_refresh_days,
+            refresh_data=not args.no_refresh,
+            force_refresh_days=args.force_refresh,
             output_file=args.output_file,
             scan_scope=args.scan_scope,
+            slow_refresh=args.slow_refresh,
+            output_csv=args.output_csv,
             ma_period=args.ma_period,
             ma_type=args.ma_type,
             timeframe=args.timeframe,

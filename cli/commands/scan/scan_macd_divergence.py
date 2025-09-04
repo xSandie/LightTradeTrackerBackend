@@ -19,6 +19,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
 
 
 from config.database import DatabaseManager
+from config.settings import settings
 from repositories.watchlist_repository import WatchlistRepository
 from repositories.stock_repository import DailyStockRepository
 from repositories.a_stock_market_repository import AStockMarketRepository
@@ -536,16 +537,16 @@ class MACDDivergenceScanCommand:
     
     def _save_results(self, result: Dict[str, Any], output_file: str = None) -> str:
         """保存结果到文件"""
-        if output_file is None:
+        if not output_file:
             # 生成默认文件名
-            timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+            timestamp = datetime.now().strftime(settings.export.filename_timestamp_format)
             output_file = f"macd_divergence_scan_results_{timestamp}.json"
         
         # 确保输出目录存在
-        output_dir = "/Users/xiangshuhan/Documents/code/python/projects/investing/data/exports"
+        output_dir = settings.get_export_path()
         os.makedirs(output_dir, exist_ok=True)
         
-        output_path = os.path.join(output_dir, output_file)
+        output_path = str(output_dir / output_file)
         
         # 转换datetime对象为字符串以便JSON序列化
         result_copy = result.copy()

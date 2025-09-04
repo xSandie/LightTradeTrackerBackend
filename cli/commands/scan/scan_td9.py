@@ -25,6 +25,7 @@ from indicators.td9_count import TD9Indicator
 from models.scan_interface import ScanResult, StockInfo
 from models.scan_result_factory import ScanResultFactory
 from utils import format_utils
+from config.settings import settings
 
 
 class TD9ScanResultItem:
@@ -312,10 +313,42 @@ class TD9ScanCommand(BaseScanCommand):
     
     def _generate_auto_output_path(self) -> str:
         """生成自动输出文件路径"""
-        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        output_dir = "/Users/xiangshuhan/Documents/code/python/projects/investing/data/exports"
+        timestamp = datetime.now().strftime(settings.export.filename_timestamp_format)
+        output_dir = settings.get_export_path()
         os.makedirs(output_dir, exist_ok=True)
-        return os.path.join(output_dir, f"td9_scan_results_{timestamp}.json")
+        return str(output_dir / f"td9_scan_results_{timestamp}.json")
+    
+    def _get_csv_headers(self) -> List[str]:
+        """获取CSV文件的列标题
+        
+        Returns:
+            List[str]: CSV列标题列表
+        """
+        return [
+            '股票代码', '市场', '股票名称', '信号类型', '信号日期',
+            '时间周期', '计数', '价格', '信号强度'
+        ]
+    
+    def _format_csv_row(self, result_item: Any) -> List[Any]:
+        """将结果项格式化为CSV行数据
+        
+        Args:
+            result_item: TD9ScanResultItem实例
+            
+        Returns:
+            List[Any]: CSV行数据列表
+        """
+        return [
+            result_item.stock_info.symbol,
+            result_item.stock_info.market,
+            result_item.stock_info.name,
+            result_item.signal_type,
+            result_item.signal_date,
+            result_item.timeframe,
+            result_item.count,
+            f"{result_item.price:.2f}" if result_item.price else '',
+            result_item.signal_strength
+        ]
             
     def execute(self, 
                 source: Optional[str] = None,

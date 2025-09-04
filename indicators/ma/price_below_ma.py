@@ -213,9 +213,26 @@ class PriceBelowMAIndicator(BaseIndicator):
             'periods': {}
         }
         
+        # 获取股票数据（只获取一次，所有周期共用）
+        from utils.data_fetcher import get_stock_data_smart
+        try:
+            data = get_stock_data_smart(symbol, market, force_update=False)
+            if data.empty:
+                raise StockAnalysisException("股票数据为空")
+        except Exception as e:
+            self.logger.error(f"获取股票数据失败: {str(e)}")
+            # 所有周期都标记为失败
+            for period in periods:
+                results['periods'][f'{period}{timeframe_name}'] = {
+                    'signal': False,
+                    'reason': f'数据获取失败: {str(e)}',
+                    'error': True
+                }
+            return results
+        
         for period in periods:
             try:
-                result = self.analyze_stock(symbol, market, ma_period=period, timeframe=timeframe, price_type=price_type, **kwargs)
+                result = self.analyze_stock(symbol, market, data, ma_period=period, timeframe=timeframe, price_type=price_type, **kwargs)
                 results['periods'][f'{period}{timeframe_name}'] = result
             except Exception as e:
                 self.logger.error(f"分析{period}{timeframe_name}均价失败: {str(e)}")

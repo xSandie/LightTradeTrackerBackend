@@ -5,57 +5,63 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="7f7cc854-2f33-4c0f-bb55-59a30bbc6e50" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/check_data_format.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/cli/commands/scan/price_below_ma_refactored.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/price_below_ma_refactored.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/breakout_scan_20250823_214031.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/breakout_scan_20250823_214129.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/breakout_scan_20250823_214209.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/breakout_scan_20250823_214632.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/breakout_scan_20250823_221245.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/cli/commands/scan/base_scan_command.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/base_scan_command.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cli/commands/scan/price_below_ma_refactored.py" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_lifting.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_lifting.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_macd_divergence.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_macd_divergence.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_narrow_range.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_narrow_range.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_near_ma.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_near_ma.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_price_below_ma.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_price_below_ma.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_td9.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_td9.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/debug_lifting.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/scan_interface.py" beforeDir="false" afterPath="$PROJECT_DIR$/models/scan_interface.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/README_初始化功能.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/README_自选股票管理.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/db_operations.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/stock_data.db" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/test_global_stocks.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/tmp/manage_watchlist.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/tmp/quick_init_example.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/tmp/test.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/tmp/tmp.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/tmp/verify_stock_info.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/tmp/watchlist_中信证券手机客户端_20250801_164707.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/tmp/中信.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/tmp/中信_去重.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/tmp/中信_去重_修正.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/tmp/富途_美股.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/database/watchlist_manager.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/graph/README.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/graph/example_usage.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/graph/lifting_chart.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/graph/requirements.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/smart_data_manager.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old/utils/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/repositories/stock_repository.py" beforeDir="false" afterPath="$PROJECT_DIR$/repositories/stock_repository.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test_a_stock_init.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/test_macd_divergence.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/test_narrow_range.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/run_data_fetcher_tests.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/run_repository_tests.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_data_fetcher.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_indicators/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_repository/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_repository/test_example.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_repository/test_stock_repository.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_repository/test_watchlist_repository.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_scan_results.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_services/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_stock_refresh_service.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/项目重构方案.md" beforeDir="false" afterPath="$PROJECT_DIR$/项目重构方案.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/database.py" beforeDir="false" afterPath="$PROJECT_DIR$/config/database.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/config/settings.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/models.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA240816C00270000_20241123153814.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA240816P00240000_20241123153913.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA240823C00260000_20241123153542.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA240823P00230000_20241123153631.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA240830C00230000_20241123153201.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA240830P00210000_20241123153313.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA240906C00210000_20241123152839.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA240906P00190000_20241123153007.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA240913C00220000_20241123152646.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA240913P00200000_20241123152723.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA240920C00230000_20241123152114.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA240920P00210000_20241123152036.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA240927C00220000_20241123151203.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA240927P00200000_20241123151247.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA241004C00230000_20241123150851.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA241004P00210000_20241123151001.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA241011C00240000_20241123150613.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA241011P00210000_20241123150647.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA241018C00240000_20241123150244.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA241018P00210000_20241123150429.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA241025C00260000_20241123145943.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA241025P00240000_20241123145849.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA241101C00270000_20241123145528.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA241101C00270000_20241123145528.csv.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA241101P00240000_20241123145624.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA241101P00240000_20241123145624.csv.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA241108C00260000_20241123145102.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA241108C00260000_20241123145102.csv.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA241108P00230000_20241123145238.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA241122C00230000_20241123142853.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA241122C00230000_20241123142853.csv.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA241122P00200000_20241123143405.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/O:TSLA241129C00350000_20241123141501.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/tmp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/生成期权码.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/蜡烛图.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/options/读取csv生成蜡烛图.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/stock_refresh_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/stock_refresh_service.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test_breakout_scan.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/utils/data_fetcher.py" beforeDir="false" afterPath="$PROJECT_DIR$/utils/data_fetcher.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/vegas_channel_scan_20250820_225844.json" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -76,7 +82,7 @@
   &quot;associatedIndex&quot;: 5
 }</component>
   <component name="ProjectId" id="2pEpeWBhugBmmn7GNDNkhy0H8MU" />
-  <component name="ProjectLevelVcsManager" settingsEditedManually="true">
+  <component name="ProjectLevelVcsManager">
     <ConfirmationsSetting value="2" id="Add" />
   </component>
   <component name="ProjectViewState">
@@ -281,6 +287,8 @@
       <workItem from="1754230374019" duration="6720000" />
       <workItem from="1755501241137" duration="605000" />
       <workItem from="1755502595349" duration="10000" />
+      <workItem from="1756615586220" duration="2212000" />
+      <workItem from="1756742536747" duration="1744000" />
     </task>
     <servers />
   </component>

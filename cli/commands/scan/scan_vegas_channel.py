@@ -20,6 +20,8 @@ from config.database import DatabaseManager
 from utils.format_utils import format_number, format_percentage
 from core.exceptions import StockAnalysisException
 from cli.commands.scan.base_scan_command import BaseScanCommand
+from utils.data_fetcher import get_stock_data_smart
+import pandas as pd
 
 # 配置日志
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -129,12 +131,12 @@ class VegasChannelScanCommand(BaseScanCommand):
                 market = stock['market']
                 
                 # 获取股票数据
-                stock_data = self.stock_repo.get_stock_data(symbol, market, limit=1000)
-                if not stock_data or len(stock_data) < max(slow_ma1, slow_ma2):
+                stock_data = get_stock_data_smart(symbol, market, force_update=False)
+                if stock_data.empty or len(stock_data) < max(slow_ma1, slow_ma2):
                     continue
                 
                 # 分析Vegas通道信号
-                analysis_result = self.indicator.analyze(stock_data)
+                analysis_result = self.indicator.analyze_stock(symbol, market, stock_data)
                 
                 if analysis_result and analysis_result.get('signal_strength', 0) >= min_signal_strength:
                     result_item = VegasChannelScanResultItem(
@@ -160,6 +162,90 @@ class VegasChannelScanCommand(BaseScanCommand):
                 continue
         
         return matched_stocks
+    
+    def _scan_single_stock(self, stock: Dict[str, Any], data: pd.DataFrame, **kwargs) -> Any:
+        """扫描单只股票的逻辑
+        
+        Args:
+            stock: 股票信息字典
+            data: 股票数据DataFrame
+            **kwargs: 扫描参数
+            
+        Returns:
+            Any: 扫描结果项，如果不符合条件返回None
+        """
+        try:
+            symbol = stock['symbol']
+            market = stock['market']
+            name = stock['name']
+            
+            # 获取参数
+            min_signal_strength = kwargs.get('min_signal_strength', 0.6)
+            slow_ma1 = kwargs.get('slow_ma1', 576)
+            slow_ma2 = kwargs.get('slow_ma2', 676)
+            
+            # 检查数据长度
+            if data.empty or len(data) < max(slow_ma1, slow_ma2):
+                return None
+            
+            # 分析Vegas通道信号
+            analysis_result = self.indicator.analyze_stock(symbol, market, data)
+            
+            if analysis_result and analysis_result.get('signal_strength', 0) >= min_signal_strength:
+                return VegasChannelScanResultItem(
+                    symbol=symbol,
+                    name=name,
+                    current_price=analysis_result['current_price'],
+                    latest_date=analysis_result.get('latest_date', ''),
+                    signal_description=analysis_result.get('signal_status', ''),
+                    recommendation=analysis_result.get('investment_advice', ''),
+                    fast_channel=analysis_result.get('fast_channel', {}),
+                    slow_channel=analysis_result.get('slow_channel', {}),
+                    parameters=kwargs
+                )
+            return None
+            
+        except Exception as e:
+            self.logger.warning(f"分析股票 {stock} 时出错: {e}")
+            return None
+    
+    def _get_csv_headers(self) -> List[str]:
+        """获取CSV文件的列标题
+        
+        Returns:
+            List[str]: CSV列标题列表
+        """
+        return [
+            '股票代码', '股票名称', '市场', '当前价格', '最新日期',
+            '信号描述', '投资建议', '快速通道上轨', '快速通道下轨',
+            '慢速通道上轨', '慢速通道下轨'
+        ]
+    
+    def _format_csv_row(self, result_item: Any) -> List[Any]:
+        """将结果项格式化为CSV行数据
+        
+        Args:
+            result_item: 扫描结果项
+            
+        Returns:
+            List[Any]: CSV行数据列表
+        """
+        fast_channel = result_item.fast_channel
+        slow_channel = result_item.slow_channel
+        
+        return [
+            result_item.symbol,
+            result_item.name,
+            getattr(result_item, 'market', 'cn'),
+            result_item.current_price,
+            result_item.latest_date,
+            result_item.signal_description,
+            result_item.recommendation,
+            fast_channel.get('upper', ''),
+            fast_channel.get('lower', ''),
+            slow_channel.get('upper', ''),
+            slow_channel.get('lower', '')
+        ]
     
     def _create_scan_result(self, scan_items: List[Any], total_scanned: int, scan_parameters: Dict[str, Any]) -> Dict[str, Any]:
         """创建扫描结果"""

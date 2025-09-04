@@ -8,11 +8,14 @@
 
 import os
 import sys
+import time
+import csv
 import logging
 from abc import ABC, abstractmethod
 from datetime import datetime
 from typing import List, Dict, Any, Optional
 from repositories.stock_repository import DailyStockRepository
+import pandas as pd
 
 
 # 添加项目根目录到路径
@@ -24,6 +27,7 @@ try:
     from repositories.watchlist_repository import WatchlistRepository
     from repositories.a_stock_market_repository import AStockMarketRepository
     from services.stock_refresh_service import StockRefreshService
+    from utils.data_fetcher import get_stock_data_smart
 except ImportError as e:
     print(f"导入错误: {e}")
     print("请确保项目依赖已正确安装")
@@ -47,6 +51,68 @@ class BaseScanCommand(ABC):
         self.refresh_service = StockRefreshService(self.db_manager)
         self._setup_indicators()
     
+    @classmethod
+    def add_common_arguments(cls, parser):
+        """添加通用的命令行参数
+        
+        Args:
+            parser: argparse.ArgumentParser 实例
+        """
+        # 数据刷新相关参数
+        parser.add_argument('--no-refresh', action='store_true',
+                          help='不刷新数据，直接使用本地数据库中的数据')
+        parser.add_argument('--force-refresh', type=int, nargs='?', const=0, metavar='N',
+                          help='强制刷新数据。不带参数时刷新所有历史数据，带数字时刷新最近N天数据')
+        
+        # 输出相关参数
+        parser.add_argument('-o', '--output', type=str,
+                          help='输出文件路径（支持JSON和CSV格式）')
+        parser.add_argument('--no-csv', action='store_true',
+                          help='不生成CSV格式的输出文件')
+        
+        # 扫描范围参数
+        parser.add_argument('--scan-scope', choices=['watchlist', 'all'], default='watchlist',
+                          help='扫描范围：watchlist=自选股（默认），all=全市场')
+        parser.add_argument('--source', type=str,
+                          help='自选股来源过滤（仅在扫描自选股时有效）')
+        parser.add_argument('--market', type=str,
+                          help='市场过滤')
+        
+        # 刷新模式参数
+        parser.add_argument('--slow-refresh', action='store_true',
+                          help='启用慢刷新模式，每次请求前延迟10秒以避免API封禁')
+    
+    @classmethod
+    def parse_common_arguments(cls, args):
+        """解析通用的命令行参数
+        
+        Args:
+            args: argparse.Namespace 对象
+            
+        Returns:
+            Dict[str, Any]: 解析后的参数字典
+        """
+        # 处理数据刷新逻辑
+        refresh_data = True
+        force_refresh_days = None
+        
+        if args.no_refresh:
+            refresh_data = False
+        elif args.force_refresh is not None:
+            refresh_data = True
+            force_refresh_days = args.force_refresh
+        
+        return {
+            'refresh_data': refresh_data,
+            'force_refresh_days': force_refresh_days,
+            'output_file': args.output,
+            'output_csv': not args.no_csv,
+            'scan_scope': args.scan_scope,
+            'source': args.source,
+            'market': args.market,
+            'slow_refresh': args.slow_refresh
+        }
+    
     @abstractmethod
     def _setup_indicators(self) -> None:
         """设置特定的技术指标实例
@@ -68,9 +134,81 @@ class BaseScanCommand(ABC):
         """
         pass
     
+    def _get_stock_data(self, symbol: str, market: str, 
+                           start_date: Optional[str] = None, 
+                           end_date: Optional[str] = None,
+                           force_update: bool = False) -> pd.DataFrame:
+        """获取股票数据
+        
+        Args:
+            symbol: 股票代码
+            market: 市场类型
+            start_date: 开始日期
+            end_date: 结束日期
+            force_update: 是否强制更新数据
+            
+        Returns:
+            pd.DataFrame: 股票数据
+        """
+        try:
+            return get_stock_data_smart(symbol, market, start_date, end_date, force_update=force_update)
+        except Exception as e:
+            self.logger.error(f"获取股票数据失败: {symbol} ({market}), 错误: {str(e)}")
+            return pd.DataFrame()
+    
+    def _scan_stocks_with_data(self, stocks: List[Dict[str, Any]], **kwargs) -> List[Any]:
+        """执行股票扫描，负责数据获取和传递给indicator
+        
+        Args:
+            stocks: 待扫描的股票列表
+            **kwargs: 扫描参数
+            
+        Returns:
+            List[Any]: 扫描结果项列表
+        """
+        scan_results = []
+        
+        for stock in stocks:
+            try:
+                # 获取股票数据
+                data = self._get_stock_data(
+                    stock['symbol'], 
+                    stock['market'],
+                    force_update=kwargs.get('force_update', False)
+                )
+                
+                if data.empty:
+                    self.logger.warning(f"股票 {stock['symbol']} 数据为空，跳过")
+                    continue
+                
+                # 调用子类的扫描逻辑
+                result = self._scan_single_stock(stock, data, **kwargs)
+                if result is not None:
+                    scan_results.append(result)
+                    
+            except Exception as e:
+                self.logger.error(f"扫描股票 {stock['symbol']} 失败: {str(e)}")
+                continue
+        
+        return scan_results
+    
+    @abstractmethod
+    def _scan_single_stock(self, stock: Dict[str, Any], data: pd.DataFrame, **kwargs) -> Any:
+        """扫描单只股票的逻辑
+        
+        Args:
+            stock: 股票信息字典
+            data: 股票数据DataFrame
+            **kwargs: 扫描参数
+            
+        Returns:
+            Any: 扫描结果项，如果不符合条件返回None
+        """
+        pass
+    
     @abstractmethod
     def _scan_stocks(self, stocks: List[Dict[str, Any]], **kwargs) -> List[Any]:
-        """执行具体的股票扫描逻辑
+        """执行具体的股票扫描逻辑（保留向后兼容）
         
         Args:
             stocks: 待扫描的股票列表
@@ -84,16 +222,37 @@ class BaseScanCommand(ABC):
     @abstractmethod
     def _create_scan_result(self, scan_items: List[Any], 
                            total_scanned: int, 
-                           scan_parameters: Dict[str, Any]) -> Any:
+                           scan_parameters: Any) -> Any:
         """创建扫描结果对象
         
         Args:
-            scan_items: 扫描到的股票项目列表
-            total_scanned: 总扫描股票数量
+            scan_items: 扫描到的项目列表
+            total_scanned: 总扫描数量
             scan_parameters: 扫描参数
             
         Returns:
-            Any: 扫描结果对象
+            扫描结果对象
+        """
+        pass
+    
+    @abstractmethod
+    def _get_csv_headers(self) -> List[str]:
+        """获取CSV文件的列标题
+        
+        Returns:
+            List[str]: CSV列标题列表
+        """
+        pass
+    
+    @abstractmethod
+    def _format_csv_row(self, result_item: Any) -> List[Any]:
+        """将结果项格式化为CSV行数据
+        
+        Args:
+            result_item: 扫描结果项
+            
+        Returns:
+            List[Any]: CSV行数据列表
         """
         pass
     
@@ -186,6 +345,8 @@ class BaseScanCommand(ABC):
                 force_refresh_days: Optional[int] = None,
                 output_file: Optional[str] = None,
                 scan_scope: str = 'watchlist',
+                slow_refresh: bool = False,
+                output_csv: bool = True,
                 **kwargs) -> Any:
         """执行扫描命令的模板方法
         
@@ -207,6 +368,8 @@ class BaseScanCommand(ABC):
                               - >0: 强制刷新最近N天的数据（用于解决盘中数据不准确问题）
             output_file: 输出文件路径
             scan_scope: 扫描范围（'watchlist' 或 'all'）
+            slow_refresh: 是否启用慢刷新模式（默认False），启用后会在每次请求前延迟10秒
+            output_csv: 是否同时输出CSV格式文件（默认True）
             **kwargs: 其他扫描参数
             
         Returns:
@@ -216,7 +379,7 @@ class BaseScanCommand(ABC):
         scan_parameters = self._get_scan_parameters(
             source=source, market=market, refresh_data=refresh_data,
             force_refresh_days=force_refresh_days, 
-            scan_scope=scan_scope, **kwargs
+            scan_scope=scan_scope, slow_refresh=slow_refresh, **kwargs
         )
         
         # 2. 获取股票列表
@@ -226,10 +389,10 @@ class BaseScanCommand(ABC):
         
         # 3. 刷新数据
         if refresh_data:
-            self._refresh_stock_data(stocks, force_refresh_days)
+            self._refresh_stock_data(stocks, force_refresh_days, slow_refresh)
         
         # 4. 执行扫描
-        scan_items = self._scan_stocks(stocks, **kwargs)
+        scan_items = self._scan_stocks_with_data(stocks, **kwargs)
         
         # 5. 创建结果
         scan_result = self._create_scan_result(
@@ -237,7 +400,7 @@ class BaseScanCommand(ABC):
         )
         
         # 6. 输出和保存结果
-        self._output_results(scan_result, output_file)
+        self._output_results(scan_result, output_file, output_csv)
         
         return scan_result
     
@@ -311,7 +474,8 @@ class BaseScanCommand(ABC):
             return []
     
     def _refresh_stock_data(self, stocks: List[Dict[str, Any]], 
-                           force_refresh_days: Optional[int] = None) -> None:
+                           force_refresh_days: Optional[int] = None,
+                           slow_refresh: bool = False) -> None:
         """刷新股票数据
         
         Args:
@@ -320,24 +484,34 @@ class BaseScanCommand(ABC):
                               - None: 默认增量刷新
                               - 0: 强制刷新所有历史数据
                               - >0: 强制刷新最近N天的数据（用于解决盘中数据不准确问题）
+            slow_refresh: 是否启用慢刷新模式，启用后会在每次请求前延迟10秒
         """
-        print(f"\n刷新 {len(stocks)} 只股票的数据...")
+        refresh_mode_text = "慢刷新模式" if slow_refresh else "正常模式"
+        print(f"\n刷新 {len(stocks)} 只股票的数据...（{refresh_mode_text}）")
         
-        # 批量刷新
-        stock_tuples = [(stock['symbol'], stock['market']) for stock in stocks]
-        try:
-            # 根据参数选择刷新模式
-            if force_refresh_days is not None:
+        if slow_refresh:
+            print("启用慢刷新模式，每次请求前将延迟10秒以避免API封禁")
+        
+        # 生成错误日志文件路径（使用配置文件）
+        from config.settings import settings
+        error_log_file = settings.get_error_log_path()
+        
+        # 如果是强制刷新，直接批量刷新
+        if force_refresh_days is not None:
+            stock_tuples = [(stock['symbol'], stock['market']) for stock in stocks]
+            try:
                 if force_refresh_days == 0:
                     # 强制全量刷新
                     print("执行强制全量刷新")
                     self.refresh_service.batch_refresh_stocks(
                         stock_tuples, 
-                        mode='full'
+                        mode='full',
+                        slow_refresh=slow_refresh,
+                        error_log_file=error_log_file
                     )
                 else:
                     # 强制刷新指定天数范围内的数据
-                    from datetime import datetime, timedelta
+                    from datetime import timedelta
                     end_date = datetime.now().strftime('%Y-%m-%d')
                     start_date = (datetime.now() - timedelta(days=force_refresh_days)).strftime('%Y-%m-%d')
                     
@@ -346,18 +520,56 @@ class BaseScanCommand(ABC):
                         stock_tuples, 
                         mode='range',
                         start_date=start_date,
-                        end_date=end_date
+                        end_date=end_date,
+                        slow_refresh=slow_refresh,
+                        error_log_file=error_log_file
                     )
-            else:
-                # 默认增量刷新
+                
+                print("数据刷新完成")
+                if os.path.exists(error_log_file):
+                    print(f"刷新错误日志已保存到: {error_log_file}")
+            except Exception as e:
+                self.logger.error(f"批量刷新失败: {str(e)}")
+            return
+        
+        # 默认增量刷新，但需要检查每只股票是否需要跳过
+        stocks_to_refresh = []
+        skipped_count = 0
+        
+        for stock in stocks:
+            symbol = stock['symbol']
+            market = stock['market']
+            
+            # 检查是否应该跳过刷新
+            if self._should_skip_refresh(symbol, market):
+                skipped_count += 1
+                continue
+            
+            stocks_to_refresh.append(stock)
+        
+        if skipped_count > 0:
+            print(f"跳过 {skipped_count} 只股票的刷新（数据已是最新）")
+        
+        if stocks_to_refresh:
+            stock_tuples = [(stock['symbol'], stock['market']) for stock in stocks_to_refresh]
+            try:
+                print(f"刷新 {len(stocks_to_refresh)} 只股票...")
+                
+                # 批量刷新（包含慢刷新和错误日志支持）
                 self.refresh_service.batch_refresh_stocks(
                     stock_tuples, 
-                    mode='incremental'
+                    mode='incremental',
+                    slow_refresh=slow_refresh,
+                    error_log_file=error_log_file
                 )
-            
-            print("数据刷新完成")
-        except Exception as e:
-            self.logger.error(f"批量刷新失败: {str(e)}")
+                
+                print("数据刷新完成")
+                if os.path.exists(error_log_file):
+                    print(f"刷新错误日志已保存到: {error_log_file}")
+            except Exception as e:
+                self.logger.error(f"批量刷新失败: {str(e)}")
+        else:
+            print("所有股票数据都是最新的，无需刷新")
     
     def _create_empty_result(self, scan_parameters: Dict[str, Any]) -> Any:
         """创建空的扫描结果
@@ -370,20 +582,99 @@ class BaseScanCommand(ABC):
         """
         return self._create_scan_result([], 0, scan_parameters)
     
+    def _save_results_to_csv(self, scan_result: Any, csv_file: str) -> None:
+        """保存扫描结果到CSV文件
+        
+        Args:
+            scan_result: 扫描结果对象
+            csv_file: CSV输出文件路径
+        """
+        try:
+            if not csv_file:
+                self.logger.error("CSV文件路径为空")
+                print("CSV文件路径为空")
+                return
+                
+            # 确保目录存在
+            csv_dir = os.path.dirname(csv_file)
+            if csv_dir:  # 只有当目录路径不为空时才创建
+                os.makedirs(csv_dir, exist_ok=True)
+            
+            # 如果没有结果项，创建空的CSV文件
+            if not hasattr(scan_result, 'result_items') or not scan_result.result_items:
+                with open(csv_file, 'w', encoding='utf-8', newline='') as f:
+                    writer = csv.writer(f)
+                    writer.writerow(['扫描时间', '扫描类型', '总扫描数量', '符合条件数量', '备注'])
+                    writer.writerow([
+                        scan_result.scan_time.strftime('%Y-%m-%d %H:%M:%S') if hasattr(scan_result, 'scan_time') else '',
+                        getattr(scan_result, 'scan_type', ''),
+                        getattr(scan_result, 'total_scanned', 0),
+                        getattr(scan_result, 'hit_count', 0),
+                        '未找到符合条件的股票'
+                    ])
+                print(f"\nCSV结果已保存到: {csv_file}")
+                return
+            
+            # 使用子类实现的CSV格式化方法
+            csv_headers = self._get_csv_headers()
+            
+            # 写入CSV文件
+            with open(csv_file, 'w', encoding='utf-8', newline='') as f:
+                writer = csv.writer(f)
+                
+                # 写入表头
+                writer.writerow(csv_headers)
+                
+                # 写入数据行
+                for item in scan_result.result_items:
+                    row = self._format_csv_row(item)
+                    writer.writerow(row)
+            
+            print(f"\nCSV结果已保存到: {csv_file}")
+            
+        except Exception as e:
+            self.logger.error(f"保存CSV结果失败: {str(e)}")
+            print(f"保存CSV结果失败: {str(e)}")
+    
+    def _generate_auto_csv_output_path(self) -> str:
+        """生成自动CSV输出文件路径
+        
+        Returns:
+            str: 自动生成的CSV输出文件路径
+        """
+        # 获取原始输出路径并替换扩展名为.csv
+        original_path = self._generate_auto_output_path()
+        base_path = os.path.splitext(original_path)[0]
+        return f"{base_path}.csv"
+    
     def _output_results(self, scan_result: Any, 
-                       output_file: Optional[str] = None) -> None:
+                       output_file: Optional[str] = None,
+                       output_csv: bool = True) -> None:
         """输出扫描结果（打印和保存）
         
         Args:
             scan_result: 扫描结果对象
             output_file: 输出文件路径，如果为None则不保存
+            output_csv: 是否同时输出CSV格式文件
         """
         # 打印结果
         self._print_results(scan_result)
         
         # 保存结果（如果指定了输出文件）
         if output_file:
+            # 保存原始格式（JSON）
             self._save_results(scan_result, output_file)
+            
+            # 同时保存CSV格式（如果启用）
+            if output_csv:
+                csv_file = os.path.splitext(output_file)[0] + '.csv'
+                self._save_results_to_csv(scan_result, csv_file)
         else:
+            # 自动生成输出路径
             auto_output_path = self._generate_auto_output_path()
             self._save_results(scan_result, auto_output_path)
+            
+            # 自动生成CSV输出路径（如果启用）
+            if output_csv:
+                auto_csv_path = self._generate_auto_csv_output_path()
+                self._save_results_to_csv(scan_result, auto_csv_path)

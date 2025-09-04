@@ -7,6 +7,9 @@ import logging
 from datetime import datetime, date, timedelta
 from typing import List, Optional, Dict, Any, Tuple
 import pandas as pd
+import time
+import csv
+import os
 
 from config.database import DatabaseManager
 from repositories.stock_repository import DailyStockRepository
@@ -41,7 +44,8 @@ class StockRefreshService:
                           mode: str = 'incremental',
                           days_back: int = 30,
                           start_date: Optional[str] = None,
-                          end_date: Optional[str] = None) -> Dict[str, Any]:
+                          end_date: Optional[str] = None,
+                          slow_refresh: bool = False) -> Dict[str, Any]:
         """刷新指定股票的数据
         
         Args:
@@ -51,6 +55,7 @@ class StockRefreshService:
             days_back: 增量更新时，如果没有历史数据则向前追溯的天数
             start_date: 指定开始日期 (可选，格式: 'YYYY-MM-DD')
             end_date: 指定结束日期 (可选，格式: 'YYYY-MM-DD')
+            slow_refresh: 是否启用慢刷新模式，每次请求前延迟10秒
             
         Returns:
             Dict[str, Any]: 刷新结果统计
@@ -71,6 +76,11 @@ class StockRefreshService:
         }
         
         try:
+            # 慢刷新模式：在开始处理前等待10秒
+            if slow_refresh:
+                self.logger.debug(f"慢刷新模式：等待10秒后开始处理 {symbol} ({market})")
+                time.sleep(5)
+            
             # 1. 确定数据获取的日期范围
             if mode == 'range' and (start_date or end_date):
                 # 使用指定的日期范围
@@ -135,7 +145,9 @@ class StockRefreshService:
                            mode: str = 'incremental',
                            days_back: int = 30,
                            start_date: Optional[str] = None,
-                           end_date: Optional[str] = None) -> List[Dict[str, Any]]:
+                           end_date: Optional[str] = None,
+                           slow_refresh: bool = False,
+                           error_log_file: Optional[str] = None) -> List[Dict[str, Any]]:
         """批量刷新多只股票的数据
         
         Args:
@@ -144,33 +156,59 @@ class StockRefreshService:
             days_back: 增量更新时，如果没有历史数据则向前追溯的天数
             start_date: 指定开始日期 (可选，格式: 'YYYY-MM-DD')
             end_date: 指定结束日期 (可选，格式: 'YYYY-MM-DD')
+            slow_refresh: 是否启用慢刷新模式，每次请求前延迟10秒
+            error_log_file: 错误日志文件路径，用于保存刷新失败的股票信息
             
         Returns:
             List[Dict[str, Any]]: 每只股票的刷新结果
         """
-        self.logger.info(f"开始批量刷新 {len(stock_list)} 只股票")
+        refresh_mode_desc = f"{mode}{'(慢刷新)' if slow_refresh else ''}"
+        self.logger.info(f"开始批量刷新 {len(stock_list)} 只股票，模式: {refresh_mode_desc}")
         
         results = []
         success_count = 0
+        failed_stocks = []  # 用于记录失败的股票
         
         for symbol, market in stock_list:
             try:
                 result = self.refresh_stock_data(
-                    symbol, market, mode, days_back, start_date, end_date
+                    symbol, market, mode, days_back, start_date, end_date, slow_refresh
                 )
                 results.append(result)
                 
                 if result['success']:
                     success_count += 1
+                else:
+                    # 记录失败的股票
+                    failed_stocks.append({
+                        'symbol': symbol,
+                        'market': market,
+                        'error': result.get('message', '未知错误'),
+                        'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+                    })
                     
             except Exception as e:
-                self.logger.error(f"批量刷新失败: {symbol} ({market}), 错误: {str(e)}")
+                error_msg = str(e)
+                self.logger.error(f"批量刷新失败: {symbol} ({market}), 错误: {error_msg}")
+                
+                # 记录失败的股票
+                failed_stocks.append({
+                    'symbol': symbol,
+                    'market': market,
+                    'error': error_msg,
+                    'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+                })
+                
                 results.append({
                     'symbol': symbol,
                     'market': market,
                     'success': False,
-                    'message': f'刷新失败: {str(e)}'
+                    'message': f'刷新失败: {error_msg}'
                 })
+        
+        # 如果有失败的股票且指定了错误日志文件，写入CSV文件
+        if failed_stocks and error_log_file:
+            self._write_error_log_csv(failed_stocks, error_log_file)
         
         self.logger.info(f"批量刷新完成，成功: {success_count}/{len(stock_list)}")
         return results
@@ -465,3 +503,39 @@ class StockRefreshService:
         except Exception as e:
             self.logger.error(f"保存数据到数据库失败: {str(e)}")
             raise
+    
+    def _write_error_log_csv(self, failed_stocks: List[Dict[str, Any]], error_log_file: str) -> None:
+        """将刷新失败的股票信息写入CSV文件
+        
+        Args:
+            failed_stocks: 失败的股票列表，每个元素包含symbol, market, error, timestamp
+            error_log_file: CSV文件路径
+        """
+        try:
+            # 确保目录存在
+            os.makedirs(os.path.dirname(error_log_file), exist_ok=True)
+            
+            # 检查文件是否存在，如果不存在则写入表头
+            file_exists = os.path.exists(error_log_file)
+            
+            with open(error_log_file, 'a', newline='', encoding='utf-8') as csvfile:
+                fieldnames = ['timestamp', 'symbol', 'market', 'error']
+                writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+                
+                # 如果文件不存在，写入表头
+                if not file_exists:
+                    writer.writeheader()
+                
+                # 写入失败的股票数据
+                for stock in failed_stocks:
+                    writer.writerow({
+                        'timestamp': stock['timestamp'],
+                        'symbol': stock['symbol'],
+                        'market': stock['market'],
+                        'error': stock['error']
+                    })
+            
+            self.logger.info(f"已将 {len(failed_stocks)} 条错误记录写入CSV文件: {error_log_file}")
+            
+        except Exception as e:
+            self.logger.error(f"写入错误日志CSV文件失败: {str(e)}")

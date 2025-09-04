@@ -112,6 +112,34 @@ class AStockMarket(Base):
         Index('idx_a_stock_listing_date', 'listing_date'),
     )
     
+    def get_yfinance_exchange_code(self) -> str:
+        """获取yfinance格式的交易所代码
+        
+        Returns:
+            str: 交易所代码 (SS/SZ)
+        """
+        if self.exchange == '上交所' or self.exchange == 'SSE':
+            return 'SS'
+        elif self.exchange == '深交所' or self.exchange == 'SZSE':
+            return 'SZ'
+        else:
+            # 默认根据股票代码判断
+            if self.symbol.startswith(('60', '68', '90')):
+                return 'SS'  # 上交所
+            elif self.symbol.startswith(('00', '30', '20')):
+                return 'SZ'  # 深交所
+            else:
+                return 'SS'  # 默认上交所
+    
+    def get_yfinance_symbol(self) -> str:
+        """获取yfinance格式的股票代码
+        
+        Returns:
+            str: 格式为 'XXXXXX.SS' 或 'XXXXXX.SZ' 的股票代码
+        """
+        exchange_code = self.get_yfinance_exchange_code()
+        return f"{self.symbol}.{exchange_code}"
+    
     def to_dict(self) -> Dict[str, Any]:
         """转换为字典格式"""
         return {

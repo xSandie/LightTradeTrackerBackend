@@ -25,7 +25,9 @@ from config.database import DatabaseManager
 from repositories.watchlist_repository import WatchlistRepository
 from repositories.a_stock_market_repository import AStockMarketRepository
 from services.stock_refresh_service import StockRefreshService
-from indicators.price_below_ma import PriceBelowMAIndicator
+from indicators.ma.price_below_ma import PriceBelowMAIndicator
+from utils.data_fetcher import get_stock_data_smart
+import pandas as pd
 from utils import format_utils
 from models.scan_interface import ScanResult, PriceBelowMAScanParameters, StockInfo, PriceBelowMAScanResultItem
 from models.scan_result_factory import ScanResultFactory
@@ -153,12 +155,19 @@ class PriceBelowMAScanCommand:
             print(f"  [{i}/{total_stocks}] 分析 {stock['symbol']} ({stock['market']}) {stock['name']}...", end="")
             
             try:
+                # 获取股票数据
+                data = get_stock_data_smart(stock['symbol'], stock['market'], force_update=False)
+                if data.empty:
+                    print("\n    - 数据为空，跳过")
+                    continue
+                
+                # 调用indicator的analyze_stock方法，传递数据
                 result = self.indicator.analyze_stock(
-                    stock['symbol'], 
+                    stock['symbol'],
                     stock['market'],
+                    data,
                     ma_period=ma_period,
-                    price_type=price_type,
-                    force_update=False
+                    price_type=price_type
                 )
                 
                 # 检查是否满足基本条件

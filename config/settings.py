@@ -51,6 +51,20 @@ class CacheSettings:
 
 
 @dataclass
+class DataSourceSettings:
+    """数据源配置
+    
+    用于配置股票数据获取的默认数据源和相关参数。
+    支持的数据源包括：
+    - yfinance: Yahoo Finance数据源，支持全球股票数据
+    - akshare: AKShare数据源，主要支持中国A股数据
+    """
+    default_source: str = "yfinance"  # 默认数据源: yfinance, akshare
+    fallback_source: str = "akshare"  # 备用数据源，当默认数据源失败时使用
+    enable_fallback: bool = True  # 是否启用备用数据源
+    
+
+@dataclass
 class APISettings:
     """API配置"""
     timeout: int = 30
@@ -60,15 +74,27 @@ class APISettings:
     rate_limit: int = 100  # 每分钟请求数
 
 
-# @dataclass
-# class LoggingSettings:
-#     """日志配置"""
-#     level: str = "INFO"
-#     format: str = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-#     file_path: str = "data/logs/app.log"
-#     max_file_size: int = 10 * 1024 * 1024  # 10MB
-#     backup_count: int = 5
-#     console_output: bool = True
+@dataclass
+class LoggingSettings:
+    """日志配置"""
+    level: str = "INFO"
+    format: str = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    file_path: str = "data/logs/app.log"
+    max_file_size: int = 10 * 1024 * 1024  # 10MB
+    backup_count: int = 5
+    console_output: bool = True
+    # 错误日志配置
+    error_log_dir: str = "data/logs"
+    error_log_filename_format: str = "stock_refresh_errors_{timestamp}.csv"
+
+
+@dataclass
+class ExportSettings:
+    """导出配置"""
+    directory: str = "data/exports"
+    json_format: bool = True
+    csv_format: bool = True
+    filename_timestamp_format: str = "%Y%m%d_%H%M%S"
 
 
 class Settings:
@@ -101,24 +127,41 @@ class Settings:
         #     directory=self._get_env("CACHE_DIR", "data/cache")
         # )
         
-        # # API配置
-        # self.api = APISettings(
-        #     timeout=self._get_int_env("API_TIMEOUT", 30),
-        #     retry_times=self._get_int_env("API_RETRY_TIMES", 3),
-        #     retry_delay=self._get_float_env("API_RETRY_DELAY", 1.0),
-        #     user_agent=self._get_env("API_USER_AGENT", "StockAnalysis/1.0"),
-        #     rate_limit=self._get_int_env("API_RATE_LIMIT", 100)
-        # )
+        # 数据源配置
+        self.data_source = DataSourceSettings(
+            default_source=self._get_env("DATA_SOURCE_DEFAULT", "yfinance"),
+            fallback_source=self._get_env("DATA_SOURCE_FALLBACK", "akshare"),
+            enable_fallback=self._get_bool_env("DATA_SOURCE_ENABLE_FALLBACK", True)
+        )
         
-        # # 日志配置
-        # self.logging = LoggingSettings(
-        #     level=self._get_env("LOG_LEVEL", "INFO"),
-        #     format=self._get_env("LOG_FORMAT", "%(asctime)s - %(name)s - %(levelname)s - %(message)s"),
-        #     file_path=self._get_env("LOG_FILE_PATH", "data/logs/app.log"),
-        #     max_file_size=self._get_int_env("LOG_MAX_FILE_SIZE", 10 * 1024 * 1024),
-        #     backup_count=self._get_int_env("LOG_BACKUP_COUNT", 5),
-        #     console_output=self._get_bool_env("LOG_CONSOLE_OUTPUT", True)
-        # )
+        # API配置
+        self.api = APISettings(
+            timeout=self._get_int_env("API_TIMEOUT", 30),
+            retry_times=self._get_int_env("API_RETRY_TIMES", 3),
+            retry_delay=self._get_float_env("API_RETRY_DELAY", 1.0),
+            user_agent=self._get_env("API_USER_AGENT", "StockAnalysis/1.0"),
+            rate_limit=self._get_int_env("API_RATE_LIMIT", 100)
+        )
+        
+        # 日志配置
+        self.logging = LoggingSettings(
+            level=self._get_env("LOG_LEVEL", "INFO"),
+            format=self._get_env("LOG_FORMAT", "%(asctime)s - %(name)s - %(levelname)s - %(message)s"),
+            file_path=self._get_env("LOG_FILE_PATH", "data/logs/app.log"),
+            max_file_size=self._get_int_env("LOG_MAX_FILE_SIZE", 10 * 1024 * 1024),
+            backup_count=self._get_int_env("LOG_BACKUP_COUNT", 5),
+            console_output=self._get_bool_env("LOG_CONSOLE_OUTPUT", True),
+            error_log_dir=self._get_env("ERROR_LOG_DIR", "data/logs"),
+            error_log_filename_format=self._get_env("ERROR_LOG_FILENAME_FORMAT", "stock_refresh_errors_{timestamp}.csv")
+        )
+        
+        # 导出配置
+        self.export = ExportSettings(
+            directory=self._get_env("EXPORT_DIR", "data/exports"),
+            json_format=self._get_bool_env("EXPORT_JSON_FORMAT", True),
+            csv_format=self._get_bool_env("EXPORT_CSV_FORMAT", True),
+            filename_timestamp_format=self._get_env("EXPORT_FILENAME_TIMESTAMP_FORMAT", "%Y%m%d_%H%M%S")
+        )
     
     # 支持的市场配置
     SUPPORTED_MARKETS = ["cn", "us", "hk"]
@@ -130,21 +173,21 @@ class Settings:
             "timezone": "Asia/Shanghai",
             "currency": "CNY",
             "trading_hours": {"start": "09:30", "end": "15:00"},
-            "data_sources": ["tushare", "akshare", "yahoo"]
+            "data_sources": ["yfinance", "akshare"]
         },
         "us": {
             "name": "美国股市",
             "timezone": "America/New_York",
             "currency": "USD",
             "trading_hours": {"start": "09:30", "end": "16:00"},
-            "data_sources": ["yahoo", "alpha_vantage"]
+            "data_sources": ["yfinance"]
         },
         "hk": {
             "name": "香港股市",
             "timezone": "Asia/Hong_Kong",
             "currency": "HKD",
             "trading_hours": {"start": "09:30", "end": "16:00"},
-            "data_sources": ["yahoo", "futu"]
+            "data_sources": ["yfinance"]
         }
     }
     
@@ -168,6 +211,21 @@ class Settings:
         if os.path.isabs(relative_path):
             return Path(relative_path)
         return self.project_root / relative_path
+    
+    def get_error_log_path(self, timestamp: Optional[str] = None) -> str:
+        """获取错误日志文件路径"""
+        from datetime import datetime
+        if timestamp is None:
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        
+        filename = self.logging.error_log_filename_format.format(timestamp=timestamp)
+        log_dir = self.get_absolute_path(self.logging.error_log_dir)
+        return str(log_dir / filename)
+    
+    def get_export_path(self, *paths) -> Path:
+        """获取导出路径"""
+        base_path = self.project_root / self.export.directory
+        return base_path.joinpath(*paths)
     
     def _get_environment(self) -> Environment:
         """获取当前环境"""

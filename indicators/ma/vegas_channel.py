@@ -193,27 +193,41 @@ class VegasChannelIndicator(BaseIndicator):
             }
         }
     
-    def analyze_stock(self, symbol: str, market: str = 'cn', **kwargs) -> Dict[str, Any]:
+    def analyze_stock(self, symbol: str, market: str, data: pd.DataFrame, **kwargs) -> Dict[str, Any]:
         """分析单只股票的Vegas通道状态
         
         Args:
             symbol: 股票代码
-            market: 市场类型，默认'cn'
+            market: 市场类型
+            data: 股票数据DataFrame
             **kwargs: 指标参数
             
         Returns:
             Dict[str, Any]: 分析结果
         """
         try:
-            # 获取股票数据
-            data = self.get_stock_data(symbol, market)
+            # 处理数据格式
+            processed_data = self.process_data(data)
             
             # 计算指标
-            result = self.calculate(data, **kwargs)
+            result = self.calculate(processed_data, **kwargs)
             
-            # 添加股票信息
-            result['symbol'] = symbol
-            result['stock_name'] = get_stock_name(symbol, market)
+            # 添加基础信息
+            result.update({
+                'symbol': symbol,
+                'market': market,
+                'stock_name': get_stock_name(symbol, market),
+                'indicator_name': self.name,
+                'analysis_time': datetime.now().isoformat(),
+                'data_range': {
+                    'start_date': self._get_date_range(processed_data, 'min') if not processed_data.empty else None,
+                    'end_date': self._get_date_range(processed_data, 'max') if not processed_data.empty else None,
+                    'total_records': len(processed_data)
+                }
+            })
+            
+            self._data = processed_data
+            self._results = result
             
             return result
             

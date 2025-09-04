@@ -6,7 +6,6 @@ import numpy as np
 from datetime import datetime
 import logging
 
-from utils.data_fetcher import get_stock_data_smart
 from utils.stock_info import format_stock_display
 from core.exceptions import StockAnalysisException
 
@@ -58,26 +57,17 @@ class BaseIndicator(ABC):
         """
         return True
     
-    def get_stock_data(self, symbol: str, market: str, 
-                      start_date: Optional[str] = None, 
-                      end_date: Optional[str] = None,
-                      force_update: bool = False) -> pd.DataFrame:
+    def process_data(self, data: pd.DataFrame) -> pd.DataFrame:
         """
-        获取股票数据
+        处理和格式化股票数据
         
         Args:
-            symbol: 股票代码
-            market: 市场类型
-            start_date: 开始日期
-            end_date: 结束日期
-            force_update: 是否强制更新数据
+            data: 原始股票数据DataFrame
             
         Returns:
-            pd.DataFrame: 股票数据
+            pd.DataFrame: 处理后的股票数据
         """
         try:
-            data = get_stock_data_smart(symbol, market, start_date, end_date, force_update=force_update)
-            
             # 统一数据格式：确保date是索引
             if 'date' in data.columns:
                 # 如果date是列，转换为索引
@@ -88,38 +78,31 @@ class BaseIndicator(ABC):
                 data.index = pd.to_datetime(data.index)
             
             if not self.validate_data(data):
-                raise StockAnalysisException(f"数据验证失败: {symbol} ({market})")
+                raise StockAnalysisException(f"数据验证失败")
             return data
         except Exception as e:
-            self.logger.error(f"获取股票数据失败: {symbol} ({market}), 错误: {str(e)}")
-            raise StockAnalysisException(f"获取股票数据失败: {str(e)}")
+            self.logger.error(f"数据处理失败: {str(e)}")
+            raise StockAnalysisException(f"数据处理失败: {str(e)}")
     
-    def analyze_stock(self, symbol: str, market: str = 'cn', 
-                     start_date: Optional[str] = None, 
-                     end_date: Optional[str] = None, 
-                     **kwargs) -> Dict[str, Any]:
+    def analyze_stock(self, symbol: str, market: str, data: pd.DataFrame, **kwargs) -> Dict[str, Any]:
         """
         分析指定股票
         
         Args:
             symbol: 股票代码
             market: 市场类型
-            start_date: 开始日期
-            end_date: 结束日期
+            data: 股票数据DataFrame
             **kwargs: 指标特定参数
             
         Returns:
             Dict[str, Any]: 分析结果
         """
         try:
-            # 从 kwargs 中分离 force_update 参数
-            force_update = kwargs.pop('force_update', False)
-            
-            # 获取股票数据
-            data = self.get_stock_data(symbol, market, start_date, end_date, force_update=force_update)
+            # 处理数据格式
+            processed_data = self.process_data(data)
             
             # 计算指标
-            results = self.calculate(data, **kwargs)
+            results = self.calculate(processed_data, **kwargs)
             
             # 添加基础信息
             results.update({
@@ -128,13 +111,13 @@ class BaseIndicator(ABC):
                 'indicator_name': self.name,
                 'analysis_time': datetime.now().isoformat(),
                 'data_range': {
-                    'start_date': self._get_date_range(data, 'min') if not data.empty else None,
-                    'end_date': self._get_date_range(data, 'max') if not data.empty else None,
-                    'total_records': len(data)
+                    'start_date': self._get_date_range(processed_data, 'min') if not processed_data.empty else None,
+                    'end_date': self._get_date_range(processed_data, 'max') if not processed_data.empty else None,
+                    'total_records': len(processed_data)
                 }
             })
             
-            self._data = data
+            self._data = processed_data
             self._results = results
             
             return results

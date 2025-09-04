@@ -281,5 +281,8 @@ class DatabaseConfig:
         return self.db_manager.get_session()
 
 
-# 全局数据库管理器实例
+# 创建数据库管理器实例
 db_manager = DatabaseManager()
+
+# 导出engine供其他模块使用
+engine = db_manager.engine

@@ -349,3 +349,33 @@ class AStockMarketRepository(BaseRepository[AStockMarket]):
             bool: 是否成功
         """
         return self.update_stock(symbol, is_active=True)
+    
+    def delete_stock(self, symbol: str) -> bool:
+        """
+        删除指定股票代码的股票
+        
+        Args:
+            symbol: 股票代码
+            
+        Returns:
+            bool: 是否成功删除
+        """
+        try:
+            with self.get_session() as session:
+                stock = session.query(AStockMarket).filter(
+                    AStockMarket.symbol == symbol
+                ).first()
+                
+                if not stock:
+                    self.logger.warning(f"Stock {symbol} not found")
+                    return False
+                
+                session.delete(stock)
+                session.commit()
+                
+                self.logger.info(f"Successfully deleted stock {symbol}")
+                return True
+                
+        except SQLAlchemyError as e:
+            self.logger.error(f"Database error deleting stock {symbol}: {e}")
+            raise DatabaseIntegrityError(f"Failed to delete stock: {str(e)}") from e

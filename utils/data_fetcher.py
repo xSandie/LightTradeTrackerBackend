@@ -3,6 +3,7 @@
 提供从各种数据源获取股票数据的功能。"""
 
 import akshare as ak
+import yfinance as yf
 import pandas as pd
 import sys
 import os
@@ -13,11 +14,188 @@ sys.path.insert(0, project_root)
 
 try:
     from config.database import db_manager
+    from config.settings import settings
     from repositories.stock_repository import DailyStockRepository
-except ImportError:
+    from core.models import AStockMarket
+    from sqlalchemy.orm import sessionmaker
+    from config.database import engine
+    
+    # 创建数据库会话
+    Session = sessionmaker(bind=engine)
+except ImportError as e:
     # 如果导入失败，设置为None，在函数中处理
     db_manager = None
     DailyStockRepository = None
+    Session = None
+    print(f"Import warning: {e}")
+
+def _get_yfinance_symbol(symbol: str) -> str:
+    """获取yfinance格式的股票代码
+    
+    Args:
+        symbol: 原始股票代码
+        
+    Returns:
+        str: yfinance格式的股票代码 (如: 000001.SZ)
+    """
+    if Session is None:
+        # 如果数据库不可用，根据股票代码前缀判断
+        if symbol.startswith(('60', '68', '90')):
+            return f"{symbol}.SS"  # 上交所
+        elif symbol.startswith(('00', '30', '20')):
+            return f"{symbol}.SZ"  # 深交所
+        else:
+            return f"{symbol}.SS"  # 默认上交所
+    
+    try:
+        # 从数据库查询交易所信息
+        session = Session()
+        stock_info = session.query(AStockMarket).filter_by(symbol=symbol).first()
+        
+        if stock_info:
+            return stock_info.get_yfinance_symbol()
+        else:
+            # 如果数据库中没有找到，根据股票代码前缀判断
+            if symbol.startswith(('60', '68', '90')):
+                return f"{symbol}.SS"  # 上交所
+            elif symbol.startswith(('00', '30', '20')):
+                return f"{symbol}.SZ"  # 深交所
+            else:
+                return f"{symbol}.SS"  # 默认上交所
+    except Exception as e:
+        print(f"查询股票交易所信息失败: {e}")
+        # 出错时根据股票代码前缀判断
+        if symbol.startswith(('60', '68', '90')):
+            return f"{symbol}.SS"  # 上交所
+        elif symbol.startswith(('00', '30', '20')):
+            return f"{symbol}.SZ"  # 深交所
+        else:
+            return f"{symbol}.SS"  # 默认上交所
+    finally:
+        if 'session' in locals():
+            session.close()
+
+def _process_yfinance_data(df: pd.DataFrame) -> pd.DataFrame:
+    """处理yfinance返回的数据格式
+    
+    Args:
+        df: yfinance返回的原始数据
+        
+    Returns:
+        处理后的标准格式数据
+    """
+    # 重置索引，将日期从索引转为列
+    df = df.reset_index()
+    
+    # yfinance返回的列名映射
+    column_mapping = {
+        'Date': 'date',
+        'Open': 'open',
+        'High': 'high',
+        'Low': 'low',
+        'Close': 'close',
+        'Volume': 'volume',
+        'Adj Close': 'adj_close'
+    }
+    df = df.rename(columns=column_mapping)
+    
+    # 转换日期格式
+    df['date'] = pd.to_datetime(df['date'])
+    
+    # 转换数值类型
+    numeric_columns = ['open', 'high', 'low', 'close', 'volume']
+    for col in numeric_columns:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors='coerce')
+    
+    # 按日期排序
+    df = df.sort_values('date')
+    
+    return df
+
+def _process_akshare_data(df: pd.DataFrame) -> pd.DataFrame:
+    """处理akshare返回的数据格式
+    
+    Args:
+        df: akshare返回的原始数据
+        
+    Returns:
+        处理后的标准格式数据
+    """
+    # akshare返回的列名映射
+    column_mapping = {
+        '日期': 'date',
+        '开盘': 'open',
+        '收盘': 'close',
+        '最高': 'high',
+        '最低': 'low',
+        '成交量': 'volume',
+        '成交额': 'turnover'
+    }
+    df = df.rename(columns=column_mapping)
+    
+    # 转换日期格式
+    df['date'] = pd.to_datetime(df['date'])
+    
+    # 转换数值类型
+    numeric_columns = ['open', 'high', 'low', 'close', 'volume']
+    for col in numeric_columns:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors='coerce')
+    
+    # 按日期排序
+    df = df.sort_values('date')
+    
+    return df
+
+def _fetch_akshare_data(symbol: str, start_date: str = None, end_date: str = None) -> pd.DataFrame:
+    """使用akshare获取A股数据
+    
+    Args:
+        symbol: 股票代码
+        start_date: 开始日期
+        end_date: 结束日期
+        
+    Returns:
+        处理后的股票数据
+        
+    Raises:
+        Exception: 当数据获取失败时
+    """
+    df = ak.stock_zh_a_hist(symbol=symbol, period="daily", start_date=start_date, end_date=end_date, adjust="qfq")
+    
+    if df is None or df.empty:
+        raise Exception(f"akshare返回空数据，可能股票代码不存在或已退市: {symbol}")
+    
+    return _process_akshare_data(df)
+
+def _fetch_yfinance_data(symbol: str, start_date: str = None, end_date: str = None) -> pd.DataFrame:
+    """使用yfinance获取A股数据
+    
+    Args:
+        symbol: 股票代码
+        start_date: 开始日期
+        end_date: 结束日期
+        
+    Returns:
+        处理后的股票数据
+        
+    Raises:
+        Exception: 当数据获取失败时
+    """
+    yfinance_symbol = _get_yfinance_symbol(symbol)
+    
+    # 创建yfinance Ticker对象
+    ticker = yf.Ticker(yfinance_symbol)
+    
+    # 获取历史数据
+    df = ticker.history(start=start_date, end=end_date, auto_adjust=True, prepost=True)
+    
+    # 检查返回的数据是否为空
+    if df is None or df.empty:
+        raise Exception(f"yfinance返回空数据: {yfinance_symbol}")
+    
+    return _process_yfinance_data(df)
 
 def fetch_stock_data(symbol, market):
     """从API获取股票数据
@@ -182,46 +360,44 @@ def fetch_stock_data_with_date_range(symbol: str, market: str, start_date: str =
                     required_columns.append(col)
                 
         elif market == 'cn':
-            # A股数据获取，支持日期参数
-            kwargs = {'symbol': symbol, 'period': 'daily', 'adjust': 'qfq'}
-            if start_date:
-                kwargs['start_date'] = start_date.replace('-', '')
-            if end_date:
-                kwargs['end_date'] = end_date.replace('-', '')
-                
-            df = ak.stock_zh_a_hist(**kwargs)
+            # A股数据获取
+            from config.settings import settings
+            default_source = settings.data_source.default_source
+            fallback_source = settings.data_source.fallback_source
             
-            # 检查返回的数据是否为空
-            if df is None or df.empty:
-                raise Exception(f"akshare返回空数据，可能股票代码不存在或已退市")
-            
-            # 检查可能的日期列名
-            date_column = None
-            possible_date_columns = ['日期', 'date', '时间', 'Date', 'TIME']
-            for col in possible_date_columns:
-                if col in df.columns:
-                    date_column = col
-                    break
-            
-            if date_column is None:
-                raise Exception(f"无法找到日期列，可用列: {list(df.columns)}")
-            
-            df['date'] = pd.to_datetime(df[date_column])
-            
-            # 重命名中文列名为英文
-            column_mapping = {
-                '收盘': 'close',
-                '开盘': 'open', 
-                '最高': 'high',
-                '最低': 'low',
-                '成交量': 'volume',
-                '换手率': 'turnover'
-            }
-            df = df.rename(columns=column_mapping)
+            # 定义A股需要的列
             required_columns = ['date', 'close']
-            for col in ['open', 'high', 'low', 'volume', 'turnover']:
-                if col in df.columns:
-                    required_columns.append(col)
+            
+            try:
+                if default_source == 'yfinance':
+                    df = _fetch_yfinance_data(symbol, start_date, end_date)
+                elif default_source == 'akshare':
+                    df = _fetch_akshare_data(symbol, start_date, end_date)
+                else:
+                    raise Exception(f"不支持的默认数据源: {default_source}")
+            except Exception as primary_error:
+                if fallback_source and fallback_source != default_source:
+                    try:
+                        if fallback_source == 'yfinance':
+                            df = _fetch_yfinance_data(symbol, start_date, end_date)
+                        elif fallback_source == 'akshare':
+                            df = _fetch_akshare_data(symbol, start_date, end_date)
+                        else:
+                            raise Exception(f"不支持的备用数据源: {fallback_source}")
+                    except Exception as fallback_error:
+                        raise Exception(f"主数据源({default_source})和备用数据源({fallback_source})都失败: {primary_error}, {fallback_error}")
+                else:
+                    raise primary_error
+                    
+            # 确保包含必要的列
+            if 'open' in df.columns:
+                required_columns.append('open')
+            if 'high' in df.columns:
+                required_columns.append('high')
+            if 'low' in df.columns:
+                required_columns.append('low')
+            if 'volume' in df.columns:
+                required_columns.append('volume')
                     
         else:
             raise ValueError(f'未知市场类型: {market}，支持的类型: us, hk, cn')
@@ -232,9 +408,15 @@ def fetch_stock_data_with_date_range(symbol: str, market: str, start_date: str =
         # 按日期过滤（对于美股和港股，API不支持日期参数，需要手动过滤）
         if start_date:
             start_dt = pd.to_datetime(start_date)
+            # 确保时区一致性
+            if df['date'].dt.tz is not None:
+                start_dt = start_dt.tz_localize(df['date'].dt.tz)
             df = df[df['date'] >= start_dt]
         if end_date:
             end_dt = pd.to_datetime(end_date)
+            # 确保时区一致性
+            if df['date'].dt.tz is not None:
+                end_dt = end_dt.tz_localize(df['date'].dt.tz)
             df = df[df['date'] <= end_dt]
         
         # 确保数据按日期排序
@@ -252,7 +434,7 @@ def fetch_stock_data_with_date_range(symbol: str, market: str, start_date: str =
             raise Exception(f"获取{market}市场股票{symbol}数据失败（{start_date} ~ {end_date}）: 网络SSL连接错误，请检查网络连接或稍后重试")
         elif 'ConnectionError' in error_msg or 'timeout' in error_msg.lower():
             raise Exception(f"获取{market}市场股票{symbol}数据失败（{start_date} ~ {end_date}）: 网络连接超时，请检查网络连接")
-        elif 'akshare返回空数据' in error_msg:
+        elif 'yfinance返回空数据' in error_msg or 'akshare返回空数据' in error_msg:
             raise Exception(f"获取{market}市场股票{symbol}数据失败（{start_date} ~ {end_date}）: {error_msg}")
         else:
             raise Exception(f"获取{market}市场股票{symbol}数据失败（{start_date} ~ {end_date}）: {error_msg}")
@@ -288,6 +470,11 @@ def get_stock_data_smart(symbol: str, market: str, start_date: str = None, end_d
             except Exception as db_error:
                 print(f"数据库查询失败: {db_error}")
                 df = pd.DataFrame()
+        
+        # 如果本地没有数据且不强制更新，直接返回空DataFrame
+        if df.empty and not force_update:
+            print(f"本地无数据且未启用数据刷新，跳过 {symbol} ({market})")
+            return pd.DataFrame()
         
         if df.empty or force_update:
             print(f"正在从API获取 {symbol} ({market}) 的数据...")
