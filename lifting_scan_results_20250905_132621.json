@@ -1,0 +1,1511 @@
+{
+  "result_items": [
+    {
+      "symbol": "000025",
+      "market": "cn",
+      "name": "特  力Ａ",
+      "display_name": "特  力Ａ(000025)",
+      "last_lifting_region": {
+        "start_date": "2025-06-30",
+        "end_date": "2025-09-03",
+        "window_gain": 1.05,
+        "duration_days": 65,
+        "minima_count": 2
+      },
+      "total_regions": 10,
+      "statistics": {
+        "total_regions": 10,
+        "avg_duration": 35.4,
+        "avg_gain": 2.98,
+        "success_rate": 100.0,
+        "max_gain": 7.97,
+        "min_gain": 0.29
+      }
+    },
+    {
+      "symbol": "000049",
+      "market": "cn",
+      "name": "德赛电池",
+      "display_name": "德赛电池(000049)",
+      "last_lifting_region": {
+        "start_date": "2025-07-01",
+        "end_date": "2025-09-01",
+        "window_gain": 4.09,
+        "duration_days": 62,
+        "minima_count": 2
+      },
+      "total_regions": 4,
+      "statistics": {
+        "total_regions": 4,
+        "avg_duration": 42.25,
+        "avg_gain": 4.18,
+        "success_rate": 100.0,
+        "max_gain": 7.68,
+        "min_gain": 1.36
+      }
+    },
+    {
+      "symbol": "000333",
+      "market": "cn",
+      "name": "美的集团",
+      "display_name": "美的集团(000333)",
+      "last_lifting_region": {
+        "start_date": "2025-07-28",
+        "end_date": "2025-09-03",
+        "window_gain": 0.21,
+        "duration_days": 37,
+        "minima_count": 2
+      },
+      "total_regions": 3,
+      "statistics": {
+        "total_regions": 3,
+        "avg_duration": 33.33,
+        "avg_gain": 1.93,
+        "success_rate": 100.0,
+        "max_gain": 5.28,
+        "min_gain": 0.21
+      }
+    },
+    {
+      "symbol": "000538",
+      "market": "cn",
+      "name": "云南白药",
+      "display_name": "云南白药(000538)",
+      "last_lifting_region": {
+        "start_date": "2025-07-25",
+        "end_date": "2025-09-03",
+        "window_gain": 1.72,
+        "duration_days": 40,
+        "minima_count": 2
+      },
+      "total_regions": 13,
+      "statistics": {
+        "total_regions": 13,
+        "avg_duration": 35.77,
+        "avg_gain": 3.61,
+        "success_rate": 100.0,
+        "max_gain": 7.25,
+        "min_gain": 0.79
+      }
+    },
+    {
+      "symbol": "000582",
+      "market": "cn",
+      "name": "北部湾港",
+      "display_name": "北部湾港(000582)",
+      "last_lifting_region": {
+        "start_date": "2025-07-28",
+        "end_date": "2025-09-01",
+        "window_gain": 0.72,
+        "duration_days": 35,
+        "minima_count": 2
+      },
+      "total_regions": 14,
+      "statistics": {
+        "total_regions": 14,
+        "avg_duration": 37.57,
+        "avg_gain": 2.89,
+        "success_rate": 100.0,
+        "max_gain": 7.82,
+        "min_gain": 0.72
+      }
+    },
+    {
+      "symbol": "000623",
+      "market": "cn",
+      "name": "吉林敖东",
+      "display_name": "吉林敖东(000623)",
+      "last_lifting_region": {
+        "start_date": "2025-07-21",
+        "end_date": "2025-09-01",
+        "window_gain": 7.8,
+        "duration_days": 42,
+        "minima_count": 2
+      },
+      "total_regions": 21,
+      "statistics": {
+        "total_regions": 21,
+        "avg_duration": 37.76,
+        "avg_gain": 3.17,
+        "success_rate": 100.0,
+        "max_gain": 7.8,
+        "min_gain": 0.16
+      }
+    },
+    {
+      "symbol": "000733",
+      "market": "cn",
+      "name": "振华科技",
+      "display_name": "振华科技(000733)",
+      "last_lifting_region": {
+        "start_date": "2025-07-25",
+        "end_date": "2025-09-01",
+        "window_gain": 5.39,
+        "duration_days": 38,
+        "minima_count": 2
+      },
+      "total_regions": 7,
+      "statistics": {
+        "total_regions": 7,
+        "avg_duration": 29.43,
+        "avg_gain": 2.56,
+        "success_rate": 100.0,
+        "max_gain": 5.39,
+        "min_gain": 1.31
+      }
+    },
+    {
+      "symbol": "000858",
+      "market": "cn",
+      "name": "五 粮 液",
+      "display_name": "五 粮 液(000858)",
+      "last_lifting_region": {
+        "start_date": "2025-06-13",
+        "end_date": "2025-09-03",
+        "window_gain": 2.98,
+        "duration_days": 82,
+        "minima_count": 2
+      },
+      "total_regions": 4,
+      "statistics": {
+        "total_regions": 4,
+        "avg_duration": 42.5,
+        "avg_gain": 2.58,
+        "success_rate": 100.0,
+        "max_gain": 3.89,
+        "min_gain": 0.6
+      }
+    },
+    {
+      "symbol": "000921",
+      "market": "cn",
+      "name": "海信家电",
+      "display_name": "海信家电(000921)",
+      "last_lifting_region": {
+        "start_date": "2025-08-01",
+        "end_date": "2025-09-02",
+        "window_gain": 4.9,
+        "duration_days": 32,
+        "minima_count": 2
+      },
+      "total_regions": 1,
+      "statistics": {
+        "total_regions": 1,
+        "avg_duration": 32.0,
+        "avg_gain": 4.9,
+        "success_rate": 100.0,
+        "max_gain": 4.9,
+        "min_gain": 4.9
+      }
+    },
+    {
+      "symbol": "000933",
+      "market": "cn",
+      "name": "神火股份",
+      "display_name": "神火股份(000933)",
+      "last_lifting_region": {
+        "start_date": "2025-08-07",
+        "end_date": "2025-09-03",
+        "window_gain": 3.91,
+        "duration_days": 27,
+        "minima_count": 4
+      },
+      "total_regions": 3,
+      "statistics": {
+        "total_regions": 3,
+        "avg_duration": 29.0,
+        "avg_gain": 3.62,
+        "success_rate": 100.0,
+        "max_gain": 5.16,
+        "min_gain": 1.78
+      }
+    },
+    {
+      "symbol": "002033",
+      "market": "cn",
+      "name": "丽江股份",
+      "display_name": "丽江股份(002033)",
+      "last_lifting_region": {
+        "start_date": "2025-07-31",
+        "end_date": "2025-09-03",
+        "window_gain": 2.28,
+        "duration_days": 34,
+        "minima_count": 2
+      },
+      "total_regions": 13,
+      "statistics": {
+        "total_regions": 13,
+        "avg_duration": 34.23,
+        "avg_gain": 3.67,
+        "success_rate": 100.0,
+        "max_gain": 7.64,
+        "min_gain": 0.8
+      }
+    },
+    {
+      "symbol": "002223",
+      "market": "cn",
+      "name": "鱼跃医疗",
+      "display_name": "鱼跃医疗(002223)",
+      "last_lifting_region": {
+        "start_date": "2025-07-25",
+        "end_date": "2025-09-03",
+        "window_gain": 2.26,
+        "duration_days": 40,
+        "minima_count": 2
+      },
+      "total_regions": 5,
+      "statistics": {
+        "total_regions": 5,
+        "avg_duration": 39.2,
+        "avg_gain": 2.98,
+        "success_rate": 100.0,
+        "max_gain": 4.67,
+        "min_gain": 1.11
+      }
+    },
+    {
+      "symbol": "002461",
+      "market": "cn",
+      "name": "珠江啤酒",
+      "display_name": "珠江啤酒(002461)",
+      "last_lifting_region": {
+        "start_date": "2025-07-28",
+        "end_date": "2025-09-03",
+        "window_gain": 0.76,
+        "duration_days": 37,
+        "minima_count": 2
+      },
+      "total_regions": 8,
+      "statistics": {
+        "total_regions": 8,
+        "avg_duration": 34.62,
+        "avg_gain": 4.07,
+        "success_rate": 100.0,
+        "max_gain": 8.8,
+        "min_gain": 0.46
+      }
+    },
+    {
+      "symbol": "002840",
+      "market": "cn",
+      "name": "华统股份",
+      "display_name": "华统股份(002840)",
+      "last_lifting_region": {
+        "start_date": "2025-06-17",
+        "end_date": "2025-09-01",
+        "window_gain": 0.38,
+        "duration_days": 76,
+        "minima_count": 2
+      },
+      "total_regions": 5,
+      "statistics": {
+        "total_regions": 5,
+        "avg_duration": 43.2,
+        "avg_gain": 4.0,
+        "success_rate": 100.0,
+        "max_gain": 7.34,
+        "min_gain": 0.38
+      }
+    },
+    {
+      "symbol": "003035",
+      "market": "cn",
+      "name": "南网能源",
+      "display_name": "南网能源(003035)",
+      "last_lifting_region": {
+        "start_date": "2025-06-13",
+        "end_date": "2025-09-01",
+        "window_gain": 2.77,
+        "duration_days": 80,
+        "minima_count": 2
+      },
+      "total_regions": 7,
+      "statistics": {
+        "total_regions": 7,
+        "avg_duration": 37.57,
+        "avg_gain": 3.19,
+        "success_rate": 100.0,
+        "max_gain": 5.88,
+        "min_gain": 0.54
+      }
+    },
+    {
+      "symbol": "300592",
+      "market": "cn",
+      "name": "华凯易佰",
+      "display_name": "华凯易佰(300592)",
+      "last_lifting_region": {
+        "start_date": "2025-06-25",
+        "end_date": "2025-09-01",
+        "window_gain": 1.45,
+        "duration_days": 68,
+        "minima_count": 2
+      },
+      "total_regions": 1,
+      "statistics": {
+        "total_regions": 1,
+        "avg_duration": 68.0,
+        "avg_gain": 1.45,
+        "success_rate": 100.0,
+        "max_gain": 1.45,
+        "min_gain": 1.45
+      }
+    },
+    {
+      "symbol": "300694",
+      "market": "cn",
+      "name": "蠡湖股份",
+      "display_name": "蠡湖股份(300694)",
+      "last_lifting_region": {
+        "start_date": "2025-07-25",
+        "end_date": "2025-09-02",
+        "window_gain": 3.59,
+        "duration_days": 39,
+        "minima_count": 2
+      },
+      "total_regions": 5,
+      "statistics": {
+        "total_regions": 5,
+        "avg_duration": 33.2,
+        "avg_gain": 2.61,
+        "success_rate": 100.0,
+        "max_gain": 3.9,
+        "min_gain": 0.36
+      }
+    },
+    {
+      "symbol": "300784",
+      "market": "cn",
+      "name": "利安科技",
+      "display_name": "利安科技(300784)",
+      "last_lifting_region": {
+        "start_date": "2025-06-23",
+        "end_date": "2025-09-02",
+        "window_gain": 5.13,
+        "duration_days": 71,
+        "minima_count": 2
+      },
+      "total_regions": 2,
+      "statistics": {
+        "total_regions": 2,
+        "avg_duration": 53.0,
+        "avg_gain": 3.04,
+        "success_rate": 100.0,
+        "max_gain": 5.13,
+        "min_gain": 0.94
+      }
+    },
+    {
+      "symbol": "300888",
+      "market": "cn",
+      "name": "稳健医疗",
+      "display_name": "稳健医疗(300888)",
+      "last_lifting_region": {
+        "start_date": "2025-07-28",
+        "end_date": "2025-09-02",
+        "window_gain": 2.06,
+        "duration_days": 36,
+        "minima_count": 2
+      },
+      "total_regions": 6,
+      "statistics": {
+        "total_regions": 6,
+        "avg_duration": 31.67,
+        "avg_gain": 3.23,
+        "success_rate": 100.0,
+        "max_gain": 5.95,
+        "min_gain": 0.6
+      }
+    },
+    {
+      "symbol": "301039",
+      "market": "cn",
+      "name": "中集车辆",
+      "display_name": "中集车辆(301039)",
+      "last_lifting_region": {
+        "start_date": "2025-08-01",
+        "end_date": "2025-09-02",
+        "window_gain": 6.74,
+        "duration_days": 32,
+        "minima_count": 4
+      },
+      "total_regions": 5,
+      "statistics": {
+        "total_regions": 5,
+        "avg_duration": 32.0,
+        "avg_gain": 4.8,
+        "success_rate": 100.0,
+        "max_gain": 6.74,
+        "min_gain": 3.38
+      }
+    },
+    {
+      "symbol": "301175",
+      "market": "cn",
+      "name": "中科环保",
+      "display_name": "中科环保(301175)",
+      "last_lifting_region": {
+        "start_date": "2025-06-16",
+        "end_date": "2025-09-01",
+        "window_gain": 3.67,
+        "duration_days": 77,
+        "minima_count": 2
+      },
+      "total_regions": 4,
+      "statistics": {
+        "total_regions": 4,
+        "avg_duration": 44.25,
+        "avg_gain": 3.73,
+        "success_rate": 100.0,
+        "max_gain": 4.77,
+        "min_gain": 2.58
+      }
+    },
+    {
+      "symbol": "301238",
+      "market": "cn",
+      "name": "瑞泰新材",
+      "display_name": "瑞泰新材(301238)",
+      "last_lifting_region": {
+        "start_date": "2025-07-25",
+        "end_date": "2025-09-01",
+        "window_gain": 0.75,
+        "duration_days": 38,
+        "minima_count": 2
+      },
+      "total_regions": 1,
+      "statistics": {
+        "total_regions": 1,
+        "avg_duration": 38.0,
+        "avg_gain": 0.75,
+        "success_rate": 100.0,
+        "max_gain": 0.75,
+        "min_gain": 0.75
+      }
+    },
+    {
+      "symbol": "301418",
+      "market": "cn",
+      "name": "协昌科技",
+      "display_name": "协昌科技(301418)",
+      "last_lifting_region": {
+        "start_date": "2025-05-19",
+        "end_date": "2025-09-02",
+        "window_gain": 5.8,
+        "duration_days": 106,
+        "minima_count": 2
+      },
+      "total_regions": 2,
+      "statistics": {
+        "total_regions": 2,
+        "avg_duration": 69.0,
+        "avg_gain": 4.53,
+        "success_rate": 100.0,
+        "max_gain": 5.8,
+        "min_gain": 3.25
+      }
+    },
+    {
+      "symbol": "600004",
+      "market": "cn",
+      "name": "白云机场",
+      "display_name": "白云机场(600004)",
+      "last_lifting_region": {
+        "start_date": "2025-07-01",
+        "end_date": "2025-09-03",
+        "window_gain": 4.74,
+        "duration_days": 64,
+        "minima_count": 2
+      },
+      "total_regions": 17,
+      "statistics": {
+        "total_regions": 17,
+        "avg_duration": 38.82,
+        "avg_gain": 3.23,
+        "success_rate": 100.0,
+        "max_gain": 7.66,
+        "min_gain": 1.0
+      }
+    },
+    {
+      "symbol": "600007",
+      "market": "cn",
+      "name": "中国国贸",
+      "display_name": "中国国贸(600007)",
+      "last_lifting_region": {
+        "start_date": "2025-07-31",
+        "end_date": "2025-09-02",
+        "window_gain": 0.29,
+        "duration_days": 33,
+        "minima_count": 2
+      },
+      "total_regions": 7,
+      "statistics": {
+        "total_regions": 7,
+        "avg_duration": 42.29,
+        "avg_gain": 3.21,
+        "success_rate": 100.0,
+        "max_gain": 6.79,
+        "min_gain": 0.29
+      }
+    },
+    {
+      "symbol": "600008",
+      "market": "cn",
+      "name": "首创环保",
+      "display_name": "首创环保(600008)",
+      "last_lifting_region": {
+        "start_date": "2025-07-29",
+        "end_date": "2025-09-02",
+        "window_gain": 1.59,
+        "duration_days": 35,
+        "minima_count": 2
+      },
+      "total_regions": 20,
+      "statistics": {
+        "total_regions": 20,
+        "avg_duration": 38.65,
+        "avg_gain": 2.99,
+        "success_rate": 100.0,
+        "max_gain": 7.66,
+        "min_gain": 0.4
+      }
+    },
+    {
+      "symbol": "600029",
+      "market": "cn",
+      "name": "南方航空",
+      "display_name": "南方航空(600029)",
+      "last_lifting_region": {
+        "start_date": "2025-07-28",
+        "end_date": "2025-09-02",
+        "window_gain": 1.55,
+        "duration_days": 36,
+        "minima_count": 2
+      },
+      "total_regions": 12,
+      "statistics": {
+        "total_regions": 12,
+        "avg_duration": 33.25,
+        "avg_gain": 3.0,
+        "success_rate": 100.0,
+        "max_gain": 6.94,
+        "min_gain": 0.18
+      }
+    },
+    {
+      "symbol": "600033",
+      "market": "cn",
+      "name": "福建高速",
+      "display_name": "福建高速(600033)",
+      "last_lifting_region": {
+        "start_date": "2025-08-01",
+        "end_date": "2025-09-02",
+        "window_gain": 2.02,
+        "duration_days": 32,
+        "minima_count": 4
+      },
+      "total_regions": 22,
+      "statistics": {
+        "total_regions": 22,
+        "avg_duration": 39.91,
+        "avg_gain": 3.73,
+        "success_rate": 100.0,
+        "max_gain": 6.9,
+        "min_gain": 0.41
+      }
+    },
+    {
+      "symbol": "600054",
+      "market": "cn",
+      "name": "黄山旅游",
+      "display_name": "黄山旅游(600054)",
+      "last_lifting_region": {
+        "start_date": "2025-07-28",
+        "end_date": "2025-09-03",
+        "window_gain": 2.54,
+        "duration_days": 37,
+        "minima_count": 2
+      },
+      "total_regions": 15,
+      "statistics": {
+        "total_regions": 15,
+        "avg_duration": 40.67,
+        "avg_gain": 3.33,
+        "success_rate": 100.0,
+        "max_gain": 6.08,
+        "min_gain": 0.11
+      }
+    },
+    {
+      "symbol": "600064",
+      "market": "cn",
+      "name": "南京高科",
+      "display_name": "南京高科(600064)",
+      "last_lifting_region": {
+        "start_date": "2025-04-21",
+        "end_date": "2025-09-03",
+        "window_gain": 5.69,
+        "duration_days": 135,
+        "minima_count": 2
+      },
+      "total_regions": 15,
+      "statistics": {
+        "total_regions": 15,
+        "avg_duration": 42.87,
+        "avg_gain": 3.27,
+        "success_rate": 100.0,
+        "max_gain": 6.62,
+        "min_gain": 0.13
+      }
+    },
+    {
+      "symbol": "600098",
+      "market": "cn",
+      "name": "广州发展",
+      "display_name": "广州发展(600098)",
+      "last_lifting_region": {
+        "start_date": "2025-07-25",
+        "end_date": "2025-09-02",
+        "window_gain": 0.46,
+        "duration_days": 39,
+        "minima_count": 2
+      },
+      "total_regions": 21,
+      "statistics": {
+        "total_regions": 21,
+        "avg_duration": 36.76,
+        "avg_gain": 4.24,
+        "success_rate": 100.0,
+        "max_gain": 6.97,
+        "min_gain": 0.46
+      }
+    },
+    {
+      "symbol": "600138",
+      "market": "cn",
+      "name": "中青旅",
+      "display_name": "中青旅(600138)",
+      "last_lifting_region": {
+        "start_date": "2025-08-01",
+        "end_date": "2025-09-03",
+        "window_gain": 3.97,
+        "duration_days": 33,
+        "minima_count": 2
+      },
+      "total_regions": 17,
+      "statistics": {
+        "total_regions": 17,
+        "avg_duration": 38.88,
+        "avg_gain": 2.43,
+        "success_rate": 100.0,
+        "max_gain": 6.44,
+        "min_gain": 0.34
+      }
+    },
+    {
+      "symbol": "600237",
+      "market": "cn",
+      "name": "铜峰电子",
+      "display_name": "铜峰电子(600237)",
+      "last_lifting_region": {
+        "start_date": "2025-07-11",
+        "end_date": "2025-09-02",
+        "window_gain": 4.26,
+        "duration_days": 53,
+        "minima_count": 2
+      },
+      "total_regions": 4,
+      "statistics": {
+        "total_regions": 4,
+        "avg_duration": 35.0,
+        "avg_gain": 3.85,
+        "success_rate": 100.0,
+        "max_gain": 4.4,
+        "min_gain": 2.56
+      }
+    },
+    {
+      "symbol": "600339",
+      "market": "cn",
+      "name": "中油工程",
+      "display_name": "中油工程(600339)",
+      "last_lifting_region": {
+        "start_date": "2025-07-28",
+        "end_date": "2025-09-02",
+        "window_gain": 1.98,
+        "duration_days": 36,
+        "minima_count": 2
+      },
+      "total_regions": 5,
+      "statistics": {
+        "total_regions": 5,
+        "avg_duration": 29.2,
+        "avg_gain": 3.54,
+        "success_rate": 100.0,
+        "max_gain": 7.29,
+        "min_gain": 0.72
+      }
+    },
+    {
+      "symbol": "600388",
+      "market": "cn",
+      "name": "龙净环保",
+      "display_name": "龙净环保(600388)",
+      "last_lifting_region": {
+        "start_date": "2025-06-24",
+        "end_date": "2025-09-01",
+        "window_gain": 4.36,
+        "duration_days": 69,
+        "minima_count": 2
+      },
+      "total_regions": 10,
+      "statistics": {
+        "total_regions": 10,
+        "avg_duration": 39.8,
+        "avg_gain": 3.19,
+        "success_rate": 100.0,
+        "max_gain": 6.21,
+        "min_gain": 1.13
+      }
+    },
+    {
+      "symbol": "600436",
+      "market": "cn",
+      "name": "片仔癀",
+      "display_name": "片仔癀(600436)",
+      "last_lifting_region": {
+        "start_date": "2025-07-11",
+        "end_date": "2025-09-01",
+        "window_gain": 2.51,
+        "duration_days": 52,
+        "minima_count": 2
+      },
+      "total_regions": 5,
+      "statistics": {
+        "total_regions": 5,
+        "avg_duration": 32.4,
+        "avg_gain": 2.59,
+        "success_rate": 100.0,
+        "max_gain": 5.48,
+        "min_gain": 0.64
+      }
+    },
+    {
+      "symbol": "600519",
+      "market": "cn",
+      "name": "贵州茅台",
+      "display_name": "贵州茅台(600519)",
+      "last_lifting_region": {
+        "start_date": "2025-06-17",
+        "end_date": "2025-09-03",
+        "window_gain": 1.73,
+        "duration_days": 78,
+        "minima_count": 2
+      },
+      "total_regions": 16,
+      "statistics": {
+        "total_regions": 16,
+        "avg_duration": 34.62,
+        "avg_gain": 2.71,
+        "success_rate": 100.0,
+        "max_gain": 8.2,
+        "min_gain": 0.07
+      }
+    },
+    {
+      "symbol": "600548",
+      "market": "cn",
+      "name": "深高速",
+      "display_name": "深高速(600548)",
+      "last_lifting_region": {
+        "start_date": "2025-06-26",
+        "end_date": "2025-09-03",
+        "window_gain": 1.95,
+        "duration_days": 69,
+        "minima_count": 2
+      },
+      "total_regions": 12,
+      "statistics": {
+        "total_regions": 12,
+        "avg_duration": 41.25,
+        "avg_gain": 3.59,
+        "success_rate": 100.0,
+        "max_gain": 8.19,
+        "min_gain": 0.69
+      }
+    },
+    {
+      "symbol": "600597",
+      "market": "cn",
+      "name": "光明乳业",
+      "display_name": "光明乳业(600597)",
+      "last_lifting_region": {
+        "start_date": "2025-06-16",
+        "end_date": "2025-09-01",
+        "window_gain": 2.06,
+        "duration_days": 77,
+        "minima_count": 2
+      },
+      "total_regions": 13,
+      "statistics": {
+        "total_regions": 13,
+        "avg_duration": 38.92,
+        "avg_gain": 2.74,
+        "success_rate": 100.0,
+        "max_gain": 5.54,
+        "min_gain": 0.23
+      }
+    },
+    {
+      "symbol": "600598",
+      "market": "cn",
+      "name": "北大荒",
+      "display_name": "北大荒(600598)",
+      "last_lifting_region": {
+        "start_date": "2025-06-16",
+        "end_date": "2025-09-01",
+        "window_gain": 1.17,
+        "duration_days": 77,
+        "minima_count": 2
+      },
+      "total_regions": 12,
+      "statistics": {
+        "total_regions": 12,
+        "avg_duration": 43.33,
+        "avg_gain": 3.73,
+        "success_rate": 100.0,
+        "max_gain": 7.24,
+        "min_gain": 1.01
+      }
+    },
+    {
+      "symbol": "600616",
+      "market": "cn",
+      "name": "金枫酒业",
+      "display_name": "金枫酒业(600616)",
+      "last_lifting_region": {
+        "start_date": "2025-07-25",
+        "end_date": "2025-09-01",
+        "window_gain": 2.44,
+        "duration_days": 38,
+        "minima_count": 2
+      },
+      "total_regions": 9,
+      "statistics": {
+        "total_regions": 9,
+        "avg_duration": 41.56,
+        "avg_gain": 3.07,
+        "success_rate": 100.0,
+        "max_gain": 5.65,
+        "min_gain": 0.71
+      }
+    },
+    {
+      "symbol": "600640",
+      "market": "cn",
+      "name": "国脉文化",
+      "display_name": "国脉文化(600640)",
+      "last_lifting_region": {
+        "start_date": "2025-06-24",
+        "end_date": "2025-09-01",
+        "window_gain": 4.79,
+        "duration_days": 69,
+        "minima_count": 2
+      },
+      "total_regions": 2,
+      "statistics": {
+        "total_regions": 2,
+        "avg_duration": 56.0,
+        "avg_gain": 3.8,
+        "success_rate": 100.0,
+        "max_gain": 4.79,
+        "min_gain": 2.81
+      }
+    },
+    {
+      "symbol": "600675",
+      "market": "cn",
+      "name": "中华企业",
+      "display_name": "中华企业(600675)",
+      "last_lifting_region": {
+        "start_date": "2025-07-30",
+        "end_date": "2025-09-03",
+        "window_gain": 1.32,
+        "duration_days": 35,
+        "minima_count": 4
+      },
+      "total_regions": 8,
+      "statistics": {
+        "total_regions": 8,
+        "avg_duration": 33.25,
+        "avg_gain": 2.56,
+        "success_rate": 100.0,
+        "max_gain": 7.33,
+        "min_gain": 0.25
+      }
+    },
+    {
+      "symbol": "600690",
+      "market": "cn",
+      "name": "海尔智家",
+      "display_name": "海尔智家(600690)",
+      "last_lifting_region": {
+        "start_date": "2025-06-10",
+        "end_date": "2025-09-03",
+        "window_gain": 3.05,
+        "duration_days": 85,
+        "minima_count": 2
+      },
+      "total_regions": 5,
+      "statistics": {
+        "total_regions": 5,
+        "avg_duration": 44.0,
+        "avg_gain": 3.08,
+        "success_rate": 100.0,
+        "max_gain": 5.71,
+        "min_gain": 0.29
+      }
+    },
+    {
+      "symbol": "600754",
+      "market": "cn",
+      "name": "锦江酒店",
+      "display_name": "锦江酒店(600754)",
+      "last_lifting_region": {
+        "start_date": "2025-07-01",
+        "end_date": "2025-09-03",
+        "window_gain": 2.82,
+        "duration_days": 64,
+        "minima_count": 2
+      },
+      "total_regions": 8,
+      "statistics": {
+        "total_regions": 8,
+        "avg_duration": 36.62,
+        "avg_gain": 4.21,
+        "success_rate": 100.0,
+        "max_gain": 9.93,
+        "min_gain": 0.19
+      }
+    },
+    {
+      "symbol": "600765",
+      "market": "cn",
+      "name": "中航重机",
+      "display_name": "中航重机(600765)",
+      "last_lifting_region": {
+        "start_date": "2025-07-14",
+        "end_date": "2025-09-01",
+        "window_gain": 3.57,
+        "duration_days": 49,
+        "minima_count": 4
+      },
+      "total_regions": 4,
+      "statistics": {
+        "total_regions": 4,
+        "avg_duration": 44.75,
+        "avg_gain": 4.48,
+        "success_rate": 100.0,
+        "max_gain": 7.64,
+        "min_gain": 2.91
+      }
+    },
+    {
+      "symbol": "600955",
+      "market": "cn",
+      "name": "维远股份",
+      "display_name": "维远股份(600955)",
+      "last_lifting_region": {
+        "start_date": "2025-07-25",
+        "end_date": "2025-09-02",
+        "window_gain": 0.48,
+        "duration_days": 39,
+        "minima_count": 2
+      },
+      "total_regions": 6,
+      "statistics": {
+        "total_regions": 6,
+        "avg_duration": 37.0,
+        "avg_gain": 2.52,
+        "success_rate": 100.0,
+        "max_gain": 6.6,
+        "min_gain": 0.18
+      }
+    },
+    {
+      "symbol": "600976",
+      "market": "cn",
+      "name": "健民集团",
+      "display_name": "健民集团(600976)",
+      "last_lifting_region": {
+        "start_date": "2025-07-01",
+        "end_date": "2025-09-03",
+        "window_gain": 2.36,
+        "duration_days": 64,
+        "minima_count": 2
+      },
+      "total_regions": 6,
+      "statistics": {
+        "total_regions": 6,
+        "avg_duration": 35.33,
+        "avg_gain": 3.55,
+        "success_rate": 100.0,
+        "max_gain": 7.42,
+        "min_gain": 1.81
+      }
+    },
+    {
+      "symbol": "600999",
+      "market": "cn",
+      "name": "招商证券",
+      "display_name": "招商证券(600999)",
+      "last_lifting_region": {
+        "start_date": "2025-07-28",
+        "end_date": "2025-09-02",
+        "window_gain": 4.66,
+        "duration_days": 36,
+        "minima_count": 2
+      },
+      "total_regions": 18,
+      "statistics": {
+        "total_regions": 18,
+        "avg_duration": 33.17,
+        "avg_gain": 3.24,
+        "success_rate": 100.0,
+        "max_gain": 7.36,
+        "min_gain": 0.15
+      }
+    },
+    {
+      "symbol": "601128",
+      "market": "cn",
+      "name": "常熟银行",
+      "display_name": "常熟银行(601128)",
+      "last_lifting_region": {
+        "start_date": "2025-07-15",
+        "end_date": "2025-09-03",
+        "window_gain": 1.46,
+        "duration_days": 50,
+        "minima_count": 2
+      },
+      "total_regions": 8,
+      "statistics": {
+        "total_regions": 8,
+        "avg_duration": 36.75,
+        "avg_gain": 5.4,
+        "success_rate": 100.0,
+        "max_gain": 7.99,
+        "min_gain": 1.46
+      }
+    },
+    {
+      "symbol": "601886",
+      "market": "cn",
+      "name": "江河集团",
+      "display_name": "江河集团(601886)",
+      "last_lifting_region": {
+        "start_date": "2025-07-30",
+        "end_date": "2025-09-01",
+        "window_gain": 2.94,
+        "duration_days": 33,
+        "minima_count": 4
+      },
+      "total_regions": 7,
+      "statistics": {
+        "total_regions": 7,
+        "avg_duration": 33.71,
+        "avg_gain": 2.37,
+        "success_rate": 100.0,
+        "max_gain": 3.97,
+        "min_gain": 0.44
+      }
+    },
+    {
+      "symbol": "601921",
+      "market": "cn",
+      "name": "浙版传媒",
+      "display_name": "浙版传媒(601921)",
+      "last_lifting_region": {
+        "start_date": "2025-06-16",
+        "end_date": "2025-09-03",
+        "window_gain": 2.0,
+        "duration_days": 79,
+        "minima_count": 2
+      },
+      "total_regions": 5,
+      "statistics": {
+        "total_regions": 5,
+        "avg_duration": 52.8,
+        "avg_gain": 3.74,
+        "success_rate": 100.0,
+        "max_gain": 6.28,
+        "min_gain": 1.61
+      }
+    },
+    {
+      "symbol": "601949",
+      "market": "cn",
+      "name": "中国出版",
+      "display_name": "中国出版(601949)",
+      "last_lifting_region": {
+        "start_date": "2025-06-17",
+        "end_date": "2025-09-03",
+        "window_gain": 3.23,
+        "duration_days": 78,
+        "minima_count": 2
+      },
+      "total_regions": 5,
+      "statistics": {
+        "total_regions": 5,
+        "avg_duration": 42.6,
+        "avg_gain": 2.88,
+        "success_rate": 100.0,
+        "max_gain": 5.05,
+        "min_gain": 0.96
+      }
+    },
+    {
+      "symbol": "601999",
+      "market": "cn",
+      "name": "出版传媒",
+      "display_name": "出版传媒(601999)",
+      "last_lifting_region": {
+        "start_date": "2025-06-25",
+        "end_date": "2025-09-01",
+        "window_gain": 4.22,
+        "duration_days": 68,
+        "minima_count": 2
+      },
+      "total_regions": 8,
+      "statistics": {
+        "total_regions": 8,
+        "avg_duration": 38.5,
+        "avg_gain": 3.41,
+        "success_rate": 100.0,
+        "max_gain": 6.22,
+        "min_gain": 1.43
+      }
+    },
+    {
+      "symbol": "603010",
+      "market": "cn",
+      "name": "万盛股份",
+      "display_name": "万盛股份(603010)",
+      "last_lifting_region": {
+        "start_date": "2025-07-09",
+        "end_date": "2025-09-03",
+        "window_gain": 4.28,
+        "duration_days": 56,
+        "minima_count": 2
+      },
+      "total_regions": 5,
+      "statistics": {
+        "total_regions": 5,
+        "avg_duration": 39.8,
+        "avg_gain": 2.65,
+        "success_rate": 100.0,
+        "max_gain": 4.28,
+        "min_gain": 1.18
+      }
+    },
+    {
+      "symbol": "603097",
+      "market": "cn",
+      "name": "江苏华辰",
+      "display_name": "江苏华辰(603097)",
+      "last_lifting_region": {
+        "start_date": "2025-07-15",
+        "end_date": "2025-09-02",
+        "window_gain": 0.87,
+        "duration_days": 49,
+        "minima_count": 4
+      },
+      "total_regions": 2,
+      "statistics": {
+        "total_regions": 2,
+        "avg_duration": 38.5,
+        "avg_gain": 2.01,
+        "success_rate": 100.0,
+        "max_gain": 3.15,
+        "min_gain": 0.87
+      }
+    },
+    {
+      "symbol": "603237",
+      "market": "cn",
+      "name": "五芳斋",
+      "display_name": "五芳斋(603237)",
+      "last_lifting_region": {
+        "start_date": "2025-06-16",
+        "end_date": "2025-09-03",
+        "window_gain": 0.89,
+        "duration_days": 79,
+        "minima_count": 2
+      },
+      "total_regions": 3,
+      "statistics": {
+        "total_regions": 3,
+        "avg_duration": 48.67,
+        "avg_gain": 1.6,
+        "success_rate": 100.0,
+        "max_gain": 2.87,
+        "min_gain": 0.89
+      }
+    },
+    {
+      "symbol": "603353",
+      "market": "cn",
+      "name": "和顺石油",
+      "display_name": "和顺石油(603353)",
+      "last_lifting_region": {
+        "start_date": "2025-07-14",
+        "end_date": "2025-09-02",
+        "window_gain": 0.12,
+        "duration_days": 50,
+        "minima_count": 2
+      },
+      "total_regions": 3,
+      "statistics": {
+        "total_regions": 3,
+        "avg_duration": 38.0,
+        "avg_gain": 2.36,
+        "success_rate": 100.0,
+        "max_gain": 3.92,
+        "min_gain": 0.12
+      }
+    },
+    {
+      "symbol": "603587",
+      "market": "cn",
+      "name": "地素时尚",
+      "display_name": "地素时尚(603587)",
+      "last_lifting_region": {
+        "start_date": "2025-07-02",
+        "end_date": "2025-09-03",
+        "window_gain": 1.21,
+        "duration_days": 63,
+        "minima_count": 2
+      },
+      "total_regions": 8,
+      "statistics": {
+        "total_regions": 8,
+        "avg_duration": 39.75,
+        "avg_gain": 2.53,
+        "success_rate": 100.0,
+        "max_gain": 6.8,
+        "min_gain": 0.38
+      }
+    },
+    {
+      "symbol": "603706",
+      "market": "cn",
+      "name": "东方环宇",
+      "display_name": "东方环宇(603706)",
+      "last_lifting_region": {
+        "start_date": "2025-07-03",
+        "end_date": "2025-09-02",
+        "window_gain": 4.26,
+        "duration_days": 61,
+        "minima_count": 2
+      },
+      "total_regions": 7,
+      "statistics": {
+        "total_regions": 7,
+        "avg_duration": 34.43,
+        "avg_gain": 4.25,
+        "success_rate": 100.0,
+        "max_gain": 5.72,
+        "min_gain": 3.4
+      }
+    },
+    {
+      "symbol": "603719",
+      "market": "cn",
+      "name": "良品铺子",
+      "display_name": "良品铺子(603719)",
+      "last_lifting_region": {
+        "start_date": "2025-07-25",
+        "end_date": "2025-09-02",
+        "window_gain": 4.89,
+        "duration_days": 39,
+        "minima_count": 2
+      },
+      "total_regions": 2,
+      "statistics": {
+        "total_regions": 2,
+        "avg_duration": 33.5,
+        "avg_gain": 4.02,
+        "success_rate": 100.0,
+        "max_gain": 4.89,
+        "min_gain": 3.16
+      }
+    },
+    {
+      "symbol": "603755",
+      "market": "cn",
+      "name": "日辰股份",
+      "display_name": "日辰股份(603755)",
+      "last_lifting_region": {
+        "start_date": "2025-06-17",
+        "end_date": "2025-09-02",
+        "window_gain": 4.33,
+        "duration_days": 77,
+        "minima_count": 2
+      },
+      "total_regions": 3,
+      "statistics": {
+        "total_regions": 3,
+        "avg_duration": 44.67,
+        "avg_gain": 3.45,
+        "success_rate": 100.0,
+        "max_gain": 4.33,
+        "min_gain": 2.09
+      }
+    },
+    {
+      "symbol": "603868",
+      "market": "cn",
+      "name": "飞科电器",
+      "display_name": "飞科电器(603868)",
+      "last_lifting_region": {
+        "start_date": "2025-06-17",
+        "end_date": "2025-09-03",
+        "window_gain": 0.66,
+        "duration_days": 78,
+        "minima_count": 2
+      },
+      "total_regions": 1,
+      "statistics": {
+        "total_regions": 1,
+        "avg_duration": 78.0,
+        "avg_gain": 0.66,
+        "success_rate": 100.0,
+        "max_gain": 0.66,
+        "min_gain": 0.66
+      }
+    },
+    {
+      "symbol": "605339",
+      "market": "cn",
+      "name": "南侨食品",
+      "display_name": "南侨食品(605339)",
+      "last_lifting_region": {
+        "start_date": "2025-06-09",
+        "end_date": "2025-09-01",
+        "window_gain": 0.54,
+        "duration_days": 84,
+        "minima_count": 2
+      },
+      "total_regions": 5,
+      "statistics": {
+        "total_regions": 5,
+        "avg_duration": 45.6,
+        "avg_gain": 1.4,
+        "success_rate": 100.0,
+        "max_gain": 2.88,
+        "min_gain": 0.36
+      }
+    },
+    {
+      "symbol": "688211",
+      "market": "cn",
+      "name": "中科微至",
+      "display_name": "中科微至(688211)",
+      "last_lifting_region": {
+        "start_date": "2025-06-16",
+        "end_date": "2025-09-03",
+        "window_gain": 2.25,
+        "duration_days": 79,
+        "minima_count": 2
+      },
+      "total_regions": 3,
+      "statistics": {
+        "total_regions": 3,
+        "avg_duration": 45.0,
+        "avg_gain": 1.57,
+        "success_rate": 100.0,
+        "max_gain": 2.25,
+        "min_gain": 0.3
+      }
+    },
+    {
+      "symbol": "688338",
+      "market": "cn",
+      "name": "赛科希德",
+      "display_name": "赛科希德(688338)",
+      "last_lifting_region": {
+        "start_date": "2025-06-26",
+        "end_date": "2025-09-01",
+        "window_gain": 6.33,
+        "duration_days": 67,
+        "minima_count": 2
+      },
+      "total_regions": 4,
+      "statistics": {
+        "total_regions": 4,
+        "avg_duration": 39.75,
+        "avg_gain": 3.14,
+        "success_rate": 100.0,
+        "max_gain": 6.33,
+        "min_gain": 0.29
+      }
+    },
+    {
+      "symbol": "688366",
+      "market": "cn",
+      "name": "昊海生科",
+      "display_name": "昊海生科(688366)",
+      "last_lifting_region": {
+        "start_date": "2025-07-16",
+        "end_date": "2025-09-03",
+        "window_gain": 4.46,
+        "duration_days": 49,
+        "minima_count": 4
+      },
+      "total_regions": 3,
+      "statistics": {
+        "total_regions": 3,
+        "avg_duration": 47.67,
+        "avg_gain": 2.15,
+        "success_rate": 100.0,
+        "max_gain": 4.46,
+        "min_gain": 0.47
+      }
+    },
+    {
+      "symbol": "688389",
+      "market": "cn",
+      "name": "普门科技",
+      "display_name": "普门科技(688389)",
+      "last_lifting_region": {
+        "start_date": "2025-06-16",
+        "end_date": "2025-09-03",
+        "window_gain": 3.77,
+        "duration_days": 79,
+        "minima_count": 2
+      },
+      "total_regions": 2,
+      "statistics": {
+        "total_regions": 2,
+        "avg_duration": 61.5,
+        "avg_gain": 4.59,
+        "success_rate": 100.0,
+        "max_gain": 5.42,
+        "min_gain": 3.77
+      }
+    }
+  ],
+  "total_scanned": 5438,
+  "scan_time": "2025-09-05 13:26:21",
+  "scan_parameters": {
+    "scan_scope": "watchlist",
+    "force_refresh": false,
+    "refresh_data": false,
+    "source": null,
+    "market": null,
+    "scan_period": "最近1个月（仅1周内信号）",
+    "recent_signals_only": true
+  }
+}

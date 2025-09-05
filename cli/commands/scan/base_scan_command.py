@@ -184,7 +184,11 @@ class BaseScanCommand(ABC):
                 # 调用子类的扫描逻辑
                 result = self._scan_single_stock(stock, data, **kwargs)
                 if result is not None:
-                    scan_results.append(result)
+                    # 处理返回单个对象或列表的情况
+                    if isinstance(result, list):
+                        scan_results.extend(result)
+                    else:
+                        scan_results.append(result)
                     
             except Exception as e:
                 self.logger.error(f"扫描股票 {stock['symbol']} 失败: {str(e)}")

@@ -53,7 +53,9 @@ class TD9Indicator(BaseIndicator):
     def calculate(self, data: pd.DataFrame, 
                  timeframes: List[str] = ['daily', 'weekly', 'monthly'],
                  offset: int = 4,
-                 count_target: int = 9) -> Dict[str, Any]:
+                 count_target: int = 9,
+                 signal_types: List[str] = None,
+                 days_back: int = None) -> Dict[str, Any]:
         """
         计算TD9序列信号
         
@@ -62,11 +64,17 @@ class TD9Indicator(BaseIndicator):
             timeframes: 时间周期列表 ['daily', 'weekly', 'monthly']
             offset: 比较偏移量，默认4
             count_target: 目标计数，默认9
+            signal_types: 信号类型列表，默认为['buy', 'sell']
+            days_back: 只返回最近N天的信号，默认为None（返回所有信号）
             
         Returns:
             Dict[str, Any]: 计算结果
         """
         try:
+            # 设置默认值
+            if signal_types is None:
+                signal_types = ['buy', 'sell']
+                
             results = {}
             
             # 获取日期数据
@@ -98,6 +106,43 @@ class TD9Indicator(BaseIndicator):
                     tf_close, tf_dates, offset, count_target
                 )
                 
+                # 如果指定了days_back，过滤最近N天的信号
+                if days_back is not None:
+                    end_date = self._get_date_range(data, 'max')
+                    if end_date:
+                        end_date_dt = pd.to_datetime(end_date)
+                        start_date_dt = end_date_dt - pd.Timedelta(days=days_back)
+                        start_date = start_date_dt.strftime('%Y-%m-%d')
+                        
+                        # 过滤买入信号
+                        if 'buy' in signal_types:
+                            td9_signals['buy_signals'] = [
+                                signal for signal in td9_signals['buy_signals']
+                                if pd.to_datetime(signal['date']) >= start_date_dt
+                            ]
+                            td9_signals['total_buy_signals'] = len(td9_signals['buy_signals'])
+                            td9_signals['buy_dates'] = [signal['date'] for signal in td9_signals['buy_signals']]
+                        
+                        # 过滤卖出信号
+                        if 'sell' in signal_types:
+                            td9_signals['sell_signals'] = [
+                                signal for signal in td9_signals['sell_signals']
+                                if pd.to_datetime(signal['date']) >= start_date_dt
+                            ]
+                            td9_signals['total_sell_signals'] = len(td9_signals['sell_signals'])
+                            td9_signals['sell_dates'] = [signal['date'] for signal in td9_signals['sell_signals']]
+                
+                # 根据signal_types过滤信号类型
+                if 'buy' not in signal_types:
+                    td9_signals['buy_signals'] = []
+                    td9_signals['total_buy_signals'] = 0
+                    td9_signals['buy_dates'] = []
+                
+                if 'sell' not in signal_types:
+                    td9_signals['sell_signals'] = []
+                    td9_signals['total_sell_signals'] = 0
+                    td9_signals['sell_dates'] = []
+                
                 results[timeframe] = td9_signals
             
             return {
@@ -105,7 +150,173 @@ class TD9Indicator(BaseIndicator):
                 'parameters': {
                     'timeframes': timeframes,
                     'offset': offset,
-                    'count_target': count_target
+                    'count_target': count_target,
+                    'signal_types': signal_types,
+                    'days_back': days_back
+                }
+            }
+            
+        except Exception as e:
+            self.logger.error(f"计算TD9序列失败: {str(e)}")
+            raise StockAnalysisException(f"计算TD9序列失败: {str(e)}")
+    
+    def analyze_stock(self, symbol: str, market: str = 'cn',
+                       start_date: Optional[str] = None,
+                       end_date: Optional[str] = None,
+                       timeframes: List[str] = ['daily', 'weekly'],
+                       offset: int = 4,
+                       count_target: int = 9,
+                       signal_types: List[str] = None,
+                       days_back: int = None,
+                       force_update: bool = False,
+                       data: pd.DataFrame = None) -> Dict[str, Any]:
+        """
+        分析指定股票的TD9指标
+        
+        Args:
+            symbol: 股票代码
+            market: 市场类型，默认为'cn'
+            start_date: 开始日期，默认为None
+            end_date: 结束日期，默认为None
+            timeframes: 时间周期列表，默认为['daily', 'weekly']
+            offset: 比较偏移量，默认4
+            count_target: 目标计数，默认9
+            signal_types: 信号类型列表，默认为None
+            days_back: 只返回最近N天的信号，默认为None
+            force_update: 是否强制更新数据，默认为False
+            data: 直接传入的股票数据，如果提供则不再获取数据
+            
+        Returns:
+            Dict[str, Any]: 分析结果
+        """
+        # 获取股票数据
+        if data is None:
+            data = self.process_data(symbol, market, start_date, end_date, force_update)
+        
+        # 验证数据
+        if not self.validate_data(data):
+            raise StockAnalysisException(f"股票数据格式无效: {symbol}")
+        
+        # 计算指标
+        result = self.calculate(
+            data=data,
+            timeframes=timeframes,
+            offset=offset,
+            count_target=count_target,
+            signal_types=signal_types,
+            days_back=days_back
+        )
+        
+        # 添加分析元数据
+        result['analysis_time'] = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        
+        # 获取数据范围
+        start_date = self._get_date_range(data, 'min')
+        end_date = self._get_date_range(data, 'max')
+        result['data_range'] = {
+            'start_date': start_date,
+            'end_date': end_date,
+            'total_records': len(data) if data is not None else 0
+        }
+        
+        return result
+        """
+        计算TD9序列信号
+        
+        Args:
+            data: 股票数据DataFrame，包含date, close等列
+            timeframes: 时间周期列表 ['daily', 'weekly', 'monthly']
+            offset: 比较偏移量，默认4
+            count_target: 目标计数，默认9
+            signal_types: 信号类型列表，默认为['buy', 'sell']
+            days_back: 只返回最近N天的信号，默认为None（返回所有信号）
+            
+        Returns:
+            Dict[str, Any]: 计算结果
+        """
+        try:
+            # 设置默认值
+            if signal_types is None:
+                signal_types = ['buy', 'sell']
+                
+            results = {}
+            
+            # 获取日期数据
+            if 'date' in data.columns:
+                dates = pd.Series(data['date']).reset_index(drop=True)
+            else:
+                dates = pd.Series(data.index).reset_index(drop=True)
+            
+            close = pd.Series(data['close']).reset_index(drop=True)
+            
+            # 为每个时间周期计算TD9
+            for timeframe in timeframes:
+                if timeframe == 'daily':
+                    # 日线数据直接使用
+                    tf_data = data.copy()
+                    tf_close = close
+                    tf_dates = dates
+                elif timeframe == 'weekly':
+                    # 转换为周线数据
+                    tf_data, tf_close, tf_dates = self._convert_to_weekly(data, close, dates)
+                elif timeframe == 'monthly':
+                    # 转换为月线数据
+                    tf_data, tf_close, tf_dates = self._convert_to_monthly(data, close, dates)
+                else:
+                    continue
+                
+                # 计算TD9信号
+                td9_signals = self._calculate_td9_signals(
+                    tf_close, tf_dates, offset, count_target
+                )
+                
+                # 如果指定了days_back，过滤最近N天的信号
+                if days_back is not None:
+                    end_date = self._get_date_range(data, 'max')
+                    if end_date:
+                        end_date_dt = pd.to_datetime(end_date)
+                        start_date_dt = end_date_dt - pd.Timedelta(days=days_back)
+                        start_date = start_date_dt.strftime('%Y-%m-%d')
+                        
+                        # 过滤买入信号
+                        if 'buy' in signal_types:
+                            td9_signals['buy_signals'] = [
+                                signal for signal in td9_signals['buy_signals']
+                                if pd.to_datetime(signal['date']) >= start_date_dt
+                            ]
+                            td9_signals['total_buy_signals'] = len(td9_signals['buy_signals'])
+                            td9_signals['buy_dates'] = [signal['date'] for signal in td9_signals['buy_signals']]
+                        
+                        # 过滤卖出信号
+                        if 'sell' in signal_types:
+                            td9_signals['sell_signals'] = [
+                                signal for signal in td9_signals['sell_signals']
+                                if pd.to_datetime(signal['date']) >= start_date_dt
+                            ]
+                            td9_signals['total_sell_signals'] = len(td9_signals['sell_signals'])
+                            td9_signals['sell_dates'] = [signal['date'] for signal in td9_signals['sell_signals']]
+                
+                # 根据signal_types过滤信号类型
+                if 'buy' not in signal_types:
+                    td9_signals['buy_signals'] = []
+                    td9_signals['total_buy_signals'] = 0
+                    td9_signals['buy_dates'] = []
+                
+                if 'sell' not in signal_types:
+                    td9_signals['sell_signals'] = []
+                    td9_signals['total_sell_signals'] = 0
+                    td9_signals['sell_dates'] = []
+                
+                results[timeframe] = td9_signals
+            
+            return {
+                'signals': results,
+                'parameters': {
+                    'timeframes': timeframes,
+                    'offset': offset,
+                    'count_target': count_target,
+                    'signal_types': signal_types,
+                    'days_back': days_back
                 }
             }
             

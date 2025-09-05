@@ -53,11 +53,78 @@ class LiftingScanCommand(BaseScanCommand):
             'recent_signals_only': kwargs.get('recent_signals_only', False)
         }
     
+    def _scan_single_stock(self, stock: Dict[str, Any], data: pd.DataFrame, **kwargs) -> Any:
+        """扫描单只股票的底部抬升模式"""
+        try:
+            symbol = stock['symbol']
+            market = stock['market']
+            name = stock.get('name', '')
+            recent_signals_only = kwargs.get('recent_signals_only', False)
+            
+            if data.empty or len(data) < 20:
+                self.logger.debug(f"股票 {symbol} 数据不足，跳过")
+                return None
+            
+            # 重置索引，将date从索引转为普通列
+            if 'date' not in data.columns and data.index.name == 'date':
+                data = data.reset_index()
+            
+            # 运行底部抬升算法
+            result = self.lifting_indicator.calculate(
+                data=data,
+                min_points=3,
+                window=20,
+                min_gap=2,
+                max_range=0.1,
+                span=2
+            )
+            
+            regions = result.get('regions', [])
+            if regions:
+                # 找到最后一个抬升区域
+                last_region = regions[-1]
+                
+                # 检查是否在最近1个月内
+                region_end_date = pd.to_datetime(last_region['end_date'])
+                one_month_ago = datetime.now() - timedelta(days=30)
+                
+                # 如果启用了recent_signals_only，额外检查是否在最近1周内
+                is_in_time_range = region_end_date >= one_month_ago
+                if recent_signals_only:
+                    one_week_ago = datetime.now() - timedelta(days=7)
+                    is_in_time_range = is_in_time_range and region_end_date >= one_week_ago
+                
+                if is_in_time_range:
+                    # 创建结果项
+                    return {
+                        'symbol': symbol,
+                        'market': market,
+                        'name': name,
+                        'display_name': format_stock_display_name(symbol, market, name),
+                        'last_lifting_region': {
+                            'start_date': str(last_region['start_date']),
+                            'end_date': str(last_region['end_date']),
+                            'window_gain': round(last_region['window_gain'], 2),
+                            'duration_days': (pd.to_datetime(last_region['end_date']) - pd.to_datetime(last_region['start_date'])).days,
+                            'minima_count': len(last_region.get('minima_prices', []))
+                        },
+                        'total_regions': len(regions),
+                        'statistics': result.get('statistics', {})
+                    }
+                else:
+                    self.logger.debug(f"股票 {symbol} 有抬升区域但不在指定时间范围内")
+            
+            return None
+            
+        except Exception as e:
+            self.logger.error(f"分析股票 {symbol} 失败: {str(e)}")
+            return None
+    
     def _scan_stocks(self, stocks: List[Dict[str, Any]], **kwargs) -> List[Any]:
-        """执行具体的股票扫描逻辑"""
-        # 转换为旧格式以兼容现有方法
-        watchlist = [{'symbol': stock['symbol'], 'market': stock['market'], 'name': stock.get('name', '')} for stock in stocks]
-        return self._scan_lifting_patterns(watchlist, kwargs.get('recent_signals_only', False))
+        """执行具体的股票扫描逻辑（保留向后兼容）"""
+        # 空实现，保持向后兼容性
+        # 实际扫描逻辑已移至 _scan_single_stock 方法
+        return []
     
     def _create_scan_result(self, scan_items: List[Any], total_scanned: int, scan_parameters: Any) -> Any:
         """创建扫描结果对象"""
@@ -103,8 +170,10 @@ class LiftingScanCommand(BaseScanCommand):
         Returns:
             str: 自动生成的输出文件路径
         """
-        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        return f"lifting_scan_results_{timestamp}.json"
+        timestamp = datetime.now().strftime(settings.export.filename_timestamp_format)
+        output_dir = settings.get_export_path()
+        os.makedirs(output_dir, exist_ok=True)
+        return str(output_dir / f"lifting_scan_results_{timestamp}.json")
     
     def _save_results(self, scan_result: Any, output_file: str) -> None:
         """保存扫描结果到文件
@@ -116,18 +185,27 @@ class LiftingScanCommand(BaseScanCommand):
         try:
             # 确保输出目录存在
             output_dir = os.path.dirname(output_file)
-            if output_dir and not os.path.exists(output_dir):
+            if output_dir:  # 只有当目录路径不为空时才创建
                 os.makedirs(output_dir, exist_ok=True)
             
-            # 保存JSON格式结果
-            with open(output_file, 'w', encoding='utf-8') as f:
-                json.dump(scan_result.to_dict(), f, ensure_ascii=False, indent=2, default=str)
+            # 转换为可序列化的格式
+            result_dict = {
+                'scan_type': scan_result.scan_type,
+                'scan_time': scan_result.scan_time.isoformat(),
+                'total_scanned': scan_result.total_scanned,
+                'hit_count': scan_result.hit_count,
+                'scan_parameters': scan_result.scan_parameters.to_dict() if scan_result.scan_parameters else {},
+                'result_items': [item.to_dict() for item in scan_result.result_items]
+            }
             
-            print(f"\n扫描结果已保存到: {output_file}")
+            with open(output_file, 'w', encoding='utf-8') as f:
+                json.dump(result_dict, f, ensure_ascii=False, indent=2)
+            
+            print(f"\n结果已保存到: {output_file}")
             
         except Exception as e:
-            self.logger.error(f"保存结果文件失败: {str(e)}")
-            print(f"保存结果文件失败: {str(e)}")
+            self.logger.error(f"保存结果失败: {str(e)}")
+            print(f"保存结果失败: {str(e)}")
     
 
     

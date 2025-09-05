@@ -95,14 +95,19 @@ class TD9ScanCommand(BaseScanCommand):
     
     def __init__(self):
         """初始化TD9扫描命令"""
-        super().__init__()
+        # 注意：父类的__init__会调用_setup_indicators，所以必须先初始化td9_indicator为None
         self.td9_indicator = None
+        super().__init__()
     
     def _setup_indicators(self) -> None:
         """初始化TD9指标"""
-        self.td9_indicator = TD9Indicator()
+        try:
+            self.td9_indicator = TD9Indicator()
+        except Exception as e:
+            self.logger.error(f"初始化TD9指标失败: {str(e)}")
+            raise
     
-    def _get_scan_parameters(self, **kwargs) -> Dict[str, Any]:
+    def _get_scan_parameters(self, **kwargs) -> TD9ScanParameters:
         """获取扫描参数"""
         return TD9ScanParameters(
             timeframes=kwargs.get('timeframes', ['daily', 'weekly', 'monthly']),
@@ -114,19 +119,17 @@ class TD9ScanCommand(BaseScanCommand):
             scan_scope=kwargs.get('scan_scope', 'watchlist')
         )
     
-    def _scan_stocks(self, stocks: List[Dict[str, Any]], **kwargs) -> List[Any]:
-        """扫描股票TD9信号
+    def _scan_single_stock(self, stock: Dict[str, Any], data: pd.DataFrame, **kwargs) -> List[TD9ScanResultItem]:
+        """扫描单只股票的TD9信号
         
         Args:
-            stocks: 股票列表
+            stock: 股票信息字典
+            data: 股票数据DataFrame
             **kwargs: 扫描参数
             
         Returns:
-            List[TD9ScanResultItem]: TD9扫描结果项列表
+            List[TD9ScanResultItem]: 扫描结果项列表，如果不符合条件返回空列表
         """
-        scan_results = []
-        total = len(stocks)
-        
         # 获取扫描参数
         timeframes = kwargs.get('timeframes', ['daily', 'weekly', 'monthly'])
         signal_types = kwargs.get('signal_types', ['buy', 'sell'])
@@ -136,90 +139,96 @@ class TD9ScanCommand(BaseScanCommand):
         end_date = datetime.now().strftime('%Y-%m-%d')
         start_date = (datetime.now() - timedelta(days=days_back)).strftime('%Y-%m-%d')
         
-        for i, stock in enumerate(stocks, 1):
-            symbol = stock['symbol']
-            market = stock['market']
-            name = stock.get('name', '')
-            
-            try:
-                print(f"  [{i}/{total}] 分析 {symbol} ({market}) {name}...")
-                
-                # 获取股票数据
-                stock_data = self.stock_repo.get_ohlcv_dataframe(
-                    symbol=symbol,
-                    market=market,
-                    start_date=start_date,
-                    end_date=end_date
-                )
-                
-                if stock_data.empty or len(stock_data) < 13:
-                    print(f"    - 数据不足，跳过")
-                    continue
-                
-                # 重置索引，将date从索引转为普通列
-                stock_data = stock_data.reset_index()
-                
-                # 运行TD9算法
-                result = self.td9_indicator.calculate(
-                    data=stock_data,
-                    timeframes=timeframes
-                )
-                
-                signals = result.get('signals', {})
-                
-                # 创建StockInfo对象
-                stock_info = StockInfo(
-                    symbol=symbol,
-                    market=market,
-                    name=name,
-                    display_name=format_utils.format_stock_display_name(symbol, market, name)
-                )
-                
-                # 处理每个时间周期的信号
-                for timeframe in timeframes:
-                    if timeframe not in signals:
-                        continue
-                        
-                    timeframe_signals = signals[timeframe]
-                    
-                    # 处理买入信号
-                    if 'buy' in signal_types and 'buy_signals' in timeframe_signals:
-                        for signal in timeframe_signals['buy_signals']:
-                            if self._is_signal_in_range(signal, start_date, end_date):
-                                scan_results.append(TD9ScanResultItem(
-                                    stock_info=stock_info,
-                                    signal_type='buy',
-                                    signal_date=signal.get('date', ''),
-                                    timeframe=timeframe,
-                                    count=signal.get('count', 0),
-                                    price=signal.get('price', 0.0),
-                                    signal_strength=signal.get('strength', 'normal')
-                                ))
-                    
-                    # 处理卖出信号
-                    if 'sell' in signal_types and 'sell_signals' in timeframe_signals:
-                        for signal in timeframe_signals['sell_signals']:
-                            if self._is_signal_in_range(signal, start_date, end_date):
-                                scan_results.append(TD9ScanResultItem(
-                                    stock_info=stock_info,
-                                    signal_type='sell',
-                                    signal_date=signal.get('date', ''),
-                                    timeframe=timeframe,
-                                    count=signal.get('count', 0),
-                                    price=signal.get('price', 0.0),
-                                    signal_strength=signal.get('strength', 'normal')
-                                ))
-                
-                if any(item.stock_info.symbol == symbol for item in scan_results[-10:]):
-                    print(f"    ✓ 发现TD9信号")
-                else:
-                    print(f"    - 未发现最近TD9信号")
-                    
-            except Exception as e:
-                print(f"    ✗ 分析失败: {str(e)}")
-                continue
+        symbol = stock['symbol']
+        market = stock['market']
+        name = stock.get('name', '')
         
-        return scan_results
+        # 检查数据是否足够
+        if data.empty or len(data) < 13:
+            self.logger.debug(f"股票 {symbol} 数据不足，跳过")
+            return []
+        
+        # 重置索引，将date从索引转为普通列
+        stock_data = data.reset_index()
+        
+        # 运行TD9算法
+        try:
+            result = self.td9_indicator.analyze_stock(
+                symbol=symbol,
+                market=market,
+                data=stock_data,  # 直接传入已获取的数据
+                timeframes=timeframes,
+                signal_types=signal_types,
+                days_back=days_back
+            )
+        except Exception as e:
+            self.logger.error(f"计算TD9信号失败: {symbol}, 错误: {str(e)}")
+            return []
+        
+        signals = result.get('signals', {})
+        
+        # 创建StockInfo对象
+        stock_info = StockInfo(
+            symbol=symbol,
+            market=market,
+            name=name,
+            display_name=format_utils.format_stock_display_name(symbol, market, name)
+        )
+        
+        # 存储该股票的所有信号
+        stock_signals = []
+        
+        # 处理每个时间周期的信号
+        for timeframe in timeframes:
+            if timeframe not in signals:
+                continue
+                
+            timeframe_signals = signals[timeframe]
+            
+            # 处理买入信号
+            if 'buy' in signal_types and 'buy_signals' in timeframe_signals:
+                for signal in timeframe_signals['buy_signals']:
+                    if self._is_signal_in_range(signal, start_date, end_date):
+                        stock_signals.append(TD9ScanResultItem(
+                            stock_info=stock_info,
+                            signal_type='buy',
+                            signal_date=signal.get('date', ''),
+                            timeframe=timeframe,
+                            count=signal.get('count', 0),
+                            price=signal.get('price', 0.0),
+                            signal_strength=signal.get('strength', 'normal')
+                        ))
+            
+            # 处理卖出信号
+            if 'sell' in signal_types and 'sell_signals' in timeframe_signals:
+                for signal in timeframe_signals['sell_signals']:
+                    if self._is_signal_in_range(signal, start_date, end_date):
+                        stock_signals.append(TD9ScanResultItem(
+                            stock_info=stock_info,
+                            signal_type='sell',
+                            signal_date=signal.get('date', ''),
+                            timeframe=timeframe,
+                            count=signal.get('count', 0),
+                            price=signal.get('price', 0.0),
+                            signal_strength=signal.get('strength', 'normal')
+                        ))
+        
+        # 返回所有信号（可能为空列表）
+        return stock_signals
+    
+    def _scan_stocks(self, stocks: List[Dict[str, Any]], **kwargs) -> List[Any]:
+        """扫描股票TD9信号（保留向后兼容）
+        
+        Args:
+            stocks: 股票列表
+            **kwargs: 扫描参数
+            
+        Returns:
+            List[TD9ScanResultItem]: TD9扫描结果项列表
+        """
+        # 此方法保留为空实现，以保持向后兼容性
+        # 实际扫描逻辑已移至 _scan_single_stock 方法
+        return []
     
     def _is_signal_in_range(self, signal: Dict[str, Any], start_date: str, end_date: str) -> bool:
         """检查信号是否在指定日期范围内"""
@@ -239,77 +248,78 @@ class TD9ScanCommand(BaseScanCommand):
         Returns:
             ScanResult: TD9扫描结果对象
         """
-        return ScanResultFactory.create_td9_result(
-             result_items=scan_items,
+        # scan_items中已经是TD9ScanResultItem对象，直接使用
+        result_items = scan_items
+        
+        # 直接创建ScanResult对象
+        return ScanResult(
+             result_items=result_items,
              total_scanned=total_scanned,
              scan_time=datetime.now(),
-             scan_parameters=scan_parameters.to_dict() if hasattr(scan_parameters, 'to_dict') else scan_parameters
+             scan_parameters=scan_parameters.to_dict() if hasattr(scan_parameters, 'to_dict') else scan_parameters,
+             scan_type='td9'
          )
     
     def _print_results(self, scan_result: Any) -> None:
         """打印TD9扫描结果"""
-        result_dict = scan_result.to_dict() if hasattr(scan_result, 'to_dict') else scan_result
-        
-        stocks_with_signals = result_dict.get('stocks_with_signals', [])
-        total_scanned = result_dict.get('total_scanned', 0)
-        scan_time = result_dict.get('scan_time')
-        scan_parameters = result_dict.get('scan_parameters', {})
-        timeframes = scan_parameters.get('timeframes', [])
-        
         print(f"\n" + "="*60)
         print(f"TD9信号扫描结果")
         print(f"="*60)
+        print(f"扫描完成时间: {scan_result.scan_time.strftime('%Y-%m-%d %H:%M:%S')}")
+        print(f"扫描股票总数: {scan_result.total_scanned}")
+        print(f"符合条件股票: {scan_result.hit_count}")
+        print(f"命中率: {scan_result.hit_rate:.1f}%")
         
-        # 处理scan_time可能是字符串或datetime对象的情况
-        if isinstance(scan_time, str):
-            print(f"扫描时间: {scan_time}")
-        else:
-            print(f"扫描时间: {scan_time.strftime('%Y-%m-%d %H:%M:%S')}")
+        # 获取时间周期参数
+        timeframes = scan_result.scan_parameters.get('timeframes', [])
+        if timeframes:
+            print(f"时间周期: {', '.join(timeframes)}")
         
-        print(f"时间周期: {', '.join(timeframes)}")
-        print(f"总扫描股票: {total_scanned} 只")
-        print(f"发现TD9信号: {len(stocks_with_signals)} 只")
-        print(f"命中率: {len(stocks_with_signals)/total_scanned*100:.1f}%" if total_scanned > 0 else "命中率: 0%")
+        if scan_result.hit_count == 0:
+            print("\n未发现任何TD9信号股票")
+            return
         
-        if stocks_with_signals:
-            print(f"\n发现TD9信号的股票:")
-            print(f"{'-'*100}")
-            print(f"{'序号':<4} {'股票':<20} {'信号类型':<10} {'时间周期':<10} {'信号日期':<12} {'价格':<10}")
-            print(f"{'-'*100}")
-            
-            for i, item in enumerate(stocks_with_signals, 1):
-                item_dict = item.to_dict() if hasattr(item, 'to_dict') else item
-                print(f"{i:<4} {item_dict['display_name']:<20} {item_dict['signal_type']:<10} {item_dict['timeframe']:<10} {item_dict['signal_date']:<12} {item_dict['price']:<10.2f}")
-        else:
-            print(f"\n未发现任何TD9信号股票")
+        print(f"\n发现TD9信号的股票:")
+        print(f"{'-'*100}")
+        print(f"{'序号':<4} {'股票':<20} {'信号类型':<10} {'时间周期':<10} {'信号日期':<12} {'价格':<10}")
+        print(f"{'-'*100}")
+        
+        for i, item in enumerate(scan_result.result_items, 1):
+            # 确保 item 是 TD9ScanResultItem 对象
+            if hasattr(item, 'stock_info'):
+                print(f"{i:<4} {item.stock_info.display_name:<20} {item.signal_type:<10} {item.timeframe:<10} {item.signal_date:<12} {item.price:<10.2f}")
+            else:
+                # 如果 item 不是预期的对象，打印可用信息
+                self.logger.warning(f"扫描结果项格式不正确: {type(item)}")
+                print(f"{i:<4} {'未知':<20} {'未知':<10} {'未知':<10} {'未知':<12} {'0.00':<10.2f}")
+
     
     def _save_results(self, scan_result: Any, output_file: str) -> None:
         """保存TD9扫描结果到文件"""
-        result_dict = scan_result.to_dict() if hasattr(scan_result, 'to_dict') else scan_result
-        
-        # 确保输出目录存在
-        output_dir = os.path.dirname(output_file)
-        if output_dir:
-            os.makedirs(output_dir, exist_ok=True)
-        
-        # 转换datetime对象为字符串以便JSON序列化
-        result_copy = result_dict.copy()
-        if 'scan_time' in result_copy and hasattr(result_copy['scan_time'], 'strftime'):
-            result_copy['scan_time'] = result_copy['scan_time'].strftime('%Y-%m-%d %H:%M:%S')
-        
-        # 转换结果项为字典格式
-        if 'stocks_with_signals' in result_copy:
-            result_copy['stocks_with_signals'] = [
-                item.to_dict() if hasattr(item, 'to_dict') else item 
-                for item in result_copy['stocks_with_signals']
-            ]
-        
         try:
+            # 确保输出目录存在
+            output_dir = os.path.dirname(output_file)
+            if output_dir:  # 只有当目录路径不为空时才创建
+                os.makedirs(output_dir, exist_ok=True)
+            
+            # 转换为可序列化的格式
+            result_dict = {
+                'scan_type': scan_result.scan_type,
+                'scan_time': scan_result.scan_time.isoformat(),
+                'total_scanned': scan_result.total_scanned,
+                'hit_count': scan_result.hit_count,
+                'scan_parameters': scan_result.scan_parameters,
+                'result_items': [item.to_dict() for item in scan_result.result_items]
+            }
+            
             with open(output_file, 'w', encoding='utf-8') as f:
-                json.dump(result_copy, f, ensure_ascii=False, indent=2)
+                json.dump(result_dict, f, ensure_ascii=False, indent=2)
+            
             print(f"\n结果已保存到: {output_file}")
+            
         except Exception as e:
-            self.logger.error(f"保存结果文件失败: {str(e)}")
+            self.logger.error(f"保存结果失败: {str(e)}")
+            print(f"保存结果失败: {str(e)}")
     
     def _generate_auto_output_path(self) -> str:
         """生成自动输出文件路径"""

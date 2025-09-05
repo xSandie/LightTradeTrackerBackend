@@ -12,7 +12,7 @@ from datetime import datetime, date
 from typing import Optional, List, Dict, Any
 from enum import Enum
 
-from sqlalchemy import Column, Integer, String, Float, DateTime, Boolean, Text, Date, BigInteger, Index, DECIMAL
+from sqlalchemy import Column, Integer, String, Float, DateTime, Boolean, Text, Date, BigInteger, Index, DECIMAL, UniqueConstraint
 from sqlalchemy.ext.declarative import declarative_base
 
 # 导入共享的Base
@@ -87,6 +87,62 @@ class DailyStockData(Base):
         return f"<StockData(symbol='{self.symbol}', market='{self.market}', date='{self.date}', close={self.close})>"
 
 
+class USStockMarket(Base):
+    """美股市场股票信息表（SQLAlchemy 模型）"""
+    __tablename__ = 'us_stock_market'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    symbol = Column(String(32), nullable=False, unique=True)   # 股票代码（交易所标准写法，如 BRK.B）
+    name = Column(String(200), nullable=False)                 # 股票名称
+    industry = Column(String(120))                             # 行业（yfinance）
+    listing_date = Column(Date)                                # 上市日期（以首个交易日近似）
+    total_share = Column(BigInteger)                           # 总股本（sharesOutstanding）
+    market_cap = Column(DECIMAL(20, 2))                        # 总市值（USD）
+    exchange = Column(String(50))                              # 交易所
+    is_active = Column(Boolean, default=True)                  # 是否活跃
+    last_refreshed_at = Column(DateTime)                       # 最后刷新时间
+    created_at = Column(DateTime, default=datetime.now)
+    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
+
+    # 创建索引
+    __table_args__ = (
+        UniqueConstraint('symbol', name='uq_us_stock_symbol'),
+        Index('idx_us_stock_symbol', 'symbol', unique=True),
+        Index('idx_us_stock_industry', 'industry'),
+        Index('idx_us_stock_exchange', 'exchange'),
+        Index('idx_us_stock_listing_date', 'listing_date'),
+    )
+    
+    def get_yfinance_symbol(self) -> str:
+        """获取yfinance格式的股票代码
+        
+        Returns:
+            str: 美股股票代码，与交易所标准写法相同
+        """
+        return self.symbol
+    
+    def to_dict(self) -> Dict[str, Any]:
+        """转换为字典格式"""
+        return {
+            'id': self.id,
+            'symbol': self.symbol,
+            'name': self.name,
+            'industry': self.industry,
+            'listing_date': self.listing_date.isoformat() if self.listing_date else None,
+            'total_share': self.total_share,
+            'market_cap': float(self.market_cap) if self.market_cap else None,
+            'exchange': self.exchange,
+            'is_active': self.is_active,
+            'last_refreshed_at': self.last_refreshed_at.isoformat() if self.last_refreshed_at else None,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'updated_at': self.updated_at.isoformat() if self.updated_at else None
+        }
+    
+    def __repr__(self):
+        return f"<USStockMarket(symbol='{self.symbol}', name='{self.name}', exchange='{self.exchange}')>"
+
+
+
 class AStockMarket(Base):
     """A股市场股票信息表（SQLAlchemy模型）"""
     __tablename__ = 'a_stock_market'
@@ -116,18 +172,22 @@ class AStockMarket(Base):
         """获取yfinance格式的交易所代码
         
         Returns:
-            str: 交易所代码 (SS/SZ)
+            str: 交易所代码 (SS/SZ/BJ)
         """
         if self.exchange == '上交所' or self.exchange == 'SSE':
             return 'SS'
         elif self.exchange == '深交所' or self.exchange == 'SZSE':
             return 'SZ'
+        elif self.exchange == '北交所' or self.exchange == 'BSE':
+            return 'BJ'
         else:
             # 默认根据股票代码判断
             if self.symbol.startswith(('60', '68', '90')):
                 return 'SS'  # 上交所
             elif self.symbol.startswith(('00', '30', '20')):
                 return 'SZ'  # 深交所
+            elif self.symbol.startswith('8'):
+                return 'BJ'  # 北交所
             else:
                 return 'SS'  # 默认上交所
     
