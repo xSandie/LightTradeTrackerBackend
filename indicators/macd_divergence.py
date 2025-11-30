@@ -3,6 +3,7 @@ from typing import Dict, Any, List, Optional, Tuple
 import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta
+from scipy.signal import find_peaks
 
 from indicators.base_indicator import BaseIndicator
 from core.exceptions import StockAnalysisException
@@ -21,6 +22,53 @@ class MACDDivergenceIndicator(BaseIndicator):
             name="MACD顶底背离",
             description="检测MACD快慢线与价格的顶底背离信号"
         )
+    
+    def analyze_stock(self, symbol: str, market: str, data: pd.DataFrame, **kwargs) -> Dict[str, Any]:
+        """统一的股票分析接口
+        
+        Args:
+            symbol: 股票代码
+            market: 市场代码
+            data: 股票数据DataFrame
+            **kwargs: 其他参数
+                timeframes: 时间周期列表 ['daily', 'weekly', 'monthly']
+                lookback_days: 背离检测回看天数
+                divergence_type: 背离类型 ('bullish', 'bearish', 'both')
+                recent_signals_only: 是否只返回最近1周的信号
+                
+        Returns:
+            Dict[str, Any]: 包含背离信号的分析结果
+        """
+        # 处理数据格式
+        processed_data = self.process_data(data)
+        
+        # 获取参数
+        timeframes = kwargs.get('timeframes', ['daily'])
+        lookback_days = kwargs.get('lookback_days', 60)
+        divergence_type = kwargs.get('divergence_type', 'both')
+        recent_signals_only = kwargs.get('recent_signals_only', False)
+        
+        # 计算指标
+        results = self.calculate(processed_data, 
+                               timeframes=timeframes,
+                               lookback_days=lookback_days,
+                               divergence_type=divergence_type,
+                               recent_signals_only=recent_signals_only)
+        
+        # 返回标准化结果
+        return self._format_results(symbol, market, results)
+    
+    def _format_results(self, symbol: str, market: str, results: Dict[str, Any]) -> Dict[str, Any]:
+        """格式化分析结果"""
+        return {
+            'symbol': symbol,
+            'market': market,
+            'divergences': results.get('divergences', {}),
+            'data_sufficient': results.get('data_sufficient', False),
+            'signal': results.get('signal', False),
+            'analysis_time': datetime.now().isoformat(),
+            'parameters': results.get('parameters', {})
+        }
     
     def validate_data(self, data: pd.DataFrame) -> bool:
         """验证输入数据格式"""
@@ -228,7 +276,10 @@ class MACDDivergenceIndicator(BaseIndicator):
     
     def calculate(self, data: pd.DataFrame, fast_period: int = 12, 
                  slow_period: int = 26, signal_period: int = 9,
-                 lookback_days: int = 60, peak_window: int = 5) -> Dict[str, Any]:
+                 lookback_days: int = 60, peak_window: int = 5,
+                 timeframes: List[str] = ['daily'],
+                 divergence_type: str = 'both',
+                 recent_signals_only: bool = False) -> Dict[str, Any]:
         """计算MACD背离指标
         
         Args:
@@ -238,6 +289,9 @@ class MACDDivergenceIndicator(BaseIndicator):
             signal_period: MACD信号线周期
             lookback_days: 背离检测回看天数
             peak_window: 峰谷检测窗口大小
+            timeframes: 时间周期列表
+            divergence_type: 背离类型 ('bullish', 'bearish', 'both')
+            recent_signals_only: 是否只返回最近1周的信号
             
         Returns:
             Dict[str, Any]: 计算结果
@@ -260,47 +314,160 @@ class MACDDivergenceIndicator(BaseIndicator):
         if not pd.api.types.is_datetime64_any_dtype(df['date']):
             df['date'] = pd.to_datetime(df['date'])
         
-        # 计算MACD
-        df = self.calculate_macd(df, fast_period, slow_period, signal_period)
+        # 重采样数据为不同时间周期
+        resampled_data = self._resample_data_for_timeframes(df, timeframes)
         
-        # 寻找价格和MACD的峰谷
-        price_peaks, price_troughs = self.find_peaks_and_troughs(df, 'high', peak_window)
-        price_low_peaks, price_low_troughs = self.find_peaks_and_troughs(df, 'low', peak_window)
-        macd_peaks, macd_troughs = self.find_peaks_and_troughs(df, 'macd', peak_window)
+        # 为每个时间周期计算背离
+        results = {}
+        for timeframe, tf_data in resampled_data.items():
+            if len(tf_data) < 60:  # 数据不足，跳过
+                continue
+                
+            # 计算MACD
+            tf_data = self.calculate_macd(tf_data, fast_period, slow_period, signal_period)
+            
+            # 寻找价格和MACD的峰谷
+            price_peaks, price_troughs = self.find_peaks_and_troughs(tf_data, 'high', peak_window)
+            price_low_peaks, price_low_troughs = self.find_peaks_and_troughs(tf_data, 'low', peak_window)
+            macd_peaks, macd_troughs = self.find_peaks_and_troughs(tf_data, 'macd', peak_window)
+            
+            # 合并价格峰谷（使用high的峰值和low的谷值）
+            price_troughs = price_low_troughs
+            
+            # 检测背离
+            divergences = self.detect_divergence(
+                tf_data, price_peaks, price_troughs, macd_peaks, macd_troughs, lookback_days
+            )
+            
+            # 根据背离类型过滤
+            filtered_divergences = self._filter_divergences_by_type(divergences, divergence_type)
+            
+            # 如果启用了最近1周信号过滤，进一步过滤
+            if recent_signals_only:
+                filtered_divergences = self._filter_recent_week_signals(filtered_divergences)
+            
+            # 获取最新的MACD值
+            latest_data = tf_data.iloc[-1] if len(tf_data) > 0 else None
+            
+            results[timeframe] = {
+                'bearish_divergences': filtered_divergences['bearish_divergences'],
+                'bullish_divergences': filtered_divergences['bullish_divergences'],
+                'latest_macd': {
+                    'date': latest_data['date'] if latest_data is not None else None,
+                    'macd': latest_data['macd'] if latest_data is not None else None,
+                    'signal': latest_data['signal'] if latest_data is not None else None,
+                    'histogram': latest_data['histogram'] if latest_data is not None else None
+                } if latest_data is not None else None
+            }
         
-        # 合并价格峰谷（使用high的峰值和low的谷值）
-        price_troughs = price_low_troughs
-        
-        # 检测背离
-        divergences = self.detect_divergence(
-            df, price_peaks, price_troughs, macd_peaks, macd_troughs, lookback_days
-        )
-        
-        # 获取最新的MACD值
-        latest_data = df.iloc[-1]
-        
-        # 统计结果
-        total_divergences = len(divergences['bearish_divergences']) + len(divergences['bullish_divergences'])
+        # 统计总体结果
+        total_bearish = sum(len(tf_result['bearish_divergences']) for tf_result in results.values())
+        total_bullish = sum(len(tf_result['bullish_divergences']) for tf_result in results.values())
+        total_divergences = total_bearish + total_bullish
         
         return {
+            'divergences': results,
+            'data_sufficient': len(df) >= 60,
+            'signal': total_divergences > 0,
             'has_divergence': total_divergences > 0,
             'total_divergences': total_divergences,
-            'bearish_count': len(divergences['bearish_divergences']),
-            'bullish_count': len(divergences['bullish_divergences']),
-            'divergences': divergences,
-            'latest_macd': {
-                'date': latest_data['date'],
-                'macd': latest_data['macd'],
-                'signal': latest_data['signal'],
-                'histogram': latest_data['histogram']
-            },
+            'bearish_count': total_bearish,
+            'bullish_count': total_bullish,
             'parameters': {
                 'fast_period': fast_period,
                 'slow_period': slow_period,
                 'signal_period': signal_period,
                 'lookback_days': lookback_days,
-                'peak_window': peak_window
+                'peak_window': peak_window,
+                'timeframes': timeframes,
+                'divergence_type': divergence_type,
+                'recent_signals_only': recent_signals_only
             }
+        }
+        
+        return {}
+    
+    def _resample_data_for_timeframes(self, data: pd.DataFrame, timeframes: List[str]) -> Dict[str, pd.DataFrame]:
+        """为不同时间周期重采样数据"""
+        resampled_data = {}
+        
+        for timeframe in timeframes:
+            if timeframe == 'daily':
+                resampled_data['daily'] = data.copy()
+            elif timeframe == 'weekly':
+                resampled_data['weekly'] = self._resample_to_weekly(data)
+            elif timeframe == 'monthly':
+                resampled_data['monthly'] = self._resample_to_monthly(data)
+        
+        return resampled_data
+    
+    def _resample_to_weekly(self, data: pd.DataFrame) -> pd.DataFrame:
+        """重采样为周数据"""
+        df = data.copy()
+        df = df.set_index('date')
+        
+        # 重采样为周数据
+        weekly_data = df.resample('W').agg({
+            'open': 'first',
+            'high': 'max',
+            'low': 'min',
+            'close': 'last',
+            'volume': 'sum'
+        }).dropna()
+        
+        return weekly_data.reset_index()
+    
+    def _resample_to_monthly(self, data: pd.DataFrame) -> pd.DataFrame:
+        """重采样为月数据"""
+        df = data.copy()
+        df = df.set_index('date')
+        
+        # 重采样为月数据
+        monthly_data = df.resample('ME').agg({
+            'open': 'first',
+            'high': 'max',
+            'low': 'min',
+            'close': 'last',
+            'volume': 'sum'
+        }).dropna()
+        
+        return monthly_data.reset_index()
+    
+    def _filter_divergences_by_type(self, divergences: Dict[str, List], divergence_type: str) -> Dict[str, List]:
+        """根据背离类型过滤背离信号"""
+        if divergence_type == 'bullish':
+            return {
+                'bearish_divergences': [],
+                'bullish_divergences': divergences['bullish_divergences']
+            }
+        elif divergence_type == 'bearish':
+            return {
+                'bearish_divergences': divergences['bearish_divergences'],
+                'bullish_divergences': []
+            }
+        else:  # 'both'
+            return divergences
+    
+    def _filter_recent_week_signals(self, divergences: Dict[str, List]) -> Dict[str, List]:
+        """过滤最近1周内的背离信号"""
+        # 计算1周前的日期
+        one_week_ago = datetime.now() - timedelta(days=7)
+        
+        # 过滤顶背离信号
+        recent_bearish = [
+            div for div in divergences['bearish_divergences']
+            if pd.to_datetime(div['date']) >= one_week_ago
+        ]
+        
+        # 过滤底背离信号
+        recent_bullish = [
+            div for div in divergences['bullish_divergences']
+            if pd.to_datetime(div['date']) >= one_week_ago
+        ]
+        
+        return {
+            'bearish_divergences': recent_bearish,
+            'bullish_divergences': recent_bullish
         }
     
     def get_recent_divergences(self, results: Dict[str, Any], days: int = 30) -> Dict[str, List[Dict]]:

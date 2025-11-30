@@ -9,6 +9,7 @@
 import os
 import sys
 import json
+import csv
 import logging
 from datetime import datetime, timedelta
 from typing import List, Dict, Any
@@ -28,102 +29,450 @@ from indicators.macd_divergence import MACDDivergenceIndicator
 from utils.format_utils import format_stock_display_name
 from models.scan_interface import ScanResult, MACDScanParameters
 from models.scan_result_factory import ScanResultFactory
+from .base_scan_command import BaseScanCommand
 
 
-class MACDDivergenceScanCommand:
+class MACDDivergenceScanParameters:
+    """MACD背离扫描参数类"""
+    
+    def __init__(self, 
+                 source: str = None,
+                 market: str = None,
+                 refresh_data: bool = True,
+                 force_refresh: bool = False,
+                 output_file: str = None,
+                 timeframes: List[str] = None,
+                 lookback_days: int = 60,
+                 divergence_type: str = 'both',
+                 scan_scope: str = 'watchlist',
+                 recent_signals_only: bool = False):
+        self.source = source
+        self.market = market
+        self.refresh_data = refresh_data
+        self.force_refresh = force_refresh
+        self.output_file = output_file
+        self.timeframes = timeframes or ['daily', 'weekly', 'monthly']
+        self.lookback_days = lookback_days
+        self.divergence_type = divergence_type
+        self.scan_scope = scan_scope
+        self.recent_signals_only = recent_signals_only
+        self.scan_period = f'最近{lookback_days}天' + ('（仅1周内信号）' if recent_signals_only else '')
+    
+    def to_dict(self) -> Dict[str, Any]:
+        """转换为字典格式"""
+        return {
+            'source': self.source,
+            'market': self.market,
+            'refresh_data': self.refresh_data,
+            'force_refresh': self.force_refresh,
+            'timeframes': self.timeframes,
+            'lookback_days': self.lookback_days,
+            'divergence_type': self.divergence_type,
+            'scan_scope': self.scan_scope,
+            'recent_signals_only': self.recent_signals_only,
+            'scan_period': self.scan_period
+        }
+
+
+class MACDDivergenceScanResultItem:
+    """MACD背离扫描结果项类"""
+    
+    def __init__(self, symbol: str, market: str, name: str, 
+                 timeframe_results: Dict[str, Any]):
+        self.symbol = symbol
+        self.market = market
+        self.name = name
+        self.timeframe_results = timeframe_results
+        
+        # 计算汇总信息
+        self.total_divergences = self._count_total_divergences()
+        self.divergence_summary = self._get_divergence_summary()
+        self.latest_signal_summary = self._get_latest_signal_summary()
+    
+    def _count_total_divergences(self) -> Dict[str, int]:
+        """统计各时间周期的背离总数"""
+        total_bearish = 0
+        total_bullish = 0
+        
+        for timeframe_data in self.timeframe_results.values():
+            if 'divergences' in timeframe_data:
+                divergences = timeframe_data['divergences']
+                total_bearish += len(divergences.get('bearish_divergences', []))
+                total_bullish += len(divergences.get('bullish_divergences', []))
+        
+        return {
+            'bearish': total_bearish,
+            'bullish': total_bullish,
+            'total': total_bearish + total_bullish
+        }
+    
+    def _get_divergence_summary(self) -> str:
+        """获取背离信号摘要"""
+        summaries = []
+        for timeframe, data in self.timeframe_results.items():
+            if 'divergences' in data:
+                divergences = data['divergences']
+                bearish_count = len(divergences.get('bearish_divergences', []))
+                bullish_count = len(divergences.get('bullish_divergences', []))
+                
+                if bearish_count > 0 or bullish_count > 0:
+                    timeframe_name = {'daily': '日线', 'weekly': '周线', 'monthly': '月线'}.get(timeframe, timeframe)
+                    summary_parts = []
+                    if bearish_count > 0:
+                        summary_parts.append(f"顶背离{bearish_count}个")
+                    if bullish_count > 0:
+                        summary_parts.append(f"底背离{bullish_count}个")
+                    summaries.append(f"{timeframe_name}({', '.join(summary_parts)})")
+        
+        return '; '.join(summaries) if summaries else '无背离信号'
+    
+    def _get_latest_signal_summary(self) -> str:
+        """获取最新信号摘要"""
+        latest_signals = []
+        
+        for timeframe, data in self.timeframe_results.items():
+            if 'divergences' in data:
+                divergences = data['divergences']
+                timeframe_name = {'daily': '日线', 'weekly': '周线', 'monthly': '月线'}.get(timeframe, timeframe)
+                
+                # 获取最新的顶背离
+                bearish_divs = divergences.get('bearish_divergences', [])
+                if bearish_divs:
+                    latest_bearish = max(bearish_divs, key=lambda x: pd.to_datetime(x['date']))
+                    latest_signals.append(f"{timeframe_name}顶背离({latest_bearish['date']})")
+                
+                # 获取最新的底背离
+                bullish_divs = divergences.get('bullish_divergences', [])
+                if bullish_divs:
+                    latest_bullish = max(bullish_divs, key=lambda x: pd.to_datetime(x['date']))
+                    latest_signals.append(f"{timeframe_name}底背离({latest_bullish['date']})")
+        
+        return '; '.join(latest_signals) if latest_signals else '无最新信号'
+    
+    def to_dict(self) -> Dict[str, Any]:
+        """转换为字典格式"""
+        return {
+            'symbol': self.symbol,
+            'market': self.market,
+            'name': self.name,
+            'timeframe_results': self.timeframe_results,
+            'total_divergences': self.total_divergences,
+            'divergence_summary': self.divergence_summary,
+            'latest_signal_summary': self.latest_signal_summary
+        }
+
+
+class MACDDivergenceScanCommand(BaseScanCommand):
     """MACD顶底背离信号扫描命令类"""
     
     def __init__(self):
-        self.logger = logging.getLogger(f"{__name__}.{self.__class__.__name__}")
-        self.db_manager = DatabaseManager()
-        self.watchlist_repo = WatchlistRepository(self.db_manager)
-        self.stock_repo = DailyStockRepository(self.db_manager)
-        self.a_stock_repo = AStockMarketRepository(self.db_manager)
-        self.refresh_service = StockRefreshService(self.db_manager)
+        super().__init__()
+        self._setup_indicators()
+    
+    def _setup_indicators(self) -> None:
+        """设置MACD背离指标实例"""
         self.macd_indicator = MACDDivergenceIndicator()
+    
+    def _get_scan_parameters(self, **kwargs) -> MACDDivergenceScanParameters:
+        """获取扫描参数"""
+        return MACDDivergenceScanParameters(
+            source=kwargs.get('source'),
+            market=kwargs.get('market'),
+            refresh_data=kwargs.get('refresh_data', True),
+            force_refresh=kwargs.get('force_refresh', False),
+            output_file=kwargs.get('output_file'),
+            timeframes=kwargs.get('timeframes', ['daily', 'weekly', 'monthly']),
+            lookback_days=kwargs.get('lookback_days', 60),
+            divergence_type=kwargs.get('divergence_type', 'both'),
+            scan_scope=kwargs.get('scan_scope', 'watchlist'),
+            recent_signals_only=kwargs.get('recent_signals_only', False)
+        )
+    
+    def _scan_single_stock(self, stock: Dict[str, Any], data: pd.DataFrame, **kwargs) -> MACDDivergenceScanResultItem:
+        """扫描单只股票的MACD背离信号"""
+        try:
+            # 获取扫描参数
+            params = self._get_scan_parameters(**kwargs)
+            
+            # 使用指标分析股票数据
+            analysis_result = self.macd_indicator.analyze_stock(
+                data=data,
+                symbol=stock['symbol'],
+                timeframes=params.timeframes,
+                divergence_type=params.divergence_type,
+                recent_signals_only=params.recent_signals_only
+            )
+            
+            # 检查是否有背离信号
+            if not self._has_divergences_in_result(analysis_result):
+                return None
+            
+            # 创建结果项
+            return MACDDivergenceScanResultItem(
+                symbol=stock['symbol'],
+                market=stock['market'],
+                name=stock.get('name', ''),
+                timeframe_results=analysis_result
+            )
+            
+        except Exception as e:
+            self.logger.error(f"扫描股票 {stock['symbol']} 失败: {str(e)}")
+            return None
+    
+    def _has_divergences_in_result(self, analysis_result: Dict[str, Any]) -> bool:
+        """检查分析结果中是否有背离信号"""
+        for timeframe_data in analysis_result.values():
+            if 'divergences' in timeframe_data:
+                divergences = timeframe_data['divergences']
+                if (len(divergences.get('bearish_divergences', [])) > 0 or 
+                    len(divergences.get('bullish_divergences', [])) > 0):
+                    return True
+        return False
+    
+    def _scan_stocks(self, stocks: List[Dict[str, Any]], **kwargs) -> List[MACDDivergenceScanResultItem]:
+        """执行具体的股票扫描逻辑（保留向后兼容）"""
+        return self._scan_stocks_with_data(stocks, **kwargs)
+    
+    def _create_scan_result(self, scan_items: List[MACDDivergenceScanResultItem], 
+                           total_scanned: int, 
+                           scan_parameters: MACDDivergenceScanParameters) -> ScanResult:
+        """创建扫描结果对象"""
+        # 转换结果项为字典格式以兼容现有的ScanResultFactory
+        result_dicts = [item.to_dict() for item in scan_items]
         
-    def execute(self, 
-                source: str = None,
-                market: str = None,
-                refresh_data: bool = True,
-                force_refresh: bool = False,
-                output_file: str = None,
-                timeframes: List[str] = ['daily', 'weekly', 'monthly'],
-                lookback_days: int = 60,
-                divergence_type: str = 'both',
-                scan_scope: str = 'watchlist',
-                recent_signals_only: bool = False) -> ScanResult:
+        return ScanResultFactory.create_macd_result(
+            result_items=result_dicts,
+            total_scanned=total_scanned,
+            scan_time=datetime.now(),
+            scan_parameters=scan_parameters.to_dict()
+        )
+    
+    def _get_csv_headers(self) -> List[str]:
+        """获取CSV文件的列标题"""
+        return [
+            '股票代码', '市场', '股票名称', '背离信号摘要', '最新信号摘要',
+            '顶背离总数', '底背离总数', '背离总数',
+            '日线顶背离', '日线底背离', '周线顶背离', '周线底背离', 
+            '月线顶背离', '月线底背离', '扫描时间'
+        ]
+    
+    def _format_csv_row(self, result_item: MACDDivergenceScanResultItem) -> List[Any]:
+        """将结果项格式化为CSV行数据"""
+        # 统计各时间周期的背离数量
+        daily_bearish = len(result_item.timeframe_results.get('daily', {}).get('divergences', {}).get('bearish_divergences', []))
+        daily_bullish = len(result_item.timeframe_results.get('daily', {}).get('divergences', {}).get('bullish_divergences', []))
+        weekly_bearish = len(result_item.timeframe_results.get('weekly', {}).get('divergences', {}).get('bearish_divergences', []))
+        weekly_bullish = len(result_item.timeframe_results.get('weekly', {}).get('divergences', {}).get('bullish_divergences', []))
+        monthly_bearish = len(result_item.timeframe_results.get('monthly', {}).get('divergences', {}).get('bearish_divergences', []))
+        monthly_bullish = len(result_item.timeframe_results.get('monthly', {}).get('divergences', {}).get('bullish_divergences', []))
+        
+        return [
+            result_item.symbol,
+            result_item.market,
+            result_item.name,
+            result_item.divergence_summary,
+            result_item.latest_signal_summary,
+            result_item.total_divergences['bearish'],
+            result_item.total_divergences['bullish'],
+            result_item.total_divergences['total'],
+            daily_bearish,
+            daily_bullish,
+            weekly_bearish,
+            weekly_bullish,
+            monthly_bearish,
+            monthly_bullish,
+            datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        ]
+    
+    def _print_results(self, scan_result: ScanResult) -> None:
+        """打印扫描结果"""
+        result_dict = scan_result.to_dict() if hasattr(scan_result, 'to_dict') else scan_result
+        
+        print(f"\n=== MACD背离信号扫描结果 ===")
+        print(f"扫描时间: {result_dict.get('scan_time', datetime.now())}")
+        print(f"扫描范围: {result_dict.get('scan_parameters', {}).get('scan_period', '未知')}")
+        print(f"总扫描数量: {result_dict.get('total_scanned', 0)}")
+        print(f"发现信号数量: {len(result_dict.get('stocks_with_signals', []))}")
+        
+        stocks_with_signals = result_dict.get('stocks_with_signals', [])
+        if not stocks_with_signals:
+            print("\n未发现任何MACD背离信号")
+            return
+        
+        print(f"\n发现 {len(stocks_with_signals)} 只股票有MACD背离信号:")
+        print("-" * 100)
+        
+        for i, stock_data in enumerate(stocks_with_signals, 1):
+            symbol = stock_data.get('symbol', '')
+            market = stock_data.get('market', '')
+            name = stock_data.get('name', '')
+            divergence_summary = stock_data.get('divergence_summary', '')
+            latest_signal_summary = stock_data.get('latest_signal_summary', '')
+            
+            print(f"{i:2d}. {format_stock_display_name(symbol, market, name)}")
+            print(f"    背离信号: {divergence_summary}")
+            print(f"    最新信号: {latest_signal_summary}")
+            
+            # 显示详细的时间周期信息
+            timeframe_results = stock_data.get('timeframe_results', {})
+            for timeframe, data in timeframe_results.items():
+                if 'divergences' in data:
+                    timeframe_summary = self._get_timeframe_divergence_summary(data)
+                    if timeframe_summary:
+                        timeframe_name = {'daily': '日线', 'weekly': '周线', 'monthly': '月线'}.get(timeframe, timeframe)
+                        print(f"    {timeframe_name}: {timeframe_summary}")
+            print()
+    
+    def _get_timeframe_divergence_summary(self, timeframe_data: Dict[str, Any]) -> str:
+        """获取时间周期背离摘要"""
+        if 'divergences' not in timeframe_data:
+            return ''
+        
+        divergences = timeframe_data['divergences']
+        bearish_count = len(divergences.get('bearish_divergences', []))
+        bullish_count = len(divergences.get('bullish_divergences', []))
+        
+        if bearish_count == 0 and bullish_count == 0:
+            return ''
+        
+        summary_parts = []
+        if bearish_count > 0:
+            summary_parts.append(f"顶背离{bearish_count}个")
+        if bullish_count > 0:
+            summary_parts.append(f"底背离{bullish_count}个")
+        
+        return ', '.join(summary_parts)
+    
+    def _save_results(self, scan_result: ScanResult, output_file: str) -> None:
+        """保存扫描结果到文件"""
+        result_dict = scan_result.to_dict() if hasattr(scan_result, 'to_dict') else scan_result
+        
+        # 如果没有指定输出文件，使用自动生成的路径
+        if not output_file:
+            output_file = self._generate_auto_output_path()
+        
+        # 确保输出目录存在
+        os.makedirs(os.path.dirname(output_file), exist_ok=True)
+        
+        # 保存CSV文件
+        csv_file = output_file.replace('.json', '.csv') if output_file.endswith('.json') else f"{output_file}.csv"
+        self._save_csv_results(result_dict.get('stocks_with_signals', []), csv_file)
+        
+        # 保存JSON文件
+        json_file = output_file.replace('.csv', '.json') if output_file.endswith('.csv') else f"{output_file}.json"
+        with open(json_file, 'w', encoding='utf-8') as f:
+            json.dump(result_dict, f, ensure_ascii=False, indent=2, default=str)
+        
+        print(f"\n结果已保存到:")
+        print(f"  CSV文件: {csv_file}")
+        print(f"  JSON文件: {json_file}")
+    
+    def _save_csv_results(self, stocks_with_signals: List[Dict], csv_file: str) -> None:
+        """保存CSV格式的结果"""
+        if not stocks_with_signals:
+            return
+        
+        with open(csv_file, 'w', newline='', encoding='utf-8') as f:
+            writer = csv.writer(f)
+            
+            # 写入标题行
+            writer.writerow(self._get_csv_headers())
+            
+            # 写入数据行
+            for stock_data in stocks_with_signals:
+                # 创建临时的结果项对象用于格式化
+                result_item = MACDDivergenceScanResultItem(
+                    symbol=stock_data.get('symbol', ''),
+                    market=stock_data.get('market', ''),
+                    name=stock_data.get('name', ''),
+                    timeframe_results=stock_data.get('timeframe_results', {})
+                )
+                writer.writerow(self._format_csv_row(result_item))
+    
+    def _generate_auto_output_path(self) -> str:
+        """生成自动输出文件路径"""
+        # 创建输出目录
+        output_dir = os.path.join(os.getcwd(), 'output', 'scan_results')
+        os.makedirs(output_dir, exist_ok=True)
+        
+        # 生成文件名
+        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        filename = f"macd_divergence_scan_{timestamp}"
+        
+        return os.path.join(output_dir, filename)
+        
+    def execute(self, **kwargs) -> ScanResult:
         """
         执行MACD背离信号扫描
         
         Args:
-            source: 自选股来源过滤
-            market: 市场过滤
-            refresh_data: 是否刷新数据到最新
-            force_refresh: 是否强制刷新（忽略数据检查）
-            output_file: 输出文件路径
-            timeframes: 时间周期列表
-            lookback_days: 背离检测回看天数
-            divergence_type: 背离类型 ('bullish'=只看多, 'bearish'=只看空, 'both'=都扫描)
-            scan_scope: 扫描范围 ('watchlist'=自选股票, 'all'=全局股票)
-            recent_signals_only: 是否只过滤最近1周有信号的股票
+            **kwargs: 扫描参数，包括：
+                source: 自选股来源过滤
+                market: 市场过滤
+                refresh_data: 是否刷新数据到最新
+                force_refresh: 是否强制刷新（忽略数据检查）
+                output_file: 输出文件路径
+                timeframes: 时间周期列表
+                lookback_days: 背离检测回看天数
+                divergence_type: 背离类型 ('bullish'=只看多, 'bearish'=只看空, 'both'=都扫描)
+                scan_scope: 扫描范围 ('watchlist'=自选股票, 'all'=全局股票)
+                recent_signals_only: 是否只过滤最近1周有信号的股票
             
         Returns:
             ScanResult: 扫描结果
         """
-        scope_name = "自选股票" if scan_scope == 'watchlist' else "全局股票"
+        # 获取扫描参数
+        params = self._get_scan_parameters(**kwargs)
+        
+        # 打印扫描开始信息
+        scope_name = "自选股票" if params.scan_scope == 'watchlist' else "全局股票"
         print(f"开始扫描{scope_name}MACD顶底背离信号...")
+        print(f"扫描参数: 时间周期={params.timeframes}, 回看天数={params.lookback_days}, 背离类型={params.divergence_type}")
         
         # 1. 获取股票列表
         print(f"\n1. 获取{scope_name}列表...")
-        if scan_scope == 'watchlist':
-            watchlist = self._get_watchlist(source, market)
+        if params.scan_scope == 'watchlist':
+            stocks = self._get_watchlist_stocks(params.source, params.market)
         else:
-            watchlist = self._get_all_stocks(market)
-        print(f"找到 {len(watchlist)} 只{scope_name}")
+            stocks = self._get_all_market_stocks(params.market)
+        print(f"找到 {len(stocks)} 只{scope_name}")
         
-        if not watchlist:
+        if not stocks:
             print(f"没有找到{scope_name}")
-            return {'stocks_with_signals': [], 'total_scanned': 0, 'scan_time': datetime.now()}
+            return self._create_scan_result([], 0, params)
         
-        # 2. 刷新股票数据
-        if refresh_data:
+        # 2. 刷新股票数据（如果需要）
+        if params.refresh_data:
             print("\n2. 刷新股票数据到最新...")
-            self._refresh_watchlist_data(watchlist, force_refresh)
+            self._refresh_stocks_data(stocks, params.force_refresh)
         
         # 3. 扫描MACD背离信号
         print("\n3. 扫描MACD背离信号...")
-        divergence_results = self._scan_macd_divergences(watchlist, timeframes, lookback_days, divergence_type, recent_signals_only)
+        scan_items = self._scan_stocks(stocks, **kwargs)
         
-        # 4. 输出结果
-        scan_result = ScanResultFactory.create_macd_result(
-            result_items=divergence_results,
-            total_scanned=len(watchlist),
-            scan_time=datetime.now(),
-            scan_parameters={
-                'source': source,
-                'market': market,
-                'refresh_data': refresh_data,
-                'force_refresh': force_refresh,
-                'timeframes': timeframes,
-                'lookback_days': lookback_days,
-                'divergence_type': divergence_type,
-                'scan_scope': scan_scope,
-                'recent_signals_only': recent_signals_only,
-                'scan_period': f'最近{lookback_days}天' + ('（仅1周内信号）' if recent_signals_only else '')
-            }
-        )
+        # 4. 创建扫描结果
+        scan_result = self._create_scan_result(scan_items, len(stocks), params)
         
-        # 为了保持向后兼容性，转换为字典用于打印和保存
-        result_dict = scan_result.to_dict()
-        self._print_results(result_dict)
+        # 5. 打印结果
+        self._print_results(scan_result)
         
-        # 5. 保存到文件
-        if output_file or True:  # 默认保存
-            output_path = self._save_results(result_dict, output_file)
-            print(f"\n结果已保存到: {output_path}")
+        # 6. 保存到文件
+        output_file = params.output_file or self._generate_auto_output_path()
+        self._save_results(scan_result, output_file)
         
         return scan_result
+    
+    def _get_watchlist_stocks(self, source: str = None, market: str = None) -> List[Dict[str, str]]:
+        """获取自选股票列表（重命名以适配新架构）"""
+        return self._get_watchlist(source, market)
+    
+    def _get_all_market_stocks(self, market: str = None) -> List[Dict[str, str]]:
+        """获取全局股票列表（重命名以适配新架构）"""
+        return self._get_all_stocks(market)
+    
+    def _refresh_stocks_data(self, stocks: List[Dict[str, str]], force_refresh: bool = False) -> None:
+        """刷新股票数据（重命名以适配新架构）"""
+        return self._refresh_watchlist_data(stocks, force_refresh)
     
     def _get_watchlist(self, source: str = None, market: str = None) -> List[Dict[str, str]]:
         """获取自选股票列表"""

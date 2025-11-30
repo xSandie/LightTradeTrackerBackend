@@ -26,6 +26,7 @@ try:
     from config.database import DatabaseManager
     from repositories.watchlist_repository import WatchlistRepository
     from repositories.a_stock_market_repository import AStockMarketRepository
+    from repositories.us_stock_market_repository import USStockMarketRepository
     from services.stock_refresh_service import StockRefreshService
     from utils.data_fetcher import get_stock_data_smart
 except ImportError as e:
@@ -47,6 +48,7 @@ class BaseScanCommand(ABC):
         self.db_manager = DatabaseManager()
         self.watchlist_repo = WatchlistRepository(self.db_manager)
         self.a_stock_repo = AStockMarketRepository(self.db_manager)
+        self.us_stock_repo = USStockMarketRepository(self.db_manager)
         self.stock_repo = DailyStockRepository(self.db_manager)
         self.refresh_service = StockRefreshService(self.db_manager)
         self._setup_indicators()
@@ -455,24 +457,38 @@ class BaseScanCommand(ABC):
         """获取全市场股票列表
         
         Args:
-            market: 市场过滤
+            market: 市场过滤 ('cn'=A股, 'us'=美股, None=所有市场)
             
         Returns:
             List[Dict[str, Any]]: 全市场股票列表
         """
+        stocks = []
+        
         try:
-            a_stocks = self.a_stock_repo.get_all_stocks(is_active=True)
-            stocks = []
-            for stock in a_stocks:
-                if market and market != 'cn':
-                    continue
-                stocks.append({
-                    'symbol': stock.symbol,
-                    'market': 'cn',
-                    'name': stock.name or '',
-                    'source': 'a_stock_market'
-                })
+            # 获取A股数据
+            if market is None or market == 'cn':
+                a_stocks = self.a_stock_repo.get_all_stocks(is_active=True)
+                for stock in a_stocks:
+                    stocks.append({
+                        'symbol': stock.symbol,
+                        'market': 'cn',
+                        'name': stock.name or '',
+                        'source': 'a_stock_market'
+                    })
+            
+            # 获取美股数据
+            if market is None or market == 'us':
+                us_stocks = self.us_stock_repo.get_all_stocks(is_active=True)
+                for stock in us_stocks:
+                    stocks.append({
+                        'symbol': stock.symbol,
+                        'market': 'us',
+                        'name': stock.name or '',
+                        'source': 'us_stock_market'
+                    })
+            
             return stocks
+            
         except Exception as e:
             self.logger.error(f"获取全市场股票列表失败: {str(e)}")
             return []

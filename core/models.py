@@ -100,6 +100,8 @@ class USStockMarket(Base):
     market_cap = Column(DECIMAL(20, 2))                        # 总市值（USD）
     exchange = Column(String(50))                              # 交易所
     is_active = Column(Boolean, default=True)                  # 是否活跃
+    remark = Column(Text)                                      # 简短备注
+    tags = Column(String(500))                                 # 标签名缓存
     last_refreshed_at = Column(DateTime)                       # 最后刷新时间
     created_at = Column(DateTime, default=datetime.now)
     updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
@@ -156,6 +158,8 @@ class AStockMarket(Base):
     market_cap = Column(DECIMAL(20, 2))  # 总市值
     exchange = Column(String(20))  # 交易所（上交所/深交所）
     is_active = Column(Boolean, default=True)  # 是否活跃
+    remark = Column(Text)  # 简短备注
+    tags = Column(String(500))  # 标签名缓存
     last_refreshed_at = Column(DateTime)  # 最后刷新时间
     created_at = Column(DateTime, default=datetime.now)
     updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
@@ -261,6 +265,77 @@ class Watchlist(Base):
     
     def __repr__(self):
         return f"<Watchlist(symbol='{self.symbol}', name='{self.name}', market='{self.market}')>"
+
+
+class Tag(Base):
+    """标签表"""
+    __tablename__ = 'tags'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    name = Column(String(50), unique=True, nullable=False)
+    color = Column(String(7))  # Hex color code
+    created_at = Column(DateTime, default=datetime.now)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            'id': self.id,
+            'name': self.name,
+            'color': self.color,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+
+
+class StockTag(Base):
+    """股票-标签关联表"""
+    __tablename__ = 'stock_tags'
+
+    stock_symbol = Column(String(32), nullable=False)
+    stock_market = Column(String(10), nullable=False)
+    tag_id = Column(Integer, nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint('stock_symbol', 'stock_market', 'tag_id', name='uq_stock_tag'),
+        Index('idx_stock_tag_stock', 'stock_symbol', 'stock_market'),
+        Index('idx_stock_tag_tag', 'tag_id'),
+        {"sqlite_autoincrement": True}, # Though this is a link table, using composite PK usually.
+    )
+    
+    # Using a composite primary key is standard for link tables, but here we can just use the columns
+    # and rely on the UniqueConstraint. However, SQLAlchemy requires a PK.
+    # So I will make them PKs.
+    __mapper_args__ = {
+        "primary_key": [stock_symbol, stock_market, tag_id]
+    }
+
+
+class StockNote(Base):
+    """股票笔记表"""
+    __tablename__ = 'stock_notes'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    symbol = Column(String(32), nullable=False)
+    market = Column(String(10), nullable=False)
+    title = Column(String(200))
+    content = Column(Text)
+    rating = Column(Integer)  # 1-5
+    created_at = Column(DateTime, default=datetime.now)
+    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
+
+    __table_args__ = (
+        Index('idx_stock_note_stock', 'symbol', 'market'),
+    )
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            'id': self.id,
+            'symbol': self.symbol,
+            'market': self.market,
+            'title': self.title,
+            'content': self.content,
+            'rating': self.rating,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'updated_at': self.updated_at.isoformat() if self.updated_at else None
+        }
 
 # 数据传输对象（DTO）
 @dataclass

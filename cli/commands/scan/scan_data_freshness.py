@@ -102,6 +102,42 @@ class DataFreshnessScanner(BaseScanCommand):
         else:
             return today  # 工作日返回当天
     
+    def _scan_stocks_with_data(self, stocks: List[Dict[str, Any]], **kwargs) -> List[Any]:
+        """重写基类方法，确保即使无数据的股票也会被扫描
+        
+        Args:
+            stocks: 待扫描的股票列表
+            **kwargs: 扫描参数
+            
+        Returns:
+            List[Any]: 扫描结果项列表
+        """
+        scan_results = []
+        
+        for stock in stocks:
+            try:
+                # 获取股票数据（但不跳过无数据的股票）
+                data = self._get_stock_data(
+                    stock['symbol'], 
+                    stock['market'],
+                    force_update=kwargs.get('force_update', False)
+                )
+                
+                # 对于数据刷新扫描，即使数据为空也要调用扫描逻辑
+                result = self._scan_single_stock(stock, data, **kwargs)
+                if result is not None:
+                    # 处理返回单个对象或列表的情况
+                    if isinstance(result, list):
+                        scan_results.extend(result)
+                    else:
+                        scan_results.append(result)
+                        
+            except Exception as e:
+                self.logger.error(f"扫描股票 {stock['symbol']} 失败: {str(e)}")
+                continue
+        
+        return scan_results
+    
     def _scan_single_stock(self, stock: Dict[str, Any], data: Any, **kwargs) -> Optional[Dict[str, Any]]:
         """扫描单只股票的数据刷新状态
         
@@ -123,15 +159,15 @@ class DataFreshnessScanner(BaseScanCommand):
             latest_date = self.stock_repo.get_latest_date(symbol, market)
             
             if latest_date is None:
-                # 没有数据的股票
-                self.logger.debug(f"股票 {symbol} ({market}) 暂无数据")
+                # 没有数据的股票，判定为落后
+                self.logger.debug(f"股票 {symbol} ({market}) 暂无数据，判定为落后")
                 return {
                     'symbol': symbol,
                     'market': market,
-                    'status': 'no_data',
+                    'status': 'outdated',
                     'latest_date': None,
-                    'days_behind': None,
-                    'message': '暂无数据'
+                    'days_behind': float('inf'),  # 无数据视为无限落后
+                    'message': '暂无数据（判定为落后）'
                 }
             else:
                 # 计算落后天数
@@ -173,7 +209,11 @@ class DataFreshnessScanner(BaseScanCommand):
         """创建扫描结果对象"""
         # 分离过期股票和无数据股票
         outdated_stocks = [item for item in scan_items if item['status'] == 'outdated']
-        no_data_stocks = [item for item in scan_items if item['status'] in ['no_data', 'error']]
+        no_data_stocks = [item for item in scan_items if item['status'] == 'error']  # 只有错误状态的股票归为no_data_stocks
+        
+        # 进一步分离有数据但过期的股票和无数据的股票（用于统计显示）
+        outdated_with_data = [item for item in outdated_stocks if item['latest_date'] is not None]
+        outdated_no_data = [item for item in outdated_stocks if item['latest_date'] is None]
         
         # 获取扫描的市场列表
         markets_scanned = list(set(item['market'] for item in scan_items)) if scan_items else []
@@ -196,28 +236,40 @@ class DataFreshnessScanner(BaseScanCommand):
     
     def _format_csv_row(self, result_item: Any) -> List[Any]:
         """将结果项格式化为CSV行数据"""
+        days_behind = result_item['days_behind']
+        if days_behind == float('inf'):
+            days_behind_str = '无数据'
+        elif days_behind is None:
+            days_behind_str = ''
+        else:
+            days_behind_str = str(days_behind)
+            
         return [
             result_item['symbol'],
             result_item['market'],
             result_item['status'],
             result_item['latest_date'] or '',
-            result_item['days_behind'] or '',
+            days_behind_str,
             result_item['message']
         ]
     
     def _print_results(self, scan_result: DataFreshnessResult) -> None:
         """打印扫描结果"""
+        # 分离有数据但过期的股票和无数据的股票
+        outdated_with_data = [item for item in scan_result.outdated_stocks if item['latest_date'] is not None]
+        outdated_no_data = [item for item in scan_result.outdated_stocks if item['latest_date'] is None]
+        
         print(f"\n=== 扫描结果摘要 ===")
         print(f"扫描时间: {scan_result.scan_time.strftime('%Y-%m-%d %H:%M:%S')}")
         print(f"最新交易日: {scan_result.latest_trading_day}")
         print(f"扫描市场: {', '.join(scan_result.markets_scanned) if scan_result.markets_scanned else '所有市场'}")
         print(f"总检查股票数: {scan_result.total_scanned}")
-        print(f"数据过期股票数: {scan_result.outdated_count}")
-        print(f"暂无数据股票数: {scan_result.no_data_count}")
+        print(f"数据落后股票数: {scan_result.outdated_count} (其中无数据: {len(outdated_no_data)}, 有数据但过期: {len(outdated_with_data)})")
+        print(f"检查失败股票数: {scan_result.no_data_count}")
         
-        # 如果有过期股票，显示前10个
+        # 如果有落后股票，显示前10个
         if scan_result.outdated_stocks:
-            print(f"\n=== 数据过期股票示例（前10个）===")
+            print(f"\n=== 数据落后股票示例（前10个）===")
             for stock in scan_result.outdated_stocks[:10]:
                 print(f"{stock['symbol']} ({stock['market']}): {stock['message']}")
             

@@ -3,8 +3,8 @@
 """
 两日涨幅检测指标
 
-检测传入的2日价格数据中，后一日的收盘价是否达到前一日的指定涨幅百分比。
-该指标用于识别短期内有显著涨幅的股票。
+检测传入的2日价格数据中，识别后一日几乎涨停但前一日未涨停的股票。
+该指标用于识别短期内有显著涨幅突破的股票。
 """
 
 import pandas as pd
@@ -20,18 +20,22 @@ class TwoDayGainIndicator(BaseIndicator):
     
     def __init__(self):
         super().__init__(
-            name="涨停板检测指标", 
-            description="检测股票是否接近或达到涨停板（默认10%涨幅），用于筛选强势股票"
+            name="两日涨停突破检测指标", 
+            description="检测后一日几乎涨停但前一日未涨停的股票，用于识别涨停突破信号"
         )
-        self.logger = logging.getLogger(f"{__name__}.{self.__class__.__name__}")
     
-    def calculate(self, data: pd.DataFrame, target_gain_pct: float = 9.5) -> Dict[str, Any]:
+    def calculate(self, data: pd.DataFrame, 
+                 curr_day_limit_threshold: float = 9.5,
+                 prev_day_limit_threshold: float = 9.5,
+                 **kwargs) -> Dict[str, Any]:
         """
         计算两日涨幅检测指标
         
         Args:
             data: 股票数据DataFrame，包含close列
-            target_gain_pct: 目标涨幅百分比，默认9.5%（A股涨停板）
+            curr_day_limit_threshold: 后一日涨停阈值，默认9.5%（A股涨停板）
+            prev_day_limit_threshold: 前一日涨停阈值，默认9.5%（A股涨停板）
+            **kwargs: 其他参数
             
         Returns:
             Dict: 计算结果
@@ -41,55 +45,68 @@ class TwoDayGainIndicator(BaseIndicator):
             if not self.validate_data(data):
                 return self._create_error_result("数据验证失败")
             
-            # 检查是否有足够的数据（至少2天）
-            if len(data) < 2:
-                return self._create_error_result("数据不足，需要至少2天的价格数据")
+            # 检查是否有足够的数据（至少3天）
+            if len(data) < 3:
+                return self._create_error_result("数据不足，需要至少3天的价格数据")
             
-            # 获取最后两天的收盘价
+            # 获取最后三天的收盘价（需要计算前一日的涨幅）
             close_prices = data['close'].astype(float)
             
-            # 获取前一日和后一日的收盘价
-            if len(close_prices) >= 2:
-                # 取最后两个交易日
-                prev_close = float(close_prices.iloc[-2])  # 前一日收盘价
-                curr_close = float(close_prices.iloc[-1])  # 后一日收盘价
+            # 获取前两日、前一日和当前日的收盘价
+            if len(close_prices) >= 3:
+                # 取最后三个交易日
+                prev_prev_close = float(close_prices.iloc[-3])  # 前两日收盘价
+                prev_close = float(close_prices.iloc[-2])       # 前一日收盘价
+                curr_close = float(close_prices.iloc[-1])       # 当前日收盘价
                 
                 # 获取对应的日期
+                prev_prev_date = data.index[-3].strftime('%Y-%m-%d') if hasattr(data.index[-3], 'strftime') else str(data.index[-3])
                 prev_date = data.index[-2].strftime('%Y-%m-%d') if hasattr(data.index[-2], 'strftime') else str(data.index[-2])
                 curr_date = data.index[-1].strftime('%Y-%m-%d') if hasattr(data.index[-1], 'strftime') else str(data.index[-1])
             else:
-                return self._create_error_result("无法获取足够的价格数据")
+                return self._create_error_result("数据不足，需要至少3天的价格数据来计算两日涨幅")
             
-            # 计算实际涨幅百分比
-            if prev_close <= 0:
-                return self._create_error_result("前一日收盘价数据异常")
+            # 计算前一日和当前日的涨幅百分比
+            if prev_prev_close <= 0 or prev_close <= 0:
+                return self._create_error_result("收盘价数据异常")
             
-            actual_gain_pct = ((curr_close - prev_close) / prev_close) * 100
+            prev_day_gain_pct = ((prev_close - prev_prev_close) / prev_prev_close) * 100
+            curr_day_gain_pct = ((curr_close - prev_close) / prev_close) * 100
             
-            # 判断是否达到目标涨幅
-            meets_target = actual_gain_pct >= target_gain_pct
+            # 判断是否满足条件：后一日几乎涨停但前一日未涨停
+            prev_day_not_limit = prev_day_gain_pct < prev_day_limit_threshold
+            curr_day_near_limit = curr_day_gain_pct >= curr_day_limit_threshold
+            meets_target = prev_day_not_limit and curr_day_near_limit
             
             # 计算涨幅金额
-            gain_amount = curr_close - prev_close
+            prev_day_gain_amount = prev_close - prev_prev_close
+            curr_day_gain_amount = curr_close - prev_close
             
             # 构建结果
             result = {
                 'signal': meets_target,
-                'meets_target_gain': meets_target,
-                'target_gain_pct': float(target_gain_pct),
-                'actual_gain_pct': float(actual_gain_pct),
-                'gain_amount': float(gain_amount),
+                'meets_target_condition': meets_target,
+                'prev_day_not_limit': prev_day_not_limit,
+                'curr_day_near_limit': curr_day_near_limit,
+                'prev_day_limit_threshold': float(prev_day_limit_threshold),
+                'curr_day_limit_threshold': float(curr_day_limit_threshold),
+                'prev_day_gain_pct': float(prev_day_gain_pct),
+                'curr_day_gain_pct': float(curr_day_gain_pct),
+                'prev_day_gain_amount': float(prev_day_gain_amount),
+                'curr_day_gain_amount': float(curr_day_gain_amount),
+                'prev_prev_date': prev_prev_date,
                 'prev_date': prev_date,
                 'curr_date': curr_date,
+                'prev_prev_close': float(prev_prev_close),
                 'prev_close': float(prev_close),
                 'curr_close': float(curr_close),
                 'data_sufficient': True,
-                'trading_days_analyzed': 2,
+                'trading_days_analyzed': 3,
                 'calculation_time': datetime.now().isoformat()
             }
             
             # 添加信号强度评估
-            result['signal_strength'] = self._calculate_signal_strength(actual_gain_pct, target_gain_pct)
+            result['signal_strength'] = self._calculate_signal_strength(curr_day_gain_pct, curr_day_limit_threshold)
             
             # 添加建议
             result['recommendation'] = self._get_recommendation(result)
@@ -173,18 +190,24 @@ class TwoDayGainIndicator(BaseIndicator):
         Returns:
             str: 投资建议
         """
-        if not result.get('meets_target_gain', False):
+        if not result.get('meets_target_condition', False):
             return "观望"
         
-        actual_gain = result.get('actual_gain_pct', 0)
-        target_gain = result.get('target_gain_pct', 9.5)
+        curr_day_gain = result.get('curr_day_gain_pct', 0)
+        curr_day_threshold = result.get('curr_day_limit_threshold', 9.5)
+        prev_day_gain = result.get('prev_day_gain_pct', 0)
         
-        if actual_gain >= target_gain * 2:
+        # 根据当前日涨幅和前一日涨幅的差异给出建议
+        gain_breakthrough = curr_day_gain - prev_day_gain
+        
+        if curr_day_gain >= curr_day_threshold * 1.05:  # 超过涨停阈值5%
             return "强烈关注"
-        elif actual_gain >= target_gain * 1.5:
+        elif gain_breakthrough >= 8:  # 涨幅突破超过8个百分点
             return "重点关注"
-        else:
+        elif gain_breakthrough >= 5:  # 涨幅突破超过5个百分点
             return "关注"
+        else:
+            return "轻度关注"
     
     def _create_error_result(self, reason: str) -> Dict[str, Any]:
         """
@@ -198,45 +221,58 @@ class TwoDayGainIndicator(BaseIndicator):
         """
         return {
             'signal': False,
-            'meets_target_gain': False,
+            'meets_target_condition': False,
             'data_sufficient': False,
             'error': True,
             'reason': reason,
             'calculation_time': datetime.now().isoformat()
         }
     
-    def analyze_two_days(self, prev_close: float, curr_close: float, 
-                        target_gain_pct: float = 10.0) -> Dict[str, Any]:
+    def analyze_three_days(self, prev_prev_close: float, prev_close: float, curr_close: float,
+                          curr_day_limit_threshold: float = 9.5,
+                          prev_day_limit_threshold: float = 9.5) -> Dict[str, Any]:
         """
-        直接分析两个收盘价的涨幅
+        直接分析三个收盘价的涨幅突破
         
         Args:
+            prev_prev_close: 前两日收盘价
             prev_close: 前一日收盘价
             curr_close: 当前日收盘价
-            target_gain_pct: 目标涨幅百分比
+            curr_day_limit_threshold: 后一日涨停阈值
+            prev_day_limit_threshold: 前一日涨停阈值
             
         Returns:
             Dict: 分析结果
         """
         try:
-            if prev_close <= 0:
-                return self._create_error_result("前一日收盘价数据异常")
+            if prev_prev_close <= 0 or prev_close <= 0:
+                return self._create_error_result("收盘价数据异常")
             
-            # 计算实际涨幅百分比
-            actual_gain_pct = ((curr_close - prev_close) / prev_close) * 100
+            # 计算前一日和当前日的涨幅百分比
+            prev_day_gain_pct = ((prev_close - prev_prev_close) / prev_prev_close) * 100
+            curr_day_gain_pct = ((curr_close - prev_close) / prev_close) * 100
             
-            # 判断是否达到目标涨幅
-            meets_target = actual_gain_pct >= target_gain_pct
+            # 判断是否满足条件：后一日几乎涨停但前一日未涨停
+            prev_day_not_limit = prev_day_gain_pct < prev_day_limit_threshold
+            curr_day_near_limit = curr_day_gain_pct >= curr_day_limit_threshold
+            meets_target = prev_day_not_limit and curr_day_near_limit
             
             # 计算涨幅金额
-            gain_amount = curr_close - prev_close
+            prev_day_gain_amount = prev_close - prev_prev_close
+            curr_day_gain_amount = curr_close - prev_close
             
             result = {
                 'signal': meets_target,
-                'meets_target_gain': meets_target,
-                'target_gain_pct': float(target_gain_pct),
-                'actual_gain_pct': float(actual_gain_pct),
-                'gain_amount': float(gain_amount),
+                'meets_target_condition': meets_target,
+                'prev_day_not_limit': prev_day_not_limit,
+                'curr_day_near_limit': curr_day_near_limit,
+                'prev_day_limit_threshold': float(prev_day_limit_threshold),
+                'curr_day_limit_threshold': float(curr_day_limit_threshold),
+                'prev_day_gain_pct': float(prev_day_gain_pct),
+                'curr_day_gain_pct': float(curr_day_gain_pct),
+                'prev_day_gain_amount': float(prev_day_gain_amount),
+                'curr_day_gain_amount': float(curr_day_gain_amount),
+                'prev_prev_close': float(prev_prev_close),
                 'prev_close': float(prev_close),
                 'curr_close': float(curr_close),
                 'data_sufficient': True,
@@ -244,7 +280,7 @@ class TwoDayGainIndicator(BaseIndicator):
             }
             
             # 添加信号强度评估
-            result['signal_strength'] = self._calculate_signal_strength(actual_gain_pct, target_gain_pct)
+            result['signal_strength'] = self._calculate_signal_strength(curr_day_gain_pct, curr_day_limit_threshold)
             
             # 添加建议
             result['recommendation'] = self._get_recommendation(result)
@@ -252,5 +288,5 @@ class TwoDayGainIndicator(BaseIndicator):
             return result
             
         except Exception as e:
-            self.logger.error(f"分析两日涨幅时发生错误: {str(e)}")
+            self.logger.error(f"分析三日涨幅时发生错误: {str(e)}")
             return self._create_error_result(f"计算错误: {str(e)}")

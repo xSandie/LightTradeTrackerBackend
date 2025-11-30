@@ -16,7 +16,7 @@
 # next.js
 /.next/
 /out/
-
+logs/*
 venv/
 # production
 /build
@@ -26,6 +26,7 @@ imports/
 .DS_Store
 *.pem
 *.db
+data/logs/
 # debug
 npm-debug.log*
 yarn-debug.log*

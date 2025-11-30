@@ -11,6 +11,7 @@ import os
 import sys
 import json
 import logging
+import pandas as pd
 from datetime import datetime
 from typing import List, Dict, Any, Optional
 
@@ -103,7 +104,35 @@ class NarrowRangeScanCommand(BaseScanCommand):
     
     def _setup_indicators(self) -> None:
         """设置窄幅整理技术指标实例"""
-        self.indicator = NarrowRangeIndicator(self.db_manager)
+        self.indicator = NarrowRangeIndicator()
+        
+    def _get_csv_headers(self) -> List[str]:
+        """获取CSV表头"""
+        return [
+            '代码', '名称', '市场', '来源',
+            '当前价格', '最高价', '最低价', '振幅(%)',
+            '价格位置(%)', '波动率', '最高日期', '最低日期',
+            '最新日期', '建议'
+        ]
+
+    def _format_csv_row(self, item: Any) -> List[str]:
+        """格式化CSV行数据"""
+        return [
+            item.stock_info.symbol,
+            item.stock_info.name,
+            item.stock_info.market,
+            '',  # 来源字段，NarrowRangeScanResultItem中没有直接对应的source字段
+            str(item.current_price),
+            str(item.highest_price),
+            str(item.lowest_price),
+            f"{item.range_pct:.2f}",
+            f"{item.price_position:.1f}",
+            f"{item.volatility:.4f}",
+            item.highest_date,
+            item.lowest_date,
+            item.latest_date,
+            item.recommendation
+        ]
     
     def _get_scan_parameters(self, **kwargs) -> Dict[str, Any]:
         """获取扫描参数"""
@@ -119,71 +148,74 @@ class NarrowRangeScanCommand(BaseScanCommand):
         )
     
     def _scan_stocks(self, stocks: List[Dict[str, Any]], **kwargs) -> List[Any]:
-        """执行具体的股票扫描逻辑"""
-        # 获取扫描参数对象
-        scan_params = self._get_scan_parameters(**kwargs)
-        lookback_days = scan_params.lookback_days
-        max_range_pct = scan_params.max_range_pct
-        min_trading_days = scan_params.min_trading_days
-        price_type = scan_params.price_type
+        """执行具体的股票扫描逻辑
         
-        qualified_stocks = []
-        total_stocks = len(stocks)
+        注意：此方法保留是为了向后兼容，新的实现应该使用 _scan_stocks_with_data 方法
+        """
+        # 调用基类的 _scan_stocks_with_data 方法
+        return self._scan_stocks_with_data(stocks, **kwargs)
         
-        print(f"\n3. 开始扫描窄幅整理股票...")
+    def _scan_single_stock(self, stock: Dict[str, Any], data: pd.DataFrame, **kwargs) -> Any:
+        """扫描单只股票的逻辑
         
-        for i, stock in enumerate(stocks, 1):
-            print(f"  [{i}/{total_stocks}] 分析 {stock['symbol']} ({stock['market']}) {stock['name']}...", end="")
+        Args:
+            stock: 股票信息字典
+            data: 股票数据DataFrame
+            **kwargs: 扫描参数
             
-            try:
-                result = self.indicator.analyze_stock(
-                    stock['symbol'], 
-                    stock['market'],
-                    lookback_days=lookback_days,
-                    max_range_pct=max_range_pct,
-                    min_trading_days=min_trading_days,
-                    price_type=price_type
-                )
-                
-                # 检查是否满足条件
-                if not result.get('data_sufficient', False):
-                    reason = result.get('reason', '数据不足')
-                    print(f"\n    - {reason}")
-                    continue
-                
-                if not result.get('signal', False):
-                    range_pct = result.get('range_pct', 0)
-                    print(f"\n    - 振幅过大({range_pct:.2f}% > {max_range_pct}%)")
-                    continue
-                
-                # 符合条件
-                qualified_stock = {
-                    'symbol': stock['symbol'],
-                    'market': stock['market'],
-                    'name': stock['name'],
-                    'source': stock['source'],
-                    'current_price': result['current_price'],
-                    'highest_price': result['highest_price'],
-                    'lowest_price': result['lowest_price'],
-                    'range_pct': result['range_pct'],
-                    'price_position': result['price_position'],
-                    'volatility': result['volatility'],
-                    'highest_date': result['highest_date'],
-                    'lowest_date': result['lowest_date'],
-                    'latest_date': result['latest_date'],
-                    'recommendation': self.indicator.get_recommendation(result)
-                }
-                qualified_stocks.append(qualified_stock)
-                print(f"\n    ✓ 符合条件 (振幅: {result['range_pct']:.2f}%, 位置: {result['price_position']:.1f}%)")
-                
-            except Exception as e:
-                print(f"\n    - 分析失败: {str(e)}")
-                continue
-        
-        # 按振幅从小到大排序（振幅越小越排在前面）
-        qualified_stocks.sort(key=lambda x: x['range_pct'])
-        
-        return qualified_stocks
+        Returns:
+            Any: 扫描结果项，如果不符合条件返回None
+        """
+        try:
+            # 获取扫描参数
+            scan_params = self._get_scan_parameters(**kwargs)
+            
+            # 调用指标分析
+            result = self.indicator.analyze_stock(
+                symbol=stock['symbol'], 
+                market=stock['market'],
+                data=data,  # 传入数据
+                lookback_days=scan_params.lookback_days,
+                max_range_pct=scan_params.max_range_pct,
+                min_trading_days=scan_params.min_trading_days,
+                price_type=scan_params.price_type
+            )
+            
+            # 检查是否满足条件
+            if not result.get('data_sufficient', False):
+                reason = result.get('reason', '数据不足')
+                print(f"\n    - {reason}")
+                return None
+            
+            if not result.get('signal', False):
+                range_pct = result.get('range_pct', 0)
+                print(f"\n    - 振幅过大({range_pct:.2f}% > {scan_params.max_range_pct}%)")
+                return None
+            
+            # 符合条件，创建结果项
+            qualified_stock = {
+                'symbol': stock['symbol'],
+                'market': stock['market'],
+                'name': stock['name'],
+                'source': stock.get('source', ''),
+                'current_price': result['current_price'],
+                'highest_price': result['highest_price'],
+                'lowest_price': result['lowest_price'],
+                'range_pct': result['range_pct'],
+                'price_position': result['price_position'],
+                'volatility': result['volatility'],
+                'highest_date': result['highest_date'],
+                'lowest_date': result['lowest_date'],
+                'latest_date': result['latest_date'],
+                'recommendation': self.indicator.get_recommendation(result)
+            }
+            
+            print(f"\n    ✓ 符合条件 (振幅: {result['range_pct']:.2f}%, 位置: {result['price_position']:.1f}%)")
+            return qualified_stock
+            
+        except Exception as e:
+            print(f"\n    - 分析失败: {str(e)}")
+            return None
     
     def _create_scan_result(self, scan_items: List[Any], 
                            total_scanned: int, 

@@ -14,6 +14,7 @@ import os
 import sys
 import json
 import logging
+import pandas as pd
 from datetime import datetime
 from typing import List, Dict, Any, Optional
 
@@ -130,90 +131,76 @@ class BreakoutScanCommand(BaseScanCommand):
             scan_scope=kwargs.get('scan_scope', 'watchlist')
         )
     
-    def _scan_stocks(self, stocks: List[Dict[str, Any]], **kwargs) -> List[Any]:
-        """扫描股票"""
-        scan_parameters = self._get_scan_parameters(**kwargs)
-        scan_items = []
+    def _scan_single_stock(self, stock: Dict[str, Any], data: pd.DataFrame, **kwargs) -> Any:
+        """扫描单只股票的逻辑
         
-        self.logger.info(f"开始扫描突破股票，共{len(stocks)}只股票")
-        self.logger.info(f"扫描参数: 横盘天数={scan_parameters.consolidation_days}, "
-                        f"最大振幅={scan_parameters.max_range_pct}%, "
-                        f"突破天数={scan_parameters.breakout_days}, "
-                        f"最小成交量倍数={scan_parameters.min_volume_ratio}, "
-                        f"最小信号强度={scan_parameters.min_signal_strength}")
-        
-        for i, stock in enumerate(stocks, 1):
-            try:
-                symbol = stock['symbol']
-                market = stock['market']
-                name = stock.get('name', '')
+        Args:
+            stock: 股票信息字典
+            data: 股票数据DataFrame
+            **kwargs: 扫描参数
+            
+        Returns:
+            BreakoutScanResultItem: 扫描结果项，如果不符合条件返回None
+        """
+        try:
+            symbol = stock['symbol']
+            market = stock['market']
+            name = stock.get('name', '')
+            
+            # 获取扫描参数
+            scan_parameters = self._get_scan_parameters(**kwargs)
+            
+            self.logger.debug(f"分析股票: {symbol} ({name})")
+            
+            # 计算突破指标
+            result = self.breakout_indicator.calculate(
+                data=data,
+                consolidation_days=scan_parameters.consolidation_days,
+                max_range_pct=scan_parameters.max_range_pct,
+                breakout_days=scan_parameters.breakout_days,
+                min_volume_ratio=scan_parameters.min_volume_ratio
+            )
+            
+            # 检查是否符合条件
+            if (result['is_breakout'] and 
+                result['signal_strength'] >= scan_parameters.min_signal_strength):
                 
-                self.logger.debug(f"[{i}/{len(stocks)}] 分析股票: {symbol} ({name})")
-                
-                # 计算需要的数据天数
-                required_days = scan_parameters.consolidation_days + scan_parameters.breakout_days + 50
-                
-                # 获取股票数据
-                from datetime import datetime, timedelta
-                end_date = datetime.now().strftime('%Y-%m-%d')
-                start_date = (datetime.now() - timedelta(days=required_days)).strftime('%Y-%m-%d')
-                
-                stock_data = self.breakout_indicator.get_stock_data(
+                stock_info = StockInfo(
                     symbol=symbol,
                     market=market,
-                    start_date=start_date,
-                    end_date=end_date
+                    name=name,
+                    display_name=f"{symbol}({name})"
                 )
                 
-                if stock_data is None or stock_data.empty:
-                    self.logger.warning(f"股票 {symbol} 数据为空，跳过")
-                    continue
-                
-                # 计算突破指标
-                result = self.breakout_indicator.calculate(
-                    data=stock_data,
-                    consolidation_days=scan_parameters.consolidation_days,
-                    max_range_pct=scan_parameters.max_range_pct,
-                    breakout_days=scan_parameters.breakout_days,
-                    min_volume_ratio=scan_parameters.min_volume_ratio
+                scan_item = BreakoutScanResultItem(
+                    stock_info=stock_info,
+                    is_breakout=result['is_breakout'],
+                    signal_strength=result['signal_strength'],
+                    analysis_date=result['analysis_date'],
+                    consolidation=result['consolidation'],
+                    breakout=result['breakout'],
+                    parameters=result['parameters'],
+                    recommendation=result['recommendation']
                 )
                 
-                # 检查是否符合条件
-                if (result['is_breakout'] and 
-                    result['signal_strength'] >= scan_parameters.min_signal_strength):
-                    
-                    stock_info = StockInfo(
-                        symbol=symbol,
-                        market=market,
-                        name=name,
-                        display_name=f"{symbol}({name})"
-                    )
-                    
-                    scan_item = BreakoutScanResultItem(
-                        stock_info=stock_info,
-                        is_breakout=result['is_breakout'],
-                        signal_strength=result['signal_strength'],
-                        analysis_date=result['analysis_date'],
-                        consolidation=result['consolidation'],
-                        breakout=result['breakout'],
-                        parameters=result['parameters'],
-                        recommendation=result['recommendation']
-                    )
-                    
-                    scan_items.append(scan_item)
-                    
-                    self.logger.info(
-                        f"发现突破股票: {symbol}({name}) - "
-                        f"信号强度: {result['signal_strength']:.2f}, "
-                        f"建议: {result['recommendation']}"
-                    )
+                self.logger.info(
+                    f"发现突破股票: {symbol}({name}) - "
+                    f"信号强度: {result['signal_strength']:.2f}, "
+                    f"建议: {result['recommendation']}"
+                )
                 
-            except Exception as e:
-                self.logger.error(f"分析股票 {stock.get('symbol', 'Unknown')} 时出错: {str(e)}")
-                continue
-        
-        self.logger.info(f"扫描完成，发现{len(scan_items)}只突破股票")
-        return scan_items
+                return scan_item
+            
+            return None
+            
+        except Exception as e:
+            self.logger.error(f"分析股票 {stock.get('symbol', 'Unknown')} 时出错: {str(e)}")
+            return None
+    
+    def _scan_stocks(self, stocks: List[Dict[str, Any]], **kwargs) -> List[Any]:
+        """执行具体的股票扫描逻辑（保留向后兼容）"""
+        # 使用新的架构方法
+        return self._scan_stocks_with_data(stocks, **kwargs)
     
     def _create_scan_result(self, scan_items: List[Any], 
                            total_scanned: int, 
@@ -250,6 +237,72 @@ class BreakoutScanCommand(BaseScanCommand):
             scan_time=datetime.now(),
             scan_parameters=scan_parameters.to_dict()
         )
+    
+    def _get_csv_headers(self) -> List[str]:
+        """获取CSV文件的列标题
+        
+        Returns:
+            List[str]: CSV列标题列表
+        """
+        return [
+            '代码', '名称', '市场', '来源',
+            '信号强度', '分析日期', '建议',
+            '横盘天数', '横盘振幅(%)', '横盘最高价', '横盘最低价',
+            '突破价格', '突破日期', '突破幅度(%)', '成交量倍数'
+        ]
+    
+    def _format_csv_row(self, result_item: Any) -> List[Any]:
+        """将结果项格式化为CSV行数据
+        
+        Args:
+            result_item: 扫描结果项
+            
+        Returns:
+            List[Any]: CSV行数据列表
+        """
+        # 获取基本信息
+        stock_info = result_item.stock_info
+        
+        # 获取横盘信息
+        consolidation = result_item.consolidation
+        consolidation_days = consolidation.get('trading_days', 0)
+        consolidation_range = consolidation.get('range_pct', 0.0)
+        consolidation_high = consolidation.get('high_price', 0.0)
+        consolidation_low = consolidation.get('low_price', 0.0)
+        
+        # 获取突破信息
+        breakout = result_item.breakout
+        breakout_price = 0.0
+        breakout_date = ""
+        breakout_pct = 0.0
+        volume_ratio = 0.0
+        
+        if breakout.get('is_breakout') and breakout.get('breakout_details'):
+            details = breakout['breakout_details'][0]  # 取第一个突破日
+            breakout_price = details.get('close_price', 0.0)
+            breakout_date = details.get('date', '')
+            breakout_pct = details.get('breakout_pct', 0.0)
+        
+        if breakout.get('volume_ratio'):
+            volume_ratio = breakout['volume_ratio']
+        
+        return [
+            stock_info.symbol,
+            stock_info.name,
+            stock_info.market,
+            getattr(stock_info, 'source', ''),
+            result_item.signal_strength,
+            result_item.analysis_date,
+            result_item.recommendation,
+            consolidation_days,
+            consolidation_range,
+            consolidation_high,
+            consolidation_low,
+            breakout_price,
+            breakout_date,
+            breakout_pct,
+            volume_ratio
+        ]
     
     def _print_results(self, scan_result: Any) -> None:
         """打印结果"""

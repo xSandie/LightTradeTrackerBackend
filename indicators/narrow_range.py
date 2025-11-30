@@ -8,22 +8,18 @@
 """
 
 import pandas as pd
-from datetime import datetime, timedelta
-from typing import Dict, Any, Optional
+from datetime import datetime
+from typing import Dict, Any
 import logging
 
 from .base_indicator import BaseIndicator
-from repositories.stock_repository import DailyStockRepository
-from config.database import DatabaseManager
 
 
 class NarrowRangeIndicator(BaseIndicator):
     """窄幅整理指标"""
     
-    def __init__(self, db_manager: Optional[DatabaseManager] = None):
+    def __init__(self):
         super().__init__(name="窄幅整理指标", description="识别在指定时间周期内价格振幅较小的股票")
-        self.db_manager = db_manager or DatabaseManager()
-        self.stock_repo = DailyStockRepository(self.db_manager)
         self.logger = logging.getLogger(f"{__name__}.{self.__class__.__name__}")
     
     def calculate(self, data: pd.DataFrame, 
@@ -141,47 +137,108 @@ class NarrowRangeIndicator(BaseIndicator):
         """
         required_columns = ['open', 'high', 'low', 'close', 'volume']
         return all(col in data.columns for col in required_columns) and len(data) > 0
+        
+    def process_data(self, data: pd.DataFrame) -> pd.DataFrame:
+        """
+        处理和格式化股票数据
+        
+        Args:
+            data: 股票数据DataFrame
+            
+        Returns:
+            pd.DataFrame: 处理后的数据
+        """
+        try:
+            # 统一数据格式：确保date是索引
+            if 'date' in data.columns:
+                data = data.set_index('date')
+            
+            # 确保索引是日期类型
+            if not isinstance(data.index, pd.DatetimeIndex):
+                data.index = pd.to_datetime(data.index)
+            
+            if not self.validate_data(data):
+                raise Exception("数据验证失败")
+                
+            return data
+        except Exception as e:
+            self.logger.error(f"数据处理失败: {str(e)}")
+            raise Exception(f"数据处理失败: {str(e)}")
+            
+    def _create_empty_result(self, reason: str) -> Dict[str, Any]:
+        """
+        创建空结果
+        
+        Args:
+            reason: 原因
+            
+        Returns:
+            Dict[str, Any]: 空结果
+        """
+        return {
+            'signal': False,
+            'data_sufficient': False,
+            'reason': reason
+        }
+        
+    def get_recommendation(self, result: Dict[str, Any]) -> str:
+        """
+        根据分析结果生成建议
+        
+        Args:
+            result: 分析结果
+            
+        Returns:
+            str: 建议
+        """
+        if not result.get('signal', False):
+            return "不符合窄幅整理条件"
+            
+        price_position = result.get('price_position', 50.0)
+        
+        if price_position <= 25.0:
+            return "接近支撑位，可考虑买入"
+        elif price_position >= 75.0:
+            return "接近阻力位，注意风险"
+        else:
+            return "处于整理区间，等待突破"
+
     
     def analyze_stock(self, 
                      symbol: str, 
-                     market: str = 'cn',
+                     market: str,
+                     data: pd.DataFrame,
                      lookback_days: int = 90,
                      max_range_pct: float = 10.0,
                      min_trading_days: int = 60,
-                     price_type: str = 'close') -> Dict[str, Any]:
+                     price_type: str = 'close',
+                     **kwargs) -> Dict[str, Any]:
         """
         分析股票的窄幅整理情况
         
         Args:
             symbol: 股票代码
             market: 市场代码
+            data: 股票数据DataFrame（由调用方提供）
             lookback_days: 回看天数，默认90天（约3个月）
             max_range_pct: 最大振幅百分比，默认10%
             min_trading_days: 最少交易天数要求
             price_type: 价格类型，默认收盘价
+            **kwargs: 其他参数
             
         Returns:
             Dict: 分析结果
         """
         try:
-            # 获取历史数据
-            end_date = datetime.now().date()
-            start_date = end_date - timedelta(days=lookback_days + 30)  # 多取一些数据以确保有足够的交易日
-            
-            # 使用get_ohlcv_dataframe方法直接获取DataFrame
-            df = self.stock_repo.get_ohlcv_dataframe(
-                symbol=symbol,
-                market=market,
-                start_date=start_date.strftime('%Y-%m-%d'),
-                end_date=end_date.strftime('%Y-%m-%d')
-            )
-            
-            if df is None or len(df) == 0:
+            if data is None or len(data) == 0:
                 return self._create_empty_result("无数据")
+            
+            # 处理数据格式
+            processed_data = self.process_data(data)
             
             # 使用calculate方法进行计算
             result = self.calculate(
-                data=df,
+                data=processed_data,
                 lookback_days=lookback_days,
                 max_range_pct=max_range_pct,
                 min_trading_days=min_trading_days,

@@ -44,6 +44,8 @@ def _get_yfinance_symbol(symbol: str) -> str:
             return f"{symbol}.SS"  # 上交所
         elif symbol.startswith(('00', '30', '20')):
             return f"{symbol}.SZ"  # 深交所
+        elif symbol.startswith(('8', '92')):
+            return f"{symbol}.BJ"  # 北交所
         else:
             return f"{symbol}.SS"  # 默认上交所
     
@@ -60,6 +62,8 @@ def _get_yfinance_symbol(symbol: str) -> str:
                 return f"{symbol}.SS"  # 上交所
             elif symbol.startswith(('00', '30', '20')):
                 return f"{symbol}.SZ"  # 深交所
+            elif symbol.startswith(('8', '92')):
+                return f"{symbol}.BJ"  # 北交所
             else:
                 return f"{symbol}.SS"  # 默认上交所
     except Exception as e:
@@ -69,6 +73,8 @@ def _get_yfinance_symbol(symbol: str) -> str:
             return f"{symbol}.SS"  # 上交所
         elif symbol.startswith(('00', '30', '20')):
             return f"{symbol}.SZ"  # 深交所
+        elif symbol.startswith(('8', '92')):
+            return f"{symbol}.BJ"  # 北交所
         else:
             return f"{symbol}.SS"  # 默认上交所
     finally:
@@ -165,7 +171,11 @@ def _fetch_akshare_data(symbol: str, start_date: str = None, end_date: str = Non
     df = ak.stock_zh_a_hist(symbol=symbol, period="daily", start_date=start_date, end_date=end_date, adjust="qfq")
     
     if df is None or df.empty:
-        raise Exception(f"akshare返回空数据，可能股票代码不存在或已退市: {symbol}")
+        # 特殊处理北交所股票（8字头和92开头）
+        if symbol.startswith('8') or symbol.startswith('92'):
+            raise Exception(f"akshare暂不支持该北交所股票的历史数据: {symbol}，建议使用yfinance数据源")
+        else:
+            raise Exception(f"akshare返回空数据，可能股票代码不存在或已退市: {symbol}")
     
     return _process_akshare_data(df)
 
@@ -368,26 +378,37 @@ def fetch_stock_data_with_date_range(symbol: str, market: str, start_date: str =
             # 定义A股需要的列
             required_columns = ['date', 'close']
             
-            try:
-                if default_source == 'yfinance':
-                    df = _fetch_yfinance_data(symbol, start_date, end_date)
-                elif default_source == 'akshare':
+            # 特殊处理北交所股票：优先使用akshare，因为yfinance可能不支持
+            if symbol.startswith('8') or symbol.startswith('92'):
+                print(f"检测到北交所股票 {symbol}，优先使用akshare数据源")
+                try:
                     df = _fetch_akshare_data(symbol, start_date, end_date)
-                else:
-                    raise Exception(f"不支持的默认数据源: {default_source}")
-            except Exception as primary_error:
-                if fallback_source and fallback_source != default_source:
-                    try:
-                        if fallback_source == 'yfinance':
-                            df = _fetch_yfinance_data(symbol, start_date, end_date)
-                        elif fallback_source == 'akshare':
-                            df = _fetch_akshare_data(symbol, start_date, end_date)
-                        else:
-                            raise Exception(f"不支持的备用数据源: {fallback_source}")
-                    except Exception as fallback_error:
-                        raise Exception(f"主数据源({default_source})和备用数据源({fallback_source})都失败: {primary_error}, {fallback_error}")
-                else:
-                    raise primary_error
+                except Exception as e:
+                    akshare_error = str(e)
+                    print(f"akshare获取北交所股票失败: {akshare_error}")
+                    # 对于北交所股票，如果akshare失败，直接抛出异常，不尝试yfinance
+                    raise Exception(f"北交所股票 {symbol} 数据获取失败: {akshare_error}。注意：yfinance可能不支持北交所股票，建议检查股票代码是否正确或联系数据源提供商")
+            else:
+                try:
+                    if default_source == 'yfinance':
+                        df = _fetch_yfinance_data(symbol, start_date, end_date)
+                    elif default_source == 'akshare':
+                        df = _fetch_akshare_data(symbol, start_date, end_date)
+                    else:
+                        raise Exception(f"不支持的默认数据源: {default_source}")
+                except Exception as primary_error:
+                    if fallback_source and fallback_source != default_source:
+                        try:
+                            if fallback_source == 'yfinance':
+                                df = _fetch_yfinance_data(symbol, start_date, end_date)
+                            elif fallback_source == 'akshare':
+                                df = _fetch_akshare_data(symbol, start_date, end_date)
+                            else:
+                                raise Exception(f"不支持的备用数据源: {fallback_source}")
+                        except Exception as fallback_error:
+                            raise Exception(f"主数据源({default_source})和备用数据源({fallback_source})都失败: {primary_error}, {fallback_error}")
+                    else:
+                        raise primary_error
                     
             # 确保包含必要的列
             if 'open' in df.columns:

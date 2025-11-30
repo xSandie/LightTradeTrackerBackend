@@ -97,6 +97,35 @@ class ExportSettings:
     filename_timestamp_format: str = "%Y%m%d_%H%M%S"
 
 
+@dataclass
+class RedisSettings:
+    """Redis配置"""
+    host: str = "localhost"
+    port: int = 6379
+    db: int = 0
+    password: Optional[str] = None
+
+    @property
+    def url(self) -> str:
+        auth = f":{self.password}@" if self.password else ""
+        return f"redis://{auth}{self.host}:{self.port}/{self.db}"
+
+
+@dataclass
+class CelerySettings:
+    """Celery配置"""
+    broker_url: str = "redis://localhost:6379/0"
+    result_backend: str = "redis://localhost:6379/0"
+    task_serializer: str = "json"
+    result_serializer: str = "json"
+    accept_content: list = None
+    timezone: str = "Asia/Shanghai"
+
+    def __post_init__(self):
+        if self.accept_content is None:
+            self.accept_content = ["json"]
+
+
 class Settings:
     """应用程序配置管理"""
     
@@ -161,6 +190,21 @@ class Settings:
             json_format=self._get_bool_env("EXPORT_JSON_FORMAT", True),
             csv_format=self._get_bool_env("EXPORT_CSV_FORMAT", True),
             filename_timestamp_format=self._get_env("EXPORT_FILENAME_TIMESTAMP_FORMAT", "%Y%m%d_%H%M%S")
+        )
+
+        # Redis配置
+        self.redis = RedisSettings(
+            host=self._get_env("REDIS_HOST", "localhost"),
+            port=self._get_int_env("REDIS_PORT", 6379),
+            db=self._get_int_env("REDIS_DB", 0),
+            password=self._get_env("REDIS_PASSWORD", None)
+        )
+
+        # Celery配置
+        self.celery = CelerySettings(
+            broker_url=self._get_env("CELERY_BROKER_URL", self.redis.url),
+            result_backend=self._get_env("CELERY_RESULT_BACKEND", self.redis.url),
+            timezone=self._get_env("CELERY_TIMEZONE", "Asia/Shanghai")
         )
     
     # 支持的市场配置
