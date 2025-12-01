@@ -1,11 +1,10 @@
 from api.celery_app import celery
 from services.stock_refresh_service import StockRefreshService
 from config.database import DatabaseManager
-from core.models import AStockMarket, USStockMarket
-from config.settings import settings
+from core.models import AStockMarket, USStockMarket, StockTag, Tag
 
 @celery.task(bind=True)
-def refresh_market_data_task(self, market: str, mode: str = 'incremental', 
+def refresh_market_data_task(self, market: str, scope: str = 'watchlist', mode: str = 'incremental', 
                            days_back: int = 30, start_date: str = None, 
                            end_date: str = None, slow_refresh: bool = False):
     """
@@ -14,20 +13,45 @@ def refresh_market_data_task(self, market: str, mode: str = 'incremental',
     db_manager = DatabaseManager()
     refresh_service = StockRefreshService(db_manager)
     
-    # 1. Get all stocks for the market
+    # 1. Get stocks for the market
     stocks_to_refresh = []
     
     try:
         with db_manager.get_session() as session:
+            # Prepare subquery for watchlist scope
+            # Get stocks associated with 'Watchlist' tag
+            watchlist_stocks_subquery = None
+            if scope == 'watchlist':
+                watchlist_stocks_subquery = session.query(StockTag.stock_symbol).join(
+                    Tag, StockTag.tag_id == Tag.id
+                ).filter(
+                    Tag.name == 'Watchlist'
+                ).subquery()
+
             if market.lower() in ['cn', 'a']:
                 # Refresh A stocks
                 query = session.query(AStockMarket).filter(AStockMarket.is_active == True)
+                
+                if scope == 'watchlist':
+                    if watchlist_stocks_subquery is not None:
+                        query = query.filter(AStockMarket.symbol.in_(watchlist_stocks_subquery))
+                    else:
+                        # Fallback if something wrong with subquery construction
+                        query = query.filter(AStockMarket.tags != None)
+                
                 stocks = query.all()
                 stocks_to_refresh = [(s.symbol, 'cn') for s in stocks]
                 
             elif market.lower() in ['us']:
                 # Refresh US stocks
                 query = session.query(USStockMarket).filter(USStockMarket.is_active == True)
+                
+                if scope == 'watchlist':
+                    if watchlist_stocks_subquery is not None:
+                        query = query.filter(USStockMarket.symbol.in_(watchlist_stocks_subquery))
+                    else:
+                        query = query.filter(USStockMarket.tags != None)
+                    
                 stocks = query.all()
                 stocks_to_refresh = [(s.symbol, 'us') for s in stocks]
             

@@ -1,5 +1,6 @@
-from flask import Blueprint, jsonify
-from celery.result import AsyncResult
+from flask import Blueprint
+from api.celery_app import celery
+from api.utils.response import APIResponse
 
 tasks_bp = Blueprint('tasks', __name__)
 
@@ -8,18 +9,17 @@ def get_task_status(task_id):
     """
     获取任务状态
     """
-    task_result = AsyncResult(task_id)
+    # Use celery.AsyncResult instead of creating a standalone AsyncResult
+    # This ensures it's bound to the configured app backend
+    task_result = celery.AsyncResult(task_id)
     
-    response = {
-        "code": 200,
-        "data": {
-            "task_id": task_id,
-            "status": task_result.status,
-            "result": task_result.result if task_result.ready() else None
-        }
+    data = {
+        "task_id": task_id,
+        "status": task_result.status,
+        "result": task_result.result if task_result.ready() else None
     }
     
     if task_result.state == 'STARTED':
-        response['data']['progress'] = task_result.info
+        data['progress'] = task_result.info
         
-    return jsonify(response)
+    return APIResponse.success(data=data)

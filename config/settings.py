@@ -126,6 +126,23 @@ class CelerySettings:
             self.accept_content = ["json"]
 
 
+@dataclass
+class ProxySettings:
+    """代理配置"""
+    http_proxy: Optional[str] = None
+    https_proxy: Optional[str] = None
+    
+    @property
+    def proxies(self) -> Dict[str, str]:
+        """获取代理字典"""
+        p = {}
+        if self.http_proxy:
+            p['http'] = self.http_proxy
+        if self.https_proxy:
+            p['https'] = self.https_proxy
+        return p
+
+
 class Settings:
     """应用程序配置管理"""
     
@@ -135,6 +152,12 @@ class Settings:
         
         # 项目根目录
         self.project_root = Path(__file__).parent.parent
+        
+        # 代理配置
+        self.proxy = ProxySettings(
+            http_proxy=self._get_env("HTTP_PROXY", ""),
+            https_proxy=self._get_env("HTTPS_PROXY", "")
+        )
         
         # 数据库配置
         self.database = DatabaseSettings(

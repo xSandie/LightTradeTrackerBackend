@@ -1,12 +1,11 @@
-from flask import Blueprint, jsonify
-from celery.result import AsyncResult
+from flask import Blueprint
 from api.tasks.stock_tasks import refresh_market_data_task
 from config.database import DatabaseManager
 from core.models import AStockMarket, USStockMarket, DailyStockData
 from sqlalchemy import desc
 from webargs.flaskparser import use_args
 from api.schemas.stock_schemas import refresh_batch_args, get_stocks_args
-import math
+from api.utils.response import APIResponse
 
 stocks_bp = Blueprint('stocks', __name__)
 
@@ -20,6 +19,7 @@ def refresh_batch(args):
     
     # Prepare params for task
     refresh_params = {
+        'scope': args['scope'],
         'mode': args['mode'],
         'days_back': args['days_back'],
         'start_date': args['start_date'],
@@ -30,15 +30,14 @@ def refresh_batch(args):
     # Trigger Celery task
     task = refresh_market_data_task.delay(market, **refresh_params)
     
-    return jsonify({
-        "code": 200,
-        "message": "Refresh task started",
-        "data": {
+    return APIResponse.success(
+        message="Refresh task started",
+        data={
             "task_id": task.id,
             "market": market,
             "params": refresh_params
         }
-    })
+    )
 
 @stocks_bp.route('', methods=['GET'])
 @use_args(get_stocks_args, location="query")
@@ -119,13 +118,9 @@ def get_stocks(args):
                 "tags": item.tags.split(',') if item.tags else []
             })
 
-        return jsonify({
-            "code": 200,
-            "data": {
-                "items": result_list,
-                "total": total,
-                "page": page,
-                "per_page": per_page,
-                "pages": math.ceil(total / per_page)
-            }
-        })
+        return APIResponse.page(
+            items=result_list,
+            total=total,
+            page=page,
+            per_page=per_page
+        )

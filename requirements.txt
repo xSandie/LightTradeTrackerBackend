@@ -10,3 +10,4 @@ akshare
 requests
 webargs>=8.0.0
 marshmallow>=3.0.0
+pytest>=7.0.0

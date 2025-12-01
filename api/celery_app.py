@@ -14,6 +14,7 @@ def make_celery(app_name=__name__):
         accept_content=settings.celery.accept_content,
         timezone=settings.celery.timezone,
         enable_utc=True,
+        include=['api.tasks.stock_tasks']  # Explicitly register tasks module
     )
     
     class ContextTask(celery_app.Task):

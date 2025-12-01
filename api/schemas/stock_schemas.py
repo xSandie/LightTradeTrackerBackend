@@ -3,6 +3,7 @@ from webargs import fields, validate
 # 批量刷新参数校验
 refresh_batch_args = {
     "market": fields.Str(required=True, validate=validate.OneOf(["cn", "us", "CN", "US"])),
+    "scope": fields.Str(load_default="watchlist", validate=validate.OneOf(["all", "watchlist"])),
     "mode": fields.Str(load_default="incremental", validate=validate.OneOf(["incremental", "full", "range"])),
     "days_back": fields.Int(load_default=30),
     "start_date": fields.Str(load_default=None),

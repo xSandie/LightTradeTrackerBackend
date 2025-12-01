@@ -106,7 +106,7 @@ graph TD
 
 #### 5.1.2 获取股票列表
 - **Endpoint**: `GET /api/v1/stocks`
-- **Params**: `page`, `per_page`, `tag_id`, `has_note` (bool), `rating_min` (int)
+- **Params**: `page`, `per_page`, `tag`,`market`,`watchlist`, `has_note`(bool), `rating_min` (int)
 - **Response**:
   ```json
   {
@@ -142,16 +142,7 @@ graph TD
 
 #### 5.1.3 批量刷新数据
 - **Endpoint**: `POST /api/v1/stocks/refresh-batch`
-- **Body**:
-  ```json
-  {
-    "symbols": [
-        {"code": "600519", "market": "cn"},
-        {"code": "AAPL", "market": "us"}
-    ],
-    "async": true
-  }
-  ```
+
 
 #### 5.1.4 获取K线历史数据
 - **Endpoint**: `GET /api/v1/stocks/<market>/<code>/history`

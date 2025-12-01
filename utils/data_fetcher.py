@@ -195,12 +195,22 @@ def _fetch_yfinance_data(symbol: str, start_date: str = None, end_date: str = No
     """
     yfinance_symbol = _get_yfinance_symbol(symbol)
     
-    # 创建yfinance Ticker对象
-    ticker = yf.Ticker(yfinance_symbol)
+    # 创建yfinance Ticker对象，配置代理
+    if settings and settings.proxy and (settings.proxy.http_proxy or settings.proxy.https_proxy):
+        ticker = yf.Ticker(yfinance_symbol, proxy=settings.proxy.proxies)
+    else:
+        ticker = yf.Ticker(yfinance_symbol)
     
     # 获取历史数据
-    df = ticker.history(start=start_date, end=end_date, auto_adjust=True, prepost=True)
-    
+    # yfinance的history方法也支持proxy参数，但Ticker构造函数中设置更推荐
+    # 注意：yfinance的history方法自动处理了代理，只要在Ticker中设置了
+    try:
+        df = ticker.history(start=start_date, end=end_date, auto_adjust=True, prepost=True)
+    except Exception as e:
+         # 尝试不带代理（如果之前有代理）或者直接抛出
+         # 这里简单处理，直接抛出
+         raise Exception(f"yfinance获取数据失败: {e}")
+
     # 检查返回的数据是否为空
     if df is None or df.empty:
         raise Exception(f"yfinance返回空数据: {yfinance_symbol}")
