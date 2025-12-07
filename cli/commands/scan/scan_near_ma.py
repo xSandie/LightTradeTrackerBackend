@@ -256,26 +256,27 @@ class NearMAScanCommand(BaseScanCommand):
                     continue
                 
                 # 符合条件
-                qualified_stock = {
-                    'symbol': stock['symbol'],
-                    'market': stock['market'],
-                    'name': stock['name'],
-                    'source': stock['source'],
-                    'current_price': result['current_price'],
-                    'ma_value': result['ma_value'],
-                    'deviation_pct': result['deviation_pct'],
-                    'abs_deviation_pct': result['abs_deviation_pct'],
-                    'ma_period': result['ma_period'],
-                    'ma_type': result['ma_type'],
-                    'timeframe': result['timeframe'],
-                    'timeframe_name': result['timeframe_name'],
-                    'price_type': result['price_type'],
-                    'tolerance_pct': result['tolerance_pct'],
-                    'direction': result['direction'],
-                    'target_date': result['target_date'],
-                    'recommendation': self.indicator.get_recommendation(result),
-                    'statistics': result.get('statistics', {})
-                }
+                qualified_stock = NearMAScanResultItem(
+                    stock_info=StockInfo(
+                        symbol=stock['symbol'],
+                        market=stock['market'],
+                        name=stock['name']
+                    ),
+                    current_price=result['current_price'],
+                    ma_value=result['ma_value'],
+                    deviation_pct=result['deviation_pct'],
+                    abs_deviation_pct=result['abs_deviation_pct'],
+                    ma_period=result['ma_period'],
+                    ma_type=result['ma_type'],
+                    timeframe=result['timeframe'],
+                    timeframe_name=result['timeframe_name'],
+                    price_type=result['price_type'],
+                    tolerance_pct=result['tolerance_pct'],
+                    direction=result['direction'],
+                    target_date=result['target_date'],
+                    recommendation=self.indicator.get_recommendation(result),
+                    statistics=result.get('statistics', {})
+                )
                 qualified_stocks.append(qualified_stock)
                 print(f"\n    ✓ 符合条件 (偏离: {result['deviation_pct']:.2f}%, 均线: {result['ma_value']:.2f})")
                 
@@ -284,7 +285,7 @@ class NearMAScanCommand(BaseScanCommand):
                 continue
         
         # 按绝对偏离程度从小到大排序（偏离越小越排在前面）
-        qualified_stocks.sort(key=lambda x: x['abs_deviation_pct'])
+        qualified_stocks.sort(key=lambda x: x.abs_deviation_pct)
         
         return qualified_stocks
     

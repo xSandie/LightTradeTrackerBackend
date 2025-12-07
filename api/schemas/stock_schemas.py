@@ -15,9 +15,19 @@ refresh_batch_args = {
 get_stocks_args = {
     "page": fields.Int(load_default=1, validate=validate.Range(min=1)),
     "per_page": fields.Int(load_default=20, validate=validate.Range(min=1, max=100)),
-    "tag": fields.Str(load_default=None),
+    "tag": fields.List(fields.Str(), load_default=None),
     "market": fields.Str(load_default='cn', validate=validate.OneOf(["cn", "us", "CN", "US"])),
     "watchlist": fields.Str(load_default=None),
     "has_note": fields.Bool(load_default=False),
     "rating_min": fields.Int(load_default=None, validate=validate.Range(min=1, max=5))
 }
+
+# 获取K线历史数据参数校验
+get_history_args = {
+    "start_date": fields.Str(load_default=None),
+    "end_date": fields.Str(load_default=None)
+}
+
+# Near MA Scan Arguments
+# scan_near_ma_args moved to api/schemas/scans/near_ma_schema.py
+

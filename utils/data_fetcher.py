@@ -195,25 +195,41 @@ def _fetch_yfinance_data(symbol: str, start_date: str = None, end_date: str = No
     """
     yfinance_symbol = _get_yfinance_symbol(symbol)
     
-    # 创建yfinance Ticker对象，配置代理
+    # Configure proxy globally for yfinance if available (newer yfinance versions)
     if settings and settings.proxy and (settings.proxy.http_proxy or settings.proxy.https_proxy):
-        ticker = yf.Ticker(yfinance_symbol, proxy=settings.proxy.proxies)
-    else:
-        ticker = yf.Ticker(yfinance_symbol)
-    
-    # 获取历史数据
-    # yfinance的history方法也支持proxy参数，但Ticker构造函数中设置更推荐
-    # 注意：yfinance的history方法自动处理了代理，只要在Ticker中设置了
+        try:
+            # Try new set_config method if available (yfinance >= 0.2.x)
+            if hasattr(yf, 'set_config'):
+                yf.set_config(proxy=settings.proxy.proxies)
+            # For Ticker instantiation, we can still pass it or rely on global/env
+        except Exception as e:
+            print(f"Warning setting yfinance config: {e}")
+
+    # 创建yfinance Ticker对象
     try:
+        # Ticker approach
+        # Note: With yf.set_config used above, we should NOT pass proxy to Ticker constructor in newer versions
+        ticker = yf.Ticker(yfinance_symbol) 
+        
         df = ticker.history(start=start_date, end=end_date, auto_adjust=True, prepost=True)
     except Exception as e:
-         # 尝试不带代理（如果之前有代理）或者直接抛出
-         # 这里简单处理，直接抛出
-         raise Exception(f"yfinance获取数据失败: {e}")
+         # If history fails (e.g. 'Ticker' object has no attribute '_data' bug in some versions),
+         # we catch and try download below
+         print(f"yfinance history() failed: {e}, trying download()...")
+         df = pd.DataFrame()
 
     # 检查返回的数据是否为空
     if df is None or df.empty:
-        raise Exception(f"yfinance返回空数据: {yfinance_symbol}")
+        # Fallback to yf.download which might handle things differently
+        try:
+            # yf.download handles multiple tickers but works for one too.
+            # It returns a multi-index dataframe usually if multiple, but for one it might be simple.
+            df = yf.download(yfinance_symbol, start=start_date, end=end_date, auto_adjust=True, progress=False, proxy=settings.proxy.proxies)
+        except Exception as download_error:
+            raise Exception(f"yfinance下载失败: {download_error}")
+
+    if df is None or df.empty:
+         raise Exception(f"yfinance返回空数据: {yfinance_symbol}")
     
     return _process_yfinance_data(df)
 

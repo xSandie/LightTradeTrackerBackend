@@ -254,7 +254,7 @@ class ScanResult(Generic[T]):
             'result_items': [item.to_dict() for item in self.result_items],
             'total_scanned': self.total_scanned,
             'scan_time': scan_time_str,
-            'scan_parameters': self.scan_parameters.to_dict()
+            'scan_parameters': self.scan_parameters.to_dict() if hasattr(self.scan_parameters, 'to_dict') else self.scan_parameters
         }
     
     def to_json(self, ensure_ascii: bool = False, indent: int = 2) -> str:

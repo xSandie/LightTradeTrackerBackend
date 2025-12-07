@@ -2,6 +2,108 @@ from api.celery_app import celery
 from services.stock_refresh_service import StockRefreshService
 from config.database import DatabaseManager
 from core.models import AStockMarket, USStockMarket, StockTag, Tag
+from cli.commands.scan.scan_near_ma import NearMAScanCommand
+from cli.commands.scan.scan_td9 import TD9ScanCommand
+
+@celery.task(bind=True)
+def scan_td9_task(self, **kwargs):
+    """
+    Celery Task to scan stocks for TD9 signals
+    """
+    try:
+        # Update state to STARTED
+        self.update_state(state='STARTED', meta={'message': 'Scan started'})
+        
+        # Instantiate command
+        scanner = TD9ScanCommand()
+        
+        # Extract base arguments
+        refresh_data = not kwargs.get('no_refresh', False)
+        force_refresh_days = kwargs.get('force_refresh')
+        
+        result = scanner.execute(
+            source=kwargs.get('source'),
+            market=kwargs.get('market'),
+            refresh_data=refresh_data,
+            force_refresh_days=force_refresh_days,
+            output_file=None,
+            scan_scope=kwargs.get('scan_scope', 'watchlist'),
+            output_csv=False,
+            # Kwargs for TD9
+            timeframes=kwargs.get('timeframes', ['daily', 'weekly', 'monthly']),
+            signal_types=kwargs.get('signal_types', ['buy', 'sell']),
+            days_back=kwargs.get('days_back', 30)
+        )
+        
+        return {
+            "status": "success",
+            "data": result.to_dict() if hasattr(result, 'to_dict') else str(result)
+        }
+
+    except Exception as e:
+        return {
+            "status": "failed",
+            "message": str(e)
+        }
+
+@celery.task(bind=True)
+def scan_near_ma_task(self, **kwargs):
+    """
+    Celery Task to scan stocks near MA
+    """
+    try:
+        # Update state to STARTED
+        self.update_state(state='STARTED', meta={'message': 'Scan started'})
+        
+        # Instantiate command
+        scanner = NearMAScanCommand()
+        
+        # Map API args to command args structure
+        # The scan_near_ma_args keys match the expected arguments of NearMAScanCommand.execute 
+        # or BaseScanCommand.execute plus kwargs for NearMA specifics.
+        
+        # Extract base arguments that execute() explicitly handles
+        # source, market, refresh_data, force_refresh_days, output_file, scan_scope, slow_refresh, output_csv
+        
+        # refresh_data logic: 'no_refresh' in CLI args means refresh_data=False.
+        # API has 'no_refresh' (bool). 
+        refresh_data = not kwargs.get('no_refresh', False)
+        
+        # force_refresh logic: API has 'force_refresh' (int or None). 
+        # CLI 'force_refresh' -> None (no force), 0 (full), >0 (days).
+        force_refresh_days = kwargs.get('force_refresh')
+        
+        result = scanner.execute(
+            source=kwargs.get('source'),
+            market=kwargs.get('market'),
+            refresh_data=refresh_data,
+            force_refresh_days=force_refresh_days,
+            output_file=None, # Don't save to file on server disk unless needed
+            scan_scope=kwargs.get('scan_scope', 'watchlist'),
+            slow_refresh=kwargs.get('slow_refresh', False),
+            output_csv=False, # API response handles data
+            # Kwargs for NearMA
+            ma_period=kwargs.get('ma_period', 20),
+            ma_type=kwargs.get('ma_type', 'SMA'),
+            timeframe=kwargs.get('timeframe', 'D'),
+            price_type=kwargs.get('price_type', 'close'),
+            tolerance_pct=kwargs.get('tolerance_pct', 3.0),
+            target_date=kwargs.get('target_date'),
+            direction=kwargs.get('direction', 'both')
+        )
+        
+        # The result is a ScanResult object. We need to serialize it.
+        # ScanResult likely has to_dict() method.
+        return {
+            "status": "success",
+            "data": result.to_dict() if hasattr(result, 'to_dict') else str(result)
+        }
+
+    except Exception as e:
+        return {
+            "status": "failed",
+            "message": str(e)
+        }
 
 @celery.task(bind=True)
 def refresh_market_data_task(self, market: str, scope: str = 'watchlist', mode: str = 'incremental', 

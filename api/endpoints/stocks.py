@@ -2,10 +2,11 @@ from flask import Blueprint
 from api.tasks.stock_tasks import refresh_market_data_task
 from config.database import DatabaseManager
 from core.models import AStockMarket, USStockMarket, DailyStockData
-from sqlalchemy import desc
+from sqlalchemy import desc, or_, asc
 from webargs.flaskparser import use_args
-from api.schemas.stock_schemas import refresh_batch_args, get_stocks_args
+from api.schemas.stock_schemas import refresh_batch_args, get_stocks_args, get_history_args
 from api.utils.response import APIResponse
+from datetime import datetime, timedelta
 
 stocks_bp = Blueprint('stocks', __name__)
 
@@ -39,7 +40,7 @@ def refresh_batch(args):
         }
     )
 
-@stocks_bp.route('', methods=['GET'])
+@stocks_bp.route('/', methods=['GET'])
 @use_args(get_stocks_args, location="query")
 def get_stocks(args):
     """
@@ -69,7 +70,9 @@ def get_stocks(args):
         
         # Filters
         if tag_filter:
-            query = query.filter(Model.tags.like(f'%{tag_filter}%'))
+            conditions = [Model.tags.like(f'%{t}%') for t in tag_filter]
+            if conditions:
+                query = query.filter(or_(*conditions))
         
         # Sort by last_refreshed_at desc
         query = query.order_by(desc(Model.last_refreshed_at))
@@ -109,7 +112,7 @@ def get_stocks(args):
                 "id": str(item.id),
                 "code": item.symbol,
                 "name": item.name,
-                "time": item.last_refreshed_at.strftime('%Y-%m-%d %H:%M:%S') if item.last_refreshed_at else None,
+                "time": latest_price_data.updated_at.strftime('%Y-%m-%d %H:%M:%S') if latest_price_data else None,
                 "price": round(price, 3),
                 "change": round(change, 3),
                 "changePercent": round(change_percent, 2),
@@ -124,3 +127,68 @@ def get_stocks(args):
             page=page,
             per_page=per_page
         )
+
+@stocks_bp.route('/<market>/<code>/history', methods=['GET'])
+@use_args(get_history_args, location="query")
+def get_stock_history(args, market, code):
+    """
+    获取K线历史数据
+    """
+    start_date_str = args['start_date']
+    end_date_str = args['end_date']
+    
+    # Default date range: last 365 days
+    if not end_date_str:
+        end_date = datetime.now()
+    else:
+        try:
+            end_date = datetime.strptime(end_date_str, '%Y-%m-%d')
+        except ValueError:
+            return APIResponse.error(message="Invalid end_date format. Use YYYY-MM-DD")
+
+    if not start_date_str:
+        start_date = end_date - timedelta(days=365)
+    else:
+        try:
+            start_date = datetime.strptime(start_date_str, '%Y-%m-%d')
+        except ValueError:
+            return APIResponse.error(message="Invalid start_date format. Use YYYY-MM-DD")
+
+    market = market.lower()
+    # code = code.upper() # Keep original case or handle based on market? Usually codes are case insensitive or specific.
+    
+    db_manager = DatabaseManager()
+    with db_manager.get_session() as session:
+        query = session.query(DailyStockData)\
+            .filter(DailyStockData.market == market)\
+            .filter(DailyStockData.symbol == code)\
+            .filter(DailyStockData.date >= start_date.date())\
+            .filter(DailyStockData.date <= end_date.date())\
+            .order_by(asc(DailyStockData.date))
+            
+        items = query.all()
+        
+        result_list = []
+        closes = []
+        
+        for item in items:
+            current_close = float(item.close)
+            closes.append(current_close)
+            
+            # ma5 = sum(closes[-5:]) / 5 if len(closes) >= 5 else None
+            # ma10 = sum(closes[-10:]) / 10 if len(closes) >= 10 else None
+            
+            result_list.append({
+                "date": item.date.isoformat(),
+                "open": float(item.open) if item.open else 0.0,
+                "close": current_close,
+                "high": float(item.high) if item.high else 0.0,
+                "low": float(item.low) if item.low else 0.0,
+                "volume": item.volume,
+                # "ma5": round(ma5, 3) if ma5 else None,
+                # "ma10": round(ma10, 3) if ma10 else None
+            })
+            
+        return APIResponse.success(data=result_list)
+
+ 

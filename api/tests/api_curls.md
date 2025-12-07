@@ -5,18 +5,6 @@
 ### 1.1 Batch Refresh Stocks (批量刷新股票数据)
 Triggers an asynchronous Celery task to refresh stock data for a specific market.
 
-**Method:** POST
-**URL:** `http://localhost:5000/api/v1/stocks/refresh-batch`
-
-**Curl Command (Incremental Refresh - Default):**
-```bash
-curl --location --request POST 'http://localhost:5000/api/v1/stocks/refresh-batch' \
---header 'Content-Type: application/json' \
---data-raw '{
-    "market": "cn"
-}'
-```
-
 **Curl Command (Full Refresh with Options):**
 ```bash
 curl --location --request POST 'http://localhost:5000/api/v1/stocks/refresh-batch' \
@@ -62,6 +50,98 @@ curl --location --request GET 'http://localhost:5000/api/v1/stocks?market=us&pag
 curl --location --request GET 'http://localhost:5000/api/v1/stocks?market=cn&rating_min=3'
 ```
 
+### 1.3 Get Stock History (获取股票K线历史数据)
+Retrieves historical price data for a specific stock.
+
+**Method:** GET
+**URL:** `http://localhost:5000/api/v1/stocks/{market}/{code}/history`
+
+**Curl Command (Default - Last 365 Days):**
+```bash
+curl --location --request GET 'http://localhost:5000/api/v1/stocks/cn/000001.SS/history'
+```
+
+**Curl Command (Custom Date Range):**
+```bash
+curl --location --request GET 'http://localhost:5000/api/v1/stocks/us/AAPL/history?start_date=2023-01-01&end_date=2023-12-31'
+```
+
+### 1.4 Scan Stocks Near MA (均线附近股票扫描)
+Triggers an asynchronous Celery task to scan for stocks near a Moving Average.
+
+**Method:** POST
+**URL:** `http://localhost:5000/api/v1/scans/near-ma`
+
+**Curl Command (Default Scan - Watchlist, 20 SMA, 3% tolerance):**
+```bash
+curl --location --request POST 'http://localhost:5000/api/v1/scans/near-ma' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "scan_scope": "watchlist",
+    "ma_period": 20,
+    "ma_type": "SMA",
+    "tolerance_pct": 3.0
+}'
+```
+
+**Curl Command (All Market Scan - CN, 50 EMA, Below):**
+```bash
+curl --location --request POST 'http://localhost:5000/api/v1/scans/near-ma' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "scan_scope": "all",
+    "market": "cn",
+    "ma_period": 50,
+    "ma_type": "EMA",
+    "direction": "below",
+    "tolerance_pct": 5.0
+}'
+```
+
+### 1.5 Scan Stocks for TD9 Signals (TD9信号扫描)
+Triggers an asynchronous Celery task to scan for stocks with TD9 buy/sell signals.
+
+**Method:** POST
+**URL:** `http://localhost:5000/api/v1/scans/td9`
+
+**Curl Command (Default Scan - Watchlist, Daily/Weekly/Monthly, Buy/Sell):**
+```bash
+curl --location --request POST 'http://localhost:5000/api/v1/scans/td9' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "scan_scope": "watchlist"
+}'
+```
+
+**Curl Command (Custom Scan - CN Market, Daily only, Buy signals only):**
+```bash
+curl --location --request POST 'http://localhost:5000/api/v1/scans/td9' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "scan_scope": "all",
+    "market": "cn",
+    "timeframes": ["daily"],
+    "signal_types": ["buy"],
+    "days_back": 10
+}'
+```
+
+### 1.6 Get Scan Configuration (获取扫描配置表单)
+Retrieves the JSON schema for generating frontend forms for specific scan types.
+
+**Method:** GET
+**URL:** `http://localhost:5000/api/v1/scans/config/{scan_type}`
+
+**Curl Command (Near MA Scan Config):**
+```bash
+curl --location --request GET 'http://localhost:5000/api/v1/scans/config/near_ma'
+```
+
+**Curl Command (TD9 Scan Config):**
+```bash
+curl --location --request GET 'http://localhost:5000/api/v1/scans/config/td9'
+```
+
 ---
 
 ## 2. Tasks Endpoints
@@ -73,7 +153,7 @@ Check the status and progress of an asynchronous task.
 **URL:** `http://localhost:5000/api/v1/tasks/{task_id}`
 
 **Curl Command:**
-> Replace `{task_id}` with the actual ID returned from the refresh-batch endpoint.
+> Replace `{task_id}` with the actual ID returned from the refresh-batch or scan endpoint.
 
 ```bash
 curl --location --request GET 'http://localhost:5000/api/v1/tasks/YOUR_TASK_ID_HERE'

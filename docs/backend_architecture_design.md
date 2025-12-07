@@ -142,10 +142,37 @@ graph TD
 
 #### 5.1.3 批量刷新数据
 - **Endpoint**: `POST /api/v1/stocks/refresh-batch`
+- **Body**:
+  ```json
+  {
+    "market": "cn", // required, "cn" or "us"
+    "scope": "watchlist", // optional, "all" or "watchlist", default: "watchlist"
+    "mode": "incremental", // optional, "incremental", "full", "range", default: "incremental"
+    "days_back": 30, // optional, used when mode="incremental" 如果没有历史数据则向前追溯的天数
+    "start_date": "2023-01-01", // optional, used when mode="range"
+    "end_date": "2023-12-31", // optional, used when mode="range"
+    "slow_refresh": false // optional, default: false
+  }
+  ```
+- **Response**:
+  ```json
+  {
+    "code": 200,
+    "message": "Refresh task started",
+    "data": {
+      "task_id": "uuid-...",
+      "market": "cn",
+      "params": { ... }
+    }
+  }
+  ```
 
 
 #### 5.1.4 获取K线历史数据
 - **Endpoint**: `GET /api/v1/stocks/<market>/<code>/history`
+- **Params**: 
+  - `start_date` (可选, YYYY-MM-DD, 默认一年前)
+  - `end_date` (可选, YYYY-MM-DD, 默认今天)
 - **Response**:
   ```json
   {
@@ -163,6 +190,33 @@ graph TD
       },
       ...
     ]
+  }
+  ```
+
+#### 5.1.5 均线扫描
+- **Endpoint**: `POST /api/v1/stocks/scan/near-ma`
+- **Body**:
+  ```json
+  {
+      "scan_scope": "watchlist", // or "all"
+      "market": "cn", // optional, required if scan_scope=all
+      "ma_period": 20,
+      "ma_type": "SMA", // SMA or EMA
+      "tolerance_pct": 3.0,
+      "direction": "both", // both, above, below
+      "no_refresh": false,
+      "force_refresh": 0 // 0=full, >0=days
+  }
+  ```
+- **Response**:
+  ```json
+  {
+    "code": 200,
+    "message": "Scan task started",
+    "data": {
+      "task_id": "uuid-...",
+      "params": { ... }
+    }
   }
   ```
 
@@ -198,9 +252,24 @@ graph TD
 - `PUT /api/v1/notes/<note_id>`: 更新笔记。
 - `DELETE /api/v1/notes/<note_id>`: 删除笔记。
 
-### 5.4 策略与任务
+### 5.4 任务管理 (Tasks)
 
-- `GET /api/v1/strategies`: 获取策略列表。
+- `GET /api/v1/tasks/<task_id>`: 获取任务状态。
+  - **Response**:
+    ```json
+    {
+      "code": 200,
+      "data": {
+        "status": "success", // or STARTED, PENDING, FAILURE
+        "message": "Scan completed",
+        "data": {
+            // Task specific result (e.g. scan results)
+        }
+      }
+    }
+    ```
+
+### 5.5 策略与扫描 (Strategies)
   - **Response**:
     ```json
     {
@@ -217,7 +286,7 @@ graph TD
       ]
     }
     ```
-- `POST /api/v1/scan`: 触发扫描。
+- `POST /api/v1/scan`: 触发通用策略扫描 (Legacy/Generic).
   - Body: `{ "strategyId": "1" }`
 
 ## 6. 实施规划更新

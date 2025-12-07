@@ -155,8 +155,8 @@ class Settings:
         
         # 代理配置
         self.proxy = ProxySettings(
-            http_proxy=self._get_env("HTTP_PROXY", ""),
-            https_proxy=self._get_env("HTTPS_PROXY", "")
+            http_proxy=self._get_env("HTTP_PROXY", "http://127.0.0.1:1087"),
+            https_proxy=self._get_env("HTTPS_PROXY", "http://127.0.0.1:1087")
         )
         
         # 数据库配置

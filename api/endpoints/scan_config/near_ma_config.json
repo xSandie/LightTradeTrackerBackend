@@ -1,0 +1,147 @@
+{
+  "fields": [
+    {
+      "id": "source",
+      "type": "select",
+      "label": "自选股来源",
+      "required": true,
+      "description": "自选股来源过滤",
+      "placeholder": "请输入自选股来源",
+      "options": [
+        { "label": "全市场", "value": "all" },
+        { "label": "自选", "value": "watchlist" }
+      ],
+      "defaultValue": null
+    },
+    {
+      "id": "market",
+      "type": "select",
+      "label": "目标市场",
+      "required": false,
+      "description": "选择需要扫描的证券市场",
+      "placeholder": "请选择市场",
+      "options": [
+        { "label": "沪深A股", "value": "cn" },
+        { "label": "港股", "value": "hk" },
+        { "label": "美股", "value": "us" }
+      ],
+      "defaultValue": null
+    },
+    {
+      "id": "no_refresh",
+      "type": "switch",
+      "label": "不刷新数据",
+      "required": false,
+      "description": "使用本地缓存数据进行扫描",
+      "defaultValue": true
+    },
+    {
+      "id": "force_refresh",
+      "type": "input",
+      "label": "强制刷新天数",
+      "required": false,
+      "description": "强制刷新最近N天数据（0表示刷新所有，空表示不强制）",
+      "placeholder": "请输入天数",
+      "defaultValue": null
+    },
+    {
+      "id": "scan_scope",
+      "type": "select",
+      "label": "扫描范围",
+      "required": false,
+      "description": "选择扫描范围",
+      "options": [
+        { "label": "自选股", "value": "watchlist" },
+        { "label": "全市场", "value": "all" }
+      ],
+      "defaultValue": "watchlist"
+    },
+    {
+      "id": "slow_refresh",
+      "type": "switch",
+      "label": "慢速刷新",
+      "required": false,
+      "description": "启用慢速刷新以避免触发频率限制",
+      "defaultValue": false
+    },
+    {
+      "id": "ma_period",
+      "type": "input",
+      "label": "均线周期",
+      "required": false,
+      "description": "均线计算周期（如20, 50, 200）",
+      "placeholder": "20",
+      "defaultValue": 20
+    },
+    {
+      "id": "ma_type",
+      "type": "select",
+      "label": "均线类型",
+      "required": false,
+      "description": "选择均线类型",
+      "options": [
+        { "label": "简单移动平均 (SMA)", "value": "SMA" },
+        { "label": "指数移动平均 (EMA)", "value": "EMA" }
+      ],
+      "defaultValue": "SMA"
+    },
+    {
+      "id": "timeframe",
+      "type": "select",
+      "label": "时间周期",
+      "required": false,
+      "description": "K线时间周期",
+      "options": [
+        { "label": "日线", "value": "D" },
+        { "label": "周线", "value": "W" },
+        { "label": "月线", "value": "M" }
+      ],
+      "defaultValue": "D"
+    },
+    {
+      "id": "price_type",
+      "type": "select",
+      "label": "价格类型",
+      "required": false,
+      "description": "用于比较的价格类型",
+      "options": [
+        { "label": "收盘价", "value": "close" },
+        { "label": "最高价", "value": "high" },
+        { "label": "最低价", "value": "low" },
+        { "label": "开盘价", "value": "open" }
+      ],
+      "defaultValue": "close"
+    },
+    {
+      "id": "tolerance_pct",
+      "type": "input",
+      "label": "容忍度 (%)",
+      "required": false,
+      "description": "价格偏离均线的百分比范围",
+      "placeholder": "3.0",
+      "defaultValue": 3.0
+    },
+    {
+      "id": "target_date",
+      "type": "input",
+      "label": "目标日期",
+      "required": false,
+      "description": "指定扫描日期 (YYYY-MM-DD)",
+      "placeholder": "YYYY-MM-DD",
+      "defaultValue": null
+    },
+    {
+      "id": "direction",
+      "type": "select",
+      "label": "偏离方向",
+      "required": false,
+      "description": "价格相对于均线的方向",
+      "options": [
+        { "label": "上下均可", "value": "both" },
+        { "label": "仅上方", "value": "above" },
+        { "label": "仅下方", "value": "below" }
+      ],
+      "defaultValue": "both"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "fields": [
+    {
+      "id": "source",
+      "type": "input",
+      "label": "自选股来源",
+      "required": false,
+      "description": "自选股来源过滤",
+      "placeholder": "请输入自选股来源",
+      "defaultValue": null
+    },
+    {
+      "id": "market",
+      "type": "select",
+      "label": "目标市场",
+      "required": false,
+      "description": "选择需要扫描的证券市场",
+      "placeholder": "请选择市场",
+      "options": [
+        { "label": "沪深A股", "value": "cn" },
+        { "label": "港股", "value": "hk" },
+        { "label": "美股", "value": "us" }
+      ],
+      "defaultValue": null
+    },
+    {
+      "id": "no_refresh",
+      "type": "switch",
+      "label": "不刷新数据",
+      "required": false,
+      "description": "使用本地缓存数据进行扫描",
+      "defaultValue": true
+    },
+    {
+      "id": "force_refresh",
+      "type": "input",
+      "label": "强制刷新天数",
+      "required": false,
+      "description": "强制刷新最近N天数据（0表示刷新所有，空表示不强制）",
+      "placeholder": "请输入天数",
+      "defaultValue": null
+    },
+    {
+      "id": "scan_scope",
+      "type": "select",
+      "label": "扫描范围",
+      "required": false,
+      "description": "选择扫描范围",
+      "options": [
+        { "label": "自选股", "value": "watchlist" },
+        { "label": "全市场", "value": "all" }
+      ],
+      "defaultValue": "watchlist"
+    },
+    {
+      "id": "slow_refresh",
+      "type": "switch",
+      "label": "慢速刷新",
+      "required": false,
+      "description": "启用慢速刷新以避免触发频率限制",
+      "defaultValue": false
+    },
+    {
+      "id": "timeframes",
+      "type": "checkbox",
+      "label": "时间周期",
+      "required": false,
+      "description": "选择扫描的时间周期",
+      "options": [
+        { "label": "日线", "value": "daily" },
+        { "label": "周线", "value": "weekly" },
+        { "label": "月线", "value": "monthly" }
+      ],
+      "defaultValue": ["daily", "weekly", "monthly"]
+    },
+    {
+      "id": "signal_types",
+      "type": "checkbox",
+      "label": "信号类型",
+      "required": false,
+      "description": "选择扫描的信号类型",
+      "options": [
+        { "label": "买入信号 (TD9底)", "value": "buy" },
+        { "label": "卖出信号 (TD9顶)", "value": "sell" }
+      ],
+      "defaultValue": ["buy", "sell"]
+    },
+    {
+      "id": "days_back",
+      "type": "input",
+      "label": "回溯天数",
+      "required": false,
+      "description": "扫描最近N天的信号",
+      "placeholder": "30",
+      "defaultValue": 30
+    }
+  ]
+}
