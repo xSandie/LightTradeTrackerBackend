@@ -48,18 +48,38 @@ class TD9ScanResultItem:
     
     def to_dict(self) -> Dict[str, Any]:
         """转换为字典格式"""
-        return {
+        # 转换信号类型为大写标准格式
+        std_signal_type = 'BUY' if self.signal_type.lower() == 'buy' else 'SELL'
+        # 构造信号名称
+        signal_name = f"TD9 {self.signal_type.capitalize()}"
+        
+        # 构造基础字典 (包含原有字段以保持兼容)
+        base_dict = {
+            # --- 标准统一字段 ---
             'symbol': self.stock_info.symbol,
-            'market': self.stock_info.market,
             'name': self.stock_info.name,
+            'market': self.stock_info.market,
             'display_name': self.stock_info.display_name,
-            'signal_type': self.signal_type,
+            'price': self.price,
             'signal_date': self.signal_date,
+            'signal_type': std_signal_type,
+            'signal_name': signal_name,
+            
+            # --- 原有特有字段 (保持兼容) ---
             'timeframe': self.timeframe,
             'count': self.count,
-            'price': self.price,
             'signal_strength': self.signal_strength
         }
+        
+        # --- 详细数据字段 ---
+        base_dict['details'] = {
+            'original_signal_type': self.signal_type,
+            'timeframe': self.timeframe,
+            'count': self.count,
+            'signal_strength': self.signal_strength
+        }
+        
+        return base_dict
 
 
 class TD9ScanParameters:

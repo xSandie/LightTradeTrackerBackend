@@ -337,6 +337,36 @@ class StockNote(Base):
             'updated_at': self.updated_at.isoformat() if self.updated_at else None
         }
 
+
+class ScanResult(Base):
+    """扫描结果任务记录表"""
+    __tablename__ = 'scan_results'
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    strategy_name = Column(String(50), nullable=False)  # 策略名称 (e.g., 'near_ma', 'td9')
+    start_time = Column(DateTime, default=datetime.now)  # 扫描开始时间
+    task_id = Column(String(50), unique=True, nullable=False)  # Celery Task ID
+    status = Column(String(20), default='PENDING')  # 扫描状态 (PENDING, STARTED, SUCCESS, FAILURE, REVOKED, etc.)
+    created_at = Column(DateTime, default=datetime.now)
+    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
+    
+    __table_args__ = (
+        Index('idx_scan_result_task_id', 'task_id', unique=True),
+        Index('idx_scan_result_strategy', 'strategy_name'),
+        Index('idx_scan_result_start_time', 'start_time'),
+    )
+    
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            'id': self.id,
+            'strategy_name': self.strategy_name,
+            'start_time': self.start_time.isoformat() if self.start_time else None,
+            'task_id': self.task_id,
+            'status': self.status,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'updated_at': self.updated_at.isoformat() if self.updated_at else None
+        }
+
 # 数据传输对象（DTO）
 @dataclass
 class DailyStockDataDTO:

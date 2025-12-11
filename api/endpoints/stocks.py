@@ -1,7 +1,7 @@
 from flask import Blueprint
 from api.tasks.stock_tasks import refresh_market_data_task
 from config.database import DatabaseManager
-from core.models import AStockMarket, USStockMarket, DailyStockData
+from core.models import AStockMarket, USStockMarket, DailyStockData, StockNote
 from sqlalchemy import desc, or_, asc
 from webargs.flaskparser import use_args
 from api.schemas.stock_schemas import refresh_batch_args, get_stocks_args, get_history_args
@@ -128,7 +128,7 @@ def get_stocks(args):
             per_page=per_page
         )
 
-@stocks_bp.route('/<market>/<code>/history', methods=['GET'])
+@stocks_bp.route('/history/<market>/<code>', methods=['GET'])
 @use_args(get_history_args, location="query")
 def get_stock_history(args, market, code):
     """
@@ -187,6 +187,36 @@ def get_stock_history(args, market, code):
                 "volume": item.volume,
                 # "ma5": round(ma5, 3) if ma5 else None,
                 # "ma10": round(ma10, 3) if ma10 else None
+            })
+            
+        return APIResponse.success(data=result_list)
+
+@stocks_bp.route('/<market>/<code>/notes', methods=['GET'])
+def get_stock_notes(market, code):
+    """
+    获取某股票的所有笔记
+    """
+    market = market.lower()
+    
+    db_manager = DatabaseManager()
+    with db_manager.get_session() as session:
+        notes = session.query(StockNote)\
+            .filter(StockNote.symbol == code)\
+            .filter(StockNote.market == market)\
+            .order_by(desc(StockNote.created_at))\
+            .all()
+            
+        result_list = []
+        for note in notes:
+            result_list.append({
+                "id": note.id,
+                "symbol": note.symbol,
+                "market": note.market,
+                "title": note.title,
+                "content": note.content,
+                "rating": note.rating,
+                "created_at": note.created_at.isoformat(),
+                "updated_at": note.updated_at.isoformat()
             })
             
         return APIResponse.success(data=result_list)

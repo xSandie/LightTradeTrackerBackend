@@ -8,16 +8,8 @@
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/api/endpoints/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/endpoints/__init__.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/api/endpoints/stocks.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/endpoints/stocks.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/schemas/stock_schemas.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/schemas/stock_schemas.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/tasks/stock_tasks.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/tasks/stock_tasks.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/api/tests/api_curls.md" beforeDir="false" afterPath="$PROJECT_DIR$/api/tests/api_curls.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_near_ma.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_near_ma.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/config/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/config/settings.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/databases/stock_data.db-shm" beforeDir="false" afterPath="$PROJECT_DIR$/data/databases/stock_data.db-shm" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/databases/stock_data.db-wal" beforeDir="false" afterPath="$PROJECT_DIR$/data/databases/stock_data.db-wal" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/backend_architecture_design.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/backend_architecture_design.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/scan_interface.py" beforeDir="false" afterPath="$PROJECT_DIR$/models/scan_interface.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/utils/data_fetcher.py" beforeDir="false" afterPath="$PROJECT_DIR$/utils/data_fetcher.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -226,7 +218,7 @@
       <workItem from="1757092116059" duration="3736000" />
       <workItem from="1757345562803" duration="1212000" />
       <workItem from="1764561851086" duration="9966000" />
-      <workItem from="1765031206465" duration="1208000" />
+      <workItem from="1765031206465" duration="2012000" />
     </task>
     <servers />
   </component>

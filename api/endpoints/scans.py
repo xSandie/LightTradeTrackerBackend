@@ -1,11 +1,14 @@
 import os
 import json
+from datetime import datetime
 from flask import Blueprint, current_app
 from webargs.flaskparser import use_args
 from api.schemas.scans.near_ma_schema import scan_near_ma_args
 from api.schemas.scans.td9_schema import scan_td9_args
 from api.tasks.stock_tasks import scan_near_ma_task, scan_td9_task
 from api.utils.response import APIResponse
+from config.database import db_manager
+from core.models import ScanResult
 
 scans_bp = Blueprint('scans', __name__)
 
@@ -31,6 +34,20 @@ def get_scan_config(scan_type):
 @use_args(scan_near_ma_args, location="json")
 def near_ma_scan(args):
     task = scan_near_ma_task.delay(**args)
+    
+    # Record scan task
+    try:
+        with db_manager.get_session() as session:
+            scan_record = ScanResult(
+                strategy_name='near_ma',
+                task_id=task.id,
+                status='PENDING',
+                start_time=datetime.now()
+            )
+            session.add(scan_record)
+    except Exception as e:
+        current_app.logger.error(f"Failed to record scan task: {e}")
+        
     return APIResponse.success(
         message="Scan task started",
         data={
@@ -43,6 +60,20 @@ def near_ma_scan(args):
 @use_args(scan_td9_args, location="json")
 def td9_scan(args):
     task = scan_td9_task.delay(**args)
+    
+    # Record scan task
+    try:
+        with db_manager.get_session() as session:
+            scan_record = ScanResult(
+                strategy_name='td9',
+                task_id=task.id,
+                status='PENDING',
+                start_time=datetime.now()
+            )
+            session.add(scan_record)
+    except Exception as e:
+        current_app.logger.error(f"Failed to record scan task: {e}")
+
     return APIResponse.success(
         message="TD9 Scan task started",
         data={

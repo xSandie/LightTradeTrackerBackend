@@ -144,9 +144,81 @@ curl --location --request GET 'http://localhost:5000/api/v1/scans/config/td9'
 
 ---
 
-## 2. Tasks Endpoints
+## 2. Notes Endpoints (笔记管理)
 
-### 2.1 Get Task Status (获取任务状态)
+### 2.1 Create Note (创建笔记)
+Create a new note for a specific stock.
+
+**Method:** POST
+**URL:** `http://localhost:5000/api/v1/notes`
+
+**Curl Command:**
+```bash
+curl --location --request POST 'http://localhost:5000/api/v1/notes' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "symbol": "600519",
+    "market": "cn",
+    "title": "Q3 Analysis",
+    "content": "Strong growth in direct sales channel.",
+    "rating": 5
+}'
+```
+
+### 2.2 Get Notes (获取笔记列表)
+Get a list of notes, optionally filtered by stock.
+
+**Method:** GET
+**URL:** `http://localhost:5000/api/v1/notes`
+
+**Curl Command (Filter by Stock):**
+```bash
+curl --location --request GET 'http://localhost:5000/api/v1/notes?symbol=600519&market=cn'
+```
+
+### 2.3 Get Stock Notes (获取特定股票的笔记)
+Alternative endpoint nested under stock resource.
+
+**Method:** GET
+**URL:** `http://localhost:5000/api/v1/stocks/{market}/{code}/notes`
+
+**Curl Command:**
+```bash
+curl --location --request GET 'http://localhost:5000/api/v1/stocks/cn/600519/notes'
+```
+
+### 2.4 Update Note (更新笔记)
+Update an existing note.
+
+**Method:** PUT
+**URL:** `http://localhost:5000/api/v1/notes/{note_id}`
+
+**Curl Command:**
+```bash
+curl --location --request PUT 'http://localhost:5000/api/v1/notes/1' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "content": "Updated analysis: Growth slowed slightly in Q4.",
+    "rating": 4
+}'
+```
+
+### 2.5 Delete Note (删除笔记)
+Delete a note by ID.
+
+**Method:** DELETE
+**URL:** `http://localhost:5000/api/v1/notes/{note_id}`
+
+**Curl Command:**
+```bash
+curl --location --request DELETE 'http://localhost:5000/api/v1/notes/1'
+```
+
+---
+
+## 3. Tasks Endpoints
+
+### 3.1 Get Task Status (获取任务状态)
 Check the status and progress of an asynchronous task.
 
 **Method:** GET

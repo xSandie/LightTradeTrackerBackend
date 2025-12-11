@@ -56,11 +56,22 @@ class NearMAScanResultItem:
     
     def to_dict(self) -> Dict[str, Any]:
         """转换为字典格式"""
-        return {
+        # 构造信号名称
+        signal_name = f"接近 {self.ma_type}{self.ma_period}"
+        
+        # 构造基础字典 (包含原有字段以保持兼容)
+        base_dict = {
+            # --- 标准统一字段 ---
             'symbol': self.stock_info.symbol,
-            'market': self.stock_info.market,
             'name': self.stock_info.name,
+            'market': self.stock_info.market,
             'display_name': self.stock_info.display_name,
+            'price': self.current_price,
+            'signal_date': self.target_date,
+            'signal_type': 'NEUTRAL',
+            'signal_name': signal_name,
+            
+            # --- 原有特有字段 (保持兼容) ---
             'current_price': self.current_price,
             'ma_value': self.ma_value,
             'deviation_pct': self.deviation_pct,
@@ -76,6 +87,24 @@ class NearMAScanResultItem:
             'recommendation': self.recommendation,
             'statistics': self.statistics
         }
+        
+        # --- 详细数据字段 ---
+        base_dict['details'] = {
+            'ma_value': self.ma_value,
+            'deviation_pct': self.deviation_pct,
+            'abs_deviation_pct': self.abs_deviation_pct,
+            'ma_period': self.ma_period,
+            'ma_type': self.ma_type,
+            'timeframe': self.timeframe,
+            'timeframe_name': self.timeframe_name,
+            'price_type': self.price_type,
+            'tolerance_pct': self.tolerance_pct,
+            'direction': self.direction,
+            'recommendation': self.recommendation,
+            'statistics': self.statistics
+        }
+        
+        return base_dict
 
 
 class NearMAScanParameters:
