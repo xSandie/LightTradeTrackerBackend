@@ -225,48 +225,6 @@ class AStockMarket(Base):
         return f"<AStockMarket(symbol='{self.symbol}', name='{self.name}', exchange='{self.exchange}')>"
 
 
-class Watchlist(Base):
-    """自选股表（SQLAlchemy模型）"""
-    __tablename__ = 'watchlist'
-    
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    symbol = Column(String(20), nullable=False)
-    name = Column(String(100), nullable=False)
-    market = Column(String(10), nullable=False)
-    source = Column(String(50), nullable=False)  # 数据来源
-    category = Column(String(50), default='default')  # 分类
-    notes = Column(Text)  # 备注
-    is_active = Column(Boolean, default=True)  # 是否激活
-    created_at = Column(DateTime, default=datetime.now)
-    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
-    
-    # 创建索引
-    __table_args__ = (
-        Index('idx_watchlist_symbol_market_source', 'symbol', 'market', 'source', unique=True),
-        Index('idx_watchlist_symbol_market', 'symbol', 'market'),
-        Index('idx_watchlist_source', 'source'),
-        Index('idx_watchlist_category', 'category'),
-    )
-    
-    def to_dict(self) -> Dict[str, Any]:
-        """转换为字典格式"""
-        return {
-            'id': self.id,
-            'symbol': self.symbol,
-            'name': self.name,
-            'market': self.market,
-            'source': self.source,
-            'category': self.category,
-            'notes': self.notes,
-            'is_active': self.is_active,
-            'created_at': self.created_at.isoformat() if self.created_at else None,
-            'updated_at': self.updated_at.isoformat() if self.updated_at else None
-        }
-    
-    def __repr__(self):
-        return f"<Watchlist(symbol='{self.symbol}', name='{self.name}', market='{self.market}')>"
-
-
 class Tag(Base):
     """标签表"""
     __tablename__ = 'tags'
@@ -451,43 +409,6 @@ class AStockMarketDTO:
             total_share=self.total_share,
             market_cap=self.market_cap,
             exchange=self.exchange,
-            is_active=self.is_active
-        )
-
-
-@dataclass
-class WatchlistItemDTO:
-    """自选股传输对象"""
-    symbol: str
-    name: str
-    market: str
-    source: str
-    category: str = "default"
-    notes: Optional[str] = None
-    is_active: bool = True
-    
-    @classmethod
-    def from_model(cls, model: Watchlist) -> 'WatchlistItemDTO':
-        """从SQLAlchemy模型创建DTO"""
-        return cls(
-            symbol=model.symbol,
-            name=model.name,
-            market=model.market,
-            source=model.source,
-            category=model.category or "default",
-            notes=model.notes,
-            is_active=model.is_active
-        )
-    
-    def to_model(self) -> Watchlist:
-        """转换为SQLAlchemy模型"""
-        return Watchlist(
-            symbol=self.symbol,
-            name=self.name,
-            market=self.market,
-            source=self.source,
-            category=self.category,
-            notes=self.notes,
             is_active=self.is_active
         )
 

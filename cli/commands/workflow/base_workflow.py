@@ -22,7 +22,7 @@ sys.path.insert(0, project_root)
 
 try:
     from config.database import DatabaseManager
-    from repositories.watchlist_repository import WatchlistRepository
+    from repositories.tag_repository import TagRepository
     from repositories.a_stock_market_repository import AStockMarketRepository
     from repositories.stock_repository import DailyStockRepository
     from services.stock_refresh_service import StockRefreshService
@@ -178,7 +178,7 @@ class BaseWorkflow(ABC):
         
         # 初始化数据库和仓库
         self.db_manager = DatabaseManager()
-        self.watchlist_repo = WatchlistRepository(self.db_manager)
+        self.tag_repo = TagRepository(self.db_manager)
         self.a_stock_repo = AStockMarketRepository(self.db_manager)
         self.stock_repo = DailyStockRepository(self.db_manager)
         self.refresh_service = StockRefreshService(self.db_manager)
@@ -340,17 +340,25 @@ class BaseWorkflow(ABC):
     
     def _get_watchlist(self, source: Optional[str] = None, 
                       market: Optional[str] = None) -> List[Dict[str, Any]]:
-        """获取自选股票列表"""
+        """获取自选股票列表 (通过 'Watchlist' 标签)"""
         try:
-            watchlist_items = self.watchlist_repo.get_watchlist(
-                source=source, market=market, is_active=True
-            )
-            return [{
-                'symbol': item.symbol,
-                'market': item.market,
-                'name': item.name or '',
-                'source': item.source
-            } for item in watchlist_items]
+            # 使用 'Watchlist' 标签获取股票
+            stocks = self.tag_repo.get_stocks_by_tag('Watchlist')
+            
+            # 过滤市场
+            if market:
+                stocks = [s for s in stocks if s['market'].lower() == market.lower()]
+                
+            # 转换格式
+            result = []
+            for item in stocks:
+                result.append({
+                    'symbol': item['symbol'],
+                    'market': item['market'],
+                    'name': '', # 暂无名称
+                    'source': 'tag:Watchlist'
+                })
+            return result
         except Exception as e:
             self.logger.error(f"获取自选股票列表失败: {str(e)}")
             return []

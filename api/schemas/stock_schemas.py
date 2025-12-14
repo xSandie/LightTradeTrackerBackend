@@ -11,6 +11,13 @@ refresh_batch_args = {
     "slow_refresh": fields.Bool(load_default=False)
 }
 
+# 单个股票刷新参数校验
+refresh_stock_args = {
+    "symbol": fields.Str(required=True),
+    "market": fields.Str(required=True, validate=validate.OneOf(["cn", "us", "CN", "US"])),
+    "full_refresh": fields.Bool(load_default=False)
+}
+
 # 获取股票列表参数校验
 get_stocks_args = {
     "page": fields.Int(load_default=1, validate=validate.Range(min=1)),

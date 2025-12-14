@@ -22,48 +22,41 @@ import pandas as pd
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 sys.path.insert(0, project_root)
 
-from config.database import db_manager
-from repositories.watchlist_repository import WatchlistRepository
 from repositories.stock_repository import DailyStockRepository
+from repositories.tag_repository import TagRepository
+from repositories.a_stock_market_repository import AStockMarketRepository
+from services.stock_refresh_service import StockRefreshService
+from config.database import db_manager
 from core.models import DailyStockDataDTO
 from utils.data_fetcher import get_stock_data_smart
 from utils.stock_info import get_stock_name
 from services.data_service import DataService
 
 def show_watchlist_info():
-    """显示自选股票信息"""
+    """显示自选股票信息 (基于 'Watchlist' 标签)"""
     try:
-        watchlist_repo = WatchlistRepository(db_manager)
-        watchlists = watchlist_repo.get_all()
+        tag_repo = TagRepository(db_manager)
+        stocks = tag_repo.get_stocks_by_tag('Watchlist')
         
-        if not watchlists:
+        if not stocks:
             print("  暂无自选股票")
             return
         
-        # 按来源统计（立即提取数据避免会话绑定问题）
-        source_stats = {}
-        for watchlist in watchlists:
-            source = watchlist.source  # 立即访问属性
-            if source not in source_stats:
-                source_stats[source] = 0
-            source_stats[source] += 1
-        
-        print(f"  总计: {len(watchlists)} 只股票")
-        print("  按来源统计:")
-        for source, count in source_stats.items():
-            print(f"    {source}: {count} 只")
+        # 简单统计
+        print(f"  总计: {len(stocks)} 只股票")
+        # 暂不支持按来源统计，因为 Watchlist 表已废弃
             
     except Exception as e:
         print(f"  获取自选股票信息失败: {e}")
 
-def init_watchlist_data(start_date, end_date,market='cn', source=None, category=None, force_update=False):
+def init_watchlist_data(start_date, end_date, market='cn', source=None, category=None, force_update=False):
     """初始化自选股票列表的历史数据
     
     Args:
         start_date (str): 开始日期，格式 'YYYY-MM-DD'
         end_date (str): 结束日期，格式 'YYYY-MM-DD'
-        source (str, optional): 指定来源，如果为None则处理所有来源
-        category (str, optional): 指定分类，如果为None则处理所有分类
+        source (str, optional): 暂不支持
+        category (str, optional): 暂不支持
         force_update (bool): 是否强制更新已有数据
     
     Returns:
@@ -71,23 +64,19 @@ def init_watchlist_data(start_date, end_date,market='cn', source=None, category=
     """
     try:
         # 获取自选股票列表
-        watchlist_repo = WatchlistRepository(db_manager)
+        tag_repo = TagRepository(db_manager)
         stock_repo = DailyStockRepository(db_manager)
         
-        # 获取自选股票列表并立即转换为字典格式
-        watchlists = watchlist_repo.get_watchlist(
-            source=source,
-            category=category
-        )
+        # 获取自选股票列表
+        watchlists_data = tag_repo.get_stocks_by_tag('Watchlist')
 
-        if not watchlists:
-            print("未找到符合条件的自选股票")
+        if not watchlists_data:
+            print("未找到自选股票")
             return {'success': 0, 'failed': 0, 'skipped': 0, 'details': []}
-
-        # 在会话内立即提取所有需要的数据
-        watchlists_data = []
-        for watchlist in watchlists:
-            watchlists_data.append(watchlist.to_dict())
+        
+        # 补充名称 (可选)
+        for item in watchlists_data:
+             item['name'] = '' # 暂不查询名称
 
         print(f"开始初始化 {len(watchlists_data)} 只自选股票的历史数据")
         print(f"时间范围: {start_date} 至 {end_date}")
@@ -105,11 +94,11 @@ def init_watchlist_data(start_date, end_date,market='cn', source=None, category=
         # 逐个处理股票
         for index, watchlist_data in enumerate(watchlists_data):
             symbol = watchlist_data['symbol']
-            name = watchlist_data['name']
+            name = watchlist_data.get('name', '')
             market = watchlist_data['market']
             
             try:
-                print(f"[{index + 1}/{len(watchlists)}] 处理 {symbol} ({name})...")
+                print(f"[{index + 1}/{len(watchlists_data)}] 处理 {symbol} ({name})...")
                 
                 # 检查是否需要更新数据
                 if not force_update:
@@ -289,46 +278,9 @@ def init_all_stocks():
     print_stats(stats)
 
 def init_by_source():
-    """按来源初始化股票数据"""
-    print("\n按来源初始化股票数据")
+    """按来源初始化股票数据 (已废弃，直接初始化所有自选股)"""
+    print("\n按来源初始化股票数据 (Source概念已废弃，将初始化所有 'Watchlist' 标签股票)")
     print("-" * 50)
-    
-    # 显示可用来源
-    try:
-        watchlist_repo = WatchlistRepository(db_manager)
-        watchlists = watchlist_repo.get_all()
-        
-        if not watchlists:
-            print("没有找到自选股票")
-            return
-        
-        # 统计各来源的股票数量（立即提取数据避免会话绑定问题）
-        source_stats = {}
-        for watchlist in watchlists:
-            source = watchlist.source  # 立即访问属性
-            if source not in source_stats:
-                source_stats[source] = 0
-            source_stats[source] += 1
-        
-        sources = list(source_stats.keys())
-        print("可用来源:")
-        for i, source in enumerate(sources, 1):
-            count = source_stats[source]
-            print(f"  {i}. {source} ({count} 只股票)")
-    except Exception as e:
-        print(f"获取自选股票列表失败: {e}")
-        return
-    
-    try:
-        choice = int(input("\n请选择来源 (输入序号): ")) - 1
-        if 0 <= choice < len(sources):
-            selected_source = sources[choice]
-        else:
-            print("无效选择")
-            return
-    except ValueError:
-        print("请输入有效数字")
-        return
     
     # 获取时间范围
     start_date, end_date = get_date_range()
@@ -336,20 +288,13 @@ def init_by_source():
     if not start_date or not end_date:
         return
     
-    # 询问是否强制更新
-    force_update = input("是否强制更新已有数据? (y/N): ").strip().lower() == 'y'
+    result = init_watchlist_data(start_date, end_date, force_update=True)
     
-    print(f"\n开始初始化来源为 '{selected_source}' 的股票数据...")
-    
-    # 执行初始化
-    stats = init_watchlist_data(
-        start_date=start_date,
-        end_date=end_date,
-        source=selected_source,
-        force_update=force_update
-    )
-    
-    print_stats(stats)
+    # 打印结果
+    print("\n初始化结果:")
+    print(f"  成功: {result['success']}")
+    print(f"  失败: {result['failed']}")
+    print(f"  跳过: {result['skipped']}")
 
 def batch_update():
     """批量更新最新数据"""

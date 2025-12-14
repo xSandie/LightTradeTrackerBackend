@@ -106,6 +106,35 @@ def scan_near_ma_task(self, **kwargs):
         }
 
 @celery.task(bind=True)
+def refresh_stock_data_task(self, symbol: str, market: str, mode: str = 'incremental'):
+    """
+    Celery Task to refresh single stock data
+    """
+    try:
+        self.update_state(state='STARTED', meta={'message': f'Start refreshing {symbol}'})
+        
+        db_manager = DatabaseManager()
+        refresh_service = StockRefreshService(db_manager)
+        
+        result = refresh_service.refresh_stock_data(
+            symbol=symbol, 
+            market=market, 
+            mode=mode
+        )
+        
+        return {
+            "status": "success" if result['success'] else "failed",
+            "message": result['message'],
+            "data": result
+        }
+        
+    except Exception as e:
+        return {
+            "status": "failed",
+            "message": str(e)
+        }
+
+@celery.task(bind=True)
 def refresh_market_data_task(self, market: str, scope: str = 'watchlist', mode: str = 'incremental', 
                            days_back: int = 30, start_date: str = None, 
                            end_date: str = None, slow_refresh: bool = False):

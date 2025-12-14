@@ -16,7 +16,7 @@ from sqlalchemy import and_, or_, desc, asc, func
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 
 from repositories.base_repository import BaseRepository
-from core.models import DailyStockData, DailyStockDataDTO, Watchlist, AStockMarket
+from core.models import DailyStockData, DailyStockDataDTO, AStockMarket
 from core.exceptions import (
     DatabaseError, DatabaseQueryError, DatabaseIntegrityError,
     DataNotFoundError, DataValidationError

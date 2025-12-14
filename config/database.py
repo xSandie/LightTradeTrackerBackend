@@ -30,7 +30,7 @@ Base = declarative_base()
 def _import_models():
     """导入所有模型类以注册到Base.metadata"""
     try:
-        from core.models import DailyStockData, Watchlist, AStockMarket, USStockMarket, Tag, StockTag, StockNote, ScanResult
+        from core.models import DailyStockData, AStockMarket, USStockMarket, Tag, StockTag, StockNote, ScanResult
         return True
     except ImportError as e:
         logging.getLogger(__name__).warning(f"无法导入模型: {e}")

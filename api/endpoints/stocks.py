@@ -1,10 +1,11 @@
 from flask import Blueprint
-from api.tasks.stock_tasks import refresh_market_data_task
+from api.tasks.stock_tasks import refresh_market_data_task, refresh_stock_data_task
+from services.stock_refresh_service import StockRefreshService
 from config.database import DatabaseManager
-from core.models import AStockMarket, USStockMarket, DailyStockData, StockNote
+from core.models import AStockMarket, USStockMarket, DailyStockData, StockNote, StockTag, Tag
 from sqlalchemy import desc, or_, asc
 from webargs.flaskparser import use_args
-from api.schemas.stock_schemas import refresh_batch_args, get_stocks_args, get_history_args
+from api.schemas.stock_schemas import refresh_batch_args, get_stocks_args, get_history_args, refresh_stock_args
 from api.utils.response import APIResponse
 from datetime import datetime, timedelta
 
@@ -40,7 +41,76 @@ def refresh_batch(args):
         }
     )
 
-@stocks_bp.route('/', methods=['GET'])
+@stocks_bp.route('/refresh', methods=['POST'])
+@use_args(refresh_stock_args, location="json")
+def refresh_stock(args):
+    """
+    刷新指定股票数据
+    """
+    symbol = args['symbol']
+    market = args['market'].lower()
+    full_refresh = args['full_refresh']
+    
+    mode = 'full' if full_refresh else 'incremental'
+    
+    # Trigger Celery task
+    task = refresh_stock_data_task.delay(symbol, market, mode=mode)
+    
+    return APIResponse.success(
+        message="Refresh task started",
+        data={
+            "task_id": task.id,
+            "symbol": symbol,
+            "market": market,
+            "mode": mode
+        }
+    )
+
+@stocks_bp.route('/<market>/<symbol>', methods=['DELETE'])
+def delete_stock(market, symbol):
+    """
+    级联删除股票及其相关数据
+    """
+    market_code = market.lower()
+    # Ensure symbol matches DB format (e.g. uppercase for US) if needed, 
+    # but for now we trust the input or exact match. 
+    # However, A-shares are numeric. US shares are usually uppercase.
+    # To be safe for US market, we might want to uppercase symbol if market is US.
+    if market_code == 'us':
+        symbol = symbol.upper()
+    
+    db_manager = DatabaseManager()
+    with db_manager.get_session() as session:
+        try:
+            # 1. Delete Daily Data
+            session.query(DailyStockData).filter_by(symbol=symbol, market=market_code).delete()
+            
+            # 2. Delete Notes
+            session.query(StockNote).filter_by(symbol=symbol, market=market_code).delete()
+            
+            # 3. Delete Tags
+            session.query(StockTag).filter_by(stock_symbol=symbol, stock_market=market_code).delete()
+            
+            # 4. Delete Market Record
+            deleted_count = 0
+            if market_code == 'cn':
+                deleted_count = session.query(AStockMarket).filter_by(symbol=symbol).delete()
+            elif market_code == 'us':
+                deleted_count = session.query(USStockMarket).filter_by(symbol=symbol).delete()
+            
+            if deleted_count == 0:
+                 # If main record not found, we still committed the other deletes (cleanup), 
+                 # but maybe we should warn or just return success as "gone".
+                 pass
+
+            session.commit()
+            return APIResponse.success(message=f"Stock {symbol} ({market}) and related data deleted successfully")
+            
+        except Exception as e:
+            session.rollback()
+            return APIResponse.error(message=f"Failed to delete stock: {str(e)}")
+
+@stocks_bp.route('', methods=['GET'])
 @use_args(get_stocks_args, location="query")
 def get_stocks(args):
     """
@@ -50,7 +120,7 @@ def get_stocks(args):
     per_page = args['per_page']
     tag_filter = args['tag']
     market_filter = args['market']
-    # watchlist_filter = args['watchlist'] 
+    watchlist_filter = args['watchlist']
     # has_note = args['has_note']
     # rating_min = args['rating_min']
 
@@ -69,6 +139,11 @@ def get_stocks(args):
         query = session.query(Model)
         
         # Filters
+        if watchlist_filter:
+            if tag_filter is None:
+                tag_filter = []
+            tag_filter.append('Watchlist')
+
         if tag_filter:
             conditions = [Model.tags.like(f'%{t}%') for t in tag_filter]
             if conditions:
@@ -80,6 +155,16 @@ def get_stocks(args):
         # Pagination
         total = query.count()
         items = query.offset((page - 1) * per_page).limit(per_page).all()
+        
+        # Get watchlist symbols for isFavorite flag
+        watchlist_symbols = set()
+        watchlist_tag = session.query(Tag).filter(Tag.name == 'Watchlist').first()
+        if watchlist_tag:
+            watchlist_records = session.query(StockTag.stock_symbol).filter(
+                StockTag.tag_id == watchlist_tag.id,
+                StockTag.stock_market == mkt_code
+            ).all()
+            watchlist_symbols = {r[0] for r in watchlist_records}
         
         result_list = []
         for item in items:
@@ -110,14 +195,14 @@ def get_stocks(args):
 
             result_list.append({
                 "id": str(item.id),
-                "code": item.symbol,
+                "symbol": item.symbol,
                 "name": item.name,
                 "time": latest_price_data.updated_at.strftime('%Y-%m-%d %H:%M:%S') if latest_price_data else None,
                 "price": round(price, 3),
                 "change": round(change, 3),
                 "changePercent": round(change_percent, 2),
                 "market": mkt_code.upper(),
-                "isFavorite": False, # TODO: Check Watchlist
+                "isFavorite": item.symbol in watchlist_symbols,
                 "tags": item.tags.split(',') if item.tags else []
             })
 
@@ -191,7 +276,7 @@ def get_stock_history(args, market, code):
             
         return APIResponse.success(data=result_list)
 
-@stocks_bp.route('/<market>/<code>/notes', methods=['GET'])
+@stocks_bp.route('/notes/<market>/<code>', methods=['GET'])
 def get_stock_notes(market, code):
     """
     获取某股票的所有笔记

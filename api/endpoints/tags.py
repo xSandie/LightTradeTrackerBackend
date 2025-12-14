@@ -17,7 +17,7 @@ def get_tags():
         tags = repo.get_all()
         return APIResponse.success(data=[t.to_dict() for t in tags])
 
-@tags_bp.route('/<tag_name>/stocks', methods=['GET'])
+@tags_bp.route('/stocks/<tag_name>', methods=['GET'])
 def get_stocks_by_tag(tag_name):
     """获取指定标签的股票"""
     db_manager = DatabaseManager()

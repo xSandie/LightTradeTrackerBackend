@@ -63,7 +63,7 @@ curl --location --request GET 'http://localhost:5000/api/v1/stocks/cn/000001.SS/
 
 **Curl Command (Custom Date Range):**
 ```bash
-curl --location --request GET 'http://localhost:5000/api/v1/stocks/us/AAPL/history?start_date=2023-01-01&end_date=2023-12-31'
+curl --location --request GET 'http://localhost:5000/api/v1/stocks/history/us/AAPL?start_date=2023-01-01&end_date=2023-12-31'
 ```
 
 ### 1.4 Scan Stocks Near MA (均线附近股票扫描)

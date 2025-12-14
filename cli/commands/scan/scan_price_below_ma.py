@@ -22,7 +22,7 @@ from typing import List, Dict, Any, Optional
 import json
 
 from config.database import DatabaseManager
-from repositories.watchlist_repository import WatchlistRepository
+from repositories.tag_repository import TagRepository
 from repositories.a_stock_market_repository import AStockMarketRepository
 from services.stock_refresh_service import StockRefreshService
 from indicators.ma.price_below_ma import PriceBelowMAIndicator
@@ -38,7 +38,7 @@ class PriceBelowMAScanCommand:
     
     def __init__(self):
         self.db_manager = DatabaseManager()
-        self.watchlist_repo = WatchlistRepository(self.db_manager)
+        self.tag_repo = TagRepository(self.db_manager)
         self.a_stock_repo = AStockMarketRepository(self.db_manager)
         self.refresh_service = StockRefreshService(self.db_manager)
         self.indicator = PriceBelowMAIndicator()
@@ -118,15 +118,25 @@ class PriceBelowMAScanCommand:
     
     def _get_watchlist(self, source: Optional[str] = None, 
                       market: Optional[str] = None) -> List[Dict[str, Any]]:
-        """获取自选股列表"""
+        """获取自选股列表 (通过 'Watchlist' 标签)"""
         try:
-            watchlist = self.watchlist_repo.get_watchlist(source=source, market=market)
-            return [{
-                'symbol': stock.symbol,
-                'market': stock.market,
-                'name': stock.name,
-                'source': stock.source
-            } for stock in watchlist]
+            # 使用 'Watchlist' 标签获取股票
+            stocks = self.tag_repo.get_stocks_by_tag('Watchlist')
+            
+            # 过滤市场
+            if market:
+                stocks = [s for s in stocks if s['market'].lower() == market.lower()]
+                
+            # 转换格式
+            result = []
+            for item in stocks:
+                result.append({
+                    'symbol': item['symbol'],
+                    'market': item['market'],
+                    'name': '', # 暂无名称
+                    'source': 'tag:Watchlist'
+                })
+            return result
         except Exception as e:
             print(f"获取自选股失败: {str(e)}")
             return []

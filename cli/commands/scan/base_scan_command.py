@@ -24,7 +24,7 @@ sys.path.insert(0, project_root)
 
 try:
     from config.database import DatabaseManager
-    from repositories.watchlist_repository import WatchlistRepository
+    from repositories.tag_repository import TagRepository
     from repositories.a_stock_market_repository import AStockMarketRepository
     from repositories.us_stock_market_repository import USStockMarketRepository
     from services.stock_refresh_service import StockRefreshService
@@ -46,7 +46,7 @@ class BaseScanCommand(ABC):
         """初始化基础组件"""
         self.logger = logging.getLogger(f"{__name__}.{self.__class__.__name__}")
         self.db_manager = DatabaseManager()
-        self.watchlist_repo = WatchlistRepository(self.db_manager)
+        self.tag_repo = TagRepository(self.db_manager)
         self.a_stock_repo = AStockMarketRepository(self.db_manager)
         self.us_stock_repo = USStockMarketRepository(self.db_manager)
         self.stock_repo = DailyStockRepository(self.db_manager)
@@ -430,25 +430,35 @@ class BaseScanCommand(ABC):
     
     def _get_watchlist(self, source: Optional[str] = None, 
                       market: Optional[str] = None) -> List[Dict[str, Any]]:
-        """获取自选股票列表
+        """获取自选股票列表 (通过 'Watchlist' 标签)
         
         Args:
-            source: 自选股来源过滤
+            source: 暂不支持 (原自选股来源)
             market: 市场过滤
             
         Returns:
             List[Dict[str, Any]]: 自选股票列表
         """
         try:
-            watchlist_items = self.watchlist_repo.get_watchlist(
-                source=source, market=market, is_active=True
-            )
-            return [{
-                'symbol': item.symbol,
-                'market': item.market,
-                'name': item.name or '',
-                'source': item.source
-            } for item in watchlist_items]
+            # 使用 'Watchlist' 标签获取股票
+            stocks = self.tag_repo.get_stocks_by_tag('Watchlist')
+            
+            # 过滤市场
+            if market:
+                stocks = [s for s in stocks if s['market'].lower() == market.lower()]
+            
+            # 补充名称等信息 (可选，如果后续逻辑需要)
+            # 这里简单返回 symbol 和 market，source 设为 default
+            result = []
+            for item in stocks:
+                result.append({
+                    'symbol': item['symbol'],
+                    'market': item['market'],
+                    'name': '', # 名称获取需要额外查询，暂时置空或后续优化
+                    'source': 'tag:Watchlist'
+                })
+                
+            return result
         except Exception as e:
             self.logger.error(f"获取自选股票列表失败: {str(e)}")
             return []
