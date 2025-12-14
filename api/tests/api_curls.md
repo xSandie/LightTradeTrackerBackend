@@ -7,7 +7,7 @@ Triggers an asynchronous Celery task to refresh stock data for a specific market
 
 **Curl Command (Full Refresh with Options):**
 ```bash
-curl --location --request POST 'http://localhost:5000/api/v1/stocks/refresh-batch' \
+curl --location --request POST 'http://localhost:8000/api/v1/stocks/refresh-batch' \
 --header 'Content-Type: application/json' \
 --data-raw '{
     "market": "cn",
@@ -19,7 +19,7 @@ curl --location --request POST 'http://localhost:5000/api/v1/stocks/refresh-batc
 
 **Curl Command (Range Refresh):**
 ```bash
-curl --location --request POST 'http://localhost:5000/api/v1/stocks/refresh-batch' \
+curl --location --request POST 'http://localhost:8000/api/v1/stocks/refresh-batch' \
 --header 'Content-Type: application/json' \
 --data-raw '{
     "market": "us",
@@ -33,48 +33,78 @@ curl --location --request POST 'http://localhost:5000/api/v1/stocks/refresh-batc
 Retrieves a paginated list of stocks with filters.
 
 **Method:** GET
-**URL:** `http://localhost:5000/api/v1/stocks`
+**URL:** `http://localhost:8000/api/v1/stocks`
 
 **Curl Command (Default - CN Market, Page 1):**
 ```bash
-curl --location --request GET 'http://localhost:5000/api/v1/stocks?market=cn&page=1&per_page=20'
+curl --location --request GET 'http://localhost:8000/api/v1/stocks?market=cn&page=1&per_page=20'
 ```
 
 **Curl Command (US Market with Tag Filter):**
 ```bash
-curl --location --request GET 'http://localhost:5000/api/v1/stocks?market=us&page=1&per_page=20&tag=tech'
+curl --location --request GET 'http://localhost:8000/api/v1/stocks?market=us&page=1&per_page=20&tag=tech'
 ```
 
 **Curl Command (With Rating Filter):**
 ```bash
-curl --location --request GET 'http://localhost:5000/api/v1/stocks?market=cn&rating_min=3'
+curl --location --request GET 'http://localhost:8000/api/v1/stocks?market=cn&rating_min=3'
 ```
 
-### 1.3 Get Stock History (获取股票K线历史数据)
+### 1.3 Get Stock Detail (获取股票详情)
+Retrieves detailed information for a specific stock, including tags and latest price.
+
+**Method:** GET
+**URL:** `http://localhost:8000/api/v1/stocks/{market}/{code}`
+
+**Curl Command:**
+```bash
+curl --location --request GET 'http://localhost:8000/api/v1/stocks/cn/600519'
+```
+
+### 1.4 Update Stock Info (更新股票基本信息)
+Update basic information and tags for a stock.
+
+**Method:** PUT
+**URL:** `http://localhost:8000/api/v1/stocks/{market}/{code}`
+
+**Curl Command (Update Name and Tags):**
+```bash
+curl --location --request PUT 'http://localhost:8000/api/v1/stocks/cn/600519' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "name": "贵州茅台(Updated)",
+    "remark": "白酒龙头",
+    "tags": ["核心资产", "白酒"]
+}'
+```
+
+### 1.5 Get Stock History (获取股票K线历史数据)
 Retrieves historical price data for a specific stock.
 
 **Method:** GET
-**URL:** `http://localhost:5000/api/v1/stocks/{market}/{code}/history`
+**URL:** `http://localhost:8000/api/v1/stocks/{market}/{code}/history`
 
 **Curl Command (Default - Last 365 Days):**
 ```bash
-curl --location --request GET 'http://localhost:5000/api/v1/stocks/cn/000001.SS/history'
+curl --location --request GET 'http://localhost:8000/api/v1/stocks/cn/000001.SS/history'
 ```
 
 **Curl Command (Custom Date Range):**
 ```bash
-curl --location --request GET 'http://localhost:5000/api/v1/stocks/history/us/AAPL?start_date=2023-01-01&end_date=2023-12-31'
+curl --location --request GET 'http://localhost:8000/api/v1/stocks/history/us/AAPL?start_date=2023-01-01&end_date=2023-12-31'
 ```
 
-### 1.4 Scan Stocks Near MA (均线附近股票扫描)
+## 5. Scans Endpoints (扫描管理)
+
+### 5.1 Scan Stocks Near MA (均线附近股票扫描)
 Triggers an asynchronous Celery task to scan for stocks near a Moving Average.
 
 **Method:** POST
-**URL:** `http://localhost:5000/api/v1/scans/near-ma`
+**URL:** `http://localhost:8000/api/v1/scans/near-ma`
 
 **Curl Command (Default Scan - Watchlist, 20 SMA, 3% tolerance):**
 ```bash
-curl --location --request POST 'http://localhost:5000/api/v1/scans/near-ma' \
+curl --location --request POST 'http://localhost:8000/api/v1/scans/near-ma' \
 --header 'Content-Type: application/json' \
 --data-raw '{
     "scan_scope": "watchlist",
@@ -86,7 +116,7 @@ curl --location --request POST 'http://localhost:5000/api/v1/scans/near-ma' \
 
 **Curl Command (All Market Scan - CN, 50 EMA, Below):**
 ```bash
-curl --location --request POST 'http://localhost:5000/api/v1/scans/near-ma' \
+curl --location --request POST 'http://localhost:8000/api/v1/scans/near-ma' \
 --header 'Content-Type: application/json' \
 --data-raw '{
     "scan_scope": "all",
@@ -98,15 +128,15 @@ curl --location --request POST 'http://localhost:5000/api/v1/scans/near-ma' \
 }'
 ```
 
-### 1.5 Scan Stocks for TD9 Signals (TD9信号扫描)
+### 5.2 Scan Stocks for TD9 Signals (TD9信号扫描)
 Triggers an asynchronous Celery task to scan for stocks with TD9 buy/sell signals.
 
 **Method:** POST
-**URL:** `http://localhost:5000/api/v1/scans/td9`
+**URL:** `http://localhost:8000/api/v1/scans/td9`
 
 **Curl Command (Default Scan - Watchlist, Daily/Weekly/Monthly, Buy/Sell):**
 ```bash
-curl --location --request POST 'http://localhost:5000/api/v1/scans/td9' \
+curl --location --request POST 'http://localhost:8000/api/v1/scans/td9' \
 --header 'Content-Type: application/json' \
 --data-raw '{
     "scan_scope": "watchlist"
@@ -115,7 +145,7 @@ curl --location --request POST 'http://localhost:5000/api/v1/scans/td9' \
 
 **Curl Command (Custom Scan - CN Market, Daily only, Buy signals only):**
 ```bash
-curl --location --request POST 'http://localhost:5000/api/v1/scans/td9' \
+curl --location --request POST 'http://localhost:8000/api/v1/scans/td9' \
 --header 'Content-Type: application/json' \
 --data-raw '{
     "scan_scope": "all",
@@ -126,35 +156,142 @@ curl --location --request POST 'http://localhost:5000/api/v1/scans/td9' \
 }'
 ```
 
-### 1.6 Get Scan Configuration (获取扫描配置表单)
+### 5.3 Get Scan Configuration (获取扫描配置表单)
 Retrieves the JSON schema for generating frontend forms for specific scan types.
 
 **Method:** GET
-**URL:** `http://localhost:5000/api/v1/scans/config/{scan_type}`
+**URL:** `http://localhost:8000/api/v1/scans/config/{scan_type}`
 
 **Curl Command (Near MA Scan Config):**
 ```bash
-curl --location --request GET 'http://localhost:5000/api/v1/scans/config/near_ma'
+curl --location --request GET 'http://localhost:8000/api/v1/scans/config/near_ma'
 ```
 
 **Curl Command (TD9 Scan Config):**
 ```bash
-curl --location --request GET 'http://localhost:5000/api/v1/scans/config/td9'
+curl --location --request GET 'http://localhost:8000/api/v1/scans/config/td9'
 ```
 
 ---
 
-## 2. Notes Endpoints (笔记管理)
+## 2. Tags Endpoints (标签管理)
 
-### 2.1 Create Note (创建笔记)
-Create a new note for a specific stock.
+### 2.1 Get All Tags (获取所有标签)
+Retrieves a list of all existing tags, optionally filtered by keyword.
+
+**Method:** GET
+**URL:** `http://localhost:8000/api/v1/tags`
+
+**Curl Command (Get All):**
+```bash
+curl --location --request GET 'http://localhost:8000/api/v1/tags'
+```
+
+**Curl Command (Search by Keyword):**
+```bash
+curl --location --request GET 'http://localhost:8000/api/v1/tags?keyword=WhiteLiquor'
+```
+
+### 2.2 Create Tag (创建标签)
+Create a new tag.
 
 **Method:** POST
-**URL:** `http://localhost:5000/api/v1/notes`
+**URL:** `http://localhost:8000/api/v1/tags`
 
 **Curl Command:**
 ```bash
-curl --location --request POST 'http://localhost:5000/api/v1/notes' \
+curl --location --request POST 'http://localhost:8000/api/v1/tags' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "name": "NewTag",
+}'
+```
+
+### 2.3 Update Tag (更新标签)
+Update an existing tag.
+
+**Method:** PUT
+**URL:** `http://localhost:8000/api/v1/tags/{tag_id}`
+
+**Curl Command:**
+```bash
+curl --location --request PUT 'http://localhost:8000/api/v1/tags/1' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "name": "UpdatedTag",
+    "color": "#00FF00"
+}'
+```
+
+### 2.4 Delete Tag (删除标签)
+Delete a tag and its associations.
+
+**Method:** DELETE
+**URL:** `http://localhost:8000/api/v1/tags/{tag_id}`
+
+**Curl Command:**
+```bash
+curl --location --request DELETE 'http://localhost:8000/api/v1/tags/1'
+```
+
+### 2.5 Get Stocks by Tag (获取指定标签的股票)
+Get all stocks associated with a specific tag.
+
+**Method:** GET
+**URL:** `http://localhost:8000/api/v1/tags/stocks/{tag_name}`
+
+**Curl Command:**
+```bash
+curl --location --request GET 'http://localhost:8000/api/v1/tags/stocks/Watchlist'
+```
+
+### 2.6 Add Tag to Stock (给股票添加标签 - 快捷方式)
+Add a tag to a specific stock.
+
+**Method:** POST
+**URL:** `http://localhost:8000/api/v1/tags/stocks`
+
+**Curl Command:**
+```bash
+curl --location --request POST 'http://localhost:8000/api/v1/tags/stocks' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "symbol": "600519",
+    "market": "cn",
+    "tag": "WhiteLiquor"
+}'
+```
+
+### 2.7 Remove Tag from Stock (从股票移除标签 - 快捷方式)
+Remove a tag from a specific stock.
+
+**Method:** DELETE
+**URL:** `http://localhost:8000/api/v1/tags/stocks`
+
+**Curl Command:**
+```bash
+curl --location --request DELETE 'http://localhost:8000/api/v1/tags/stocks' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "symbol": "600519",
+    "market": "cn",
+    "tag": "WhiteLiquor"
+}'
+```
+
+---
+
+## 3. Notes Endpoints (笔记管理)
+
+### 3.1 Create Note (创建笔记)
+Create a new note for a specific stock.
+
+**Method:** POST
+**URL:** `http://localhost:8000/api/v1/notes`
+
+**Curl Command:**
+```bash
+curl --location --request POST 'http://localhost:8000/api/v1/notes' \
 --header 'Content-Type: application/json' \
 --data-raw '{
     "symbol": "600519",
@@ -165,37 +302,37 @@ curl --location --request POST 'http://localhost:5000/api/v1/notes' \
 }'
 ```
 
-### 2.2 Get Notes (获取笔记列表)
+### 3.2 Get Notes (获取笔记列表)
 Get a list of notes, optionally filtered by stock.
 
 **Method:** GET
-**URL:** `http://localhost:5000/api/v1/notes`
+**URL:** `http://localhost:8000/api/v1/notes`
 
 **Curl Command (Filter by Stock):**
 ```bash
-curl --location --request GET 'http://localhost:5000/api/v1/notes?symbol=600519&market=cn'
+curl --location --request GET 'http://localhost:8000/api/v1/notes?symbol=600519&market=cn'
 ```
 
-### 2.3 Get Stock Notes (获取特定股票的笔记)
+### 3.3 Get Stock Notes (获取特定股票的笔记)
 Alternative endpoint nested under stock resource.
 
 **Method:** GET
-**URL:** `http://localhost:5000/api/v1/stocks/{market}/{code}/notes`
+**URL:** `http://localhost:8000/api/v1/stocks/{market}/{code}/notes`
 
 **Curl Command:**
 ```bash
-curl --location --request GET 'http://localhost:5000/api/v1/stocks/cn/600519/notes'
+curl --location --request GET 'http://localhost:8000/api/v1/stocks/cn/600519/notes'
 ```
 
-### 2.4 Update Note (更新笔记)
+### 3.4 Update Note (更新笔记)
 Update an existing note.
 
 **Method:** PUT
-**URL:** `http://localhost:5000/api/v1/notes/{note_id}`
+**URL:** `http://localhost:8000/api/v1/notes/{note_id}`
 
 **Curl Command:**
 ```bash
-curl --location --request PUT 'http://localhost:5000/api/v1/notes/1' \
+curl --location --request PUT 'http://localhost:8000/api/v1/notes/1' \
 --header 'Content-Type: application/json' \
 --data-raw '{
     "content": "Updated analysis: Growth slowed slightly in Q4.",
@@ -203,30 +340,30 @@ curl --location --request PUT 'http://localhost:5000/api/v1/notes/1' \
 }'
 ```
 
-### 2.5 Delete Note (删除笔记)
+### 3.5 Delete Note (删除笔记)
 Delete a note by ID.
 
 **Method:** DELETE
-**URL:** `http://localhost:5000/api/v1/notes/{note_id}`
+**URL:** `http://localhost:8000/api/v1/notes/{note_id}`
 
 **Curl Command:**
 ```bash
-curl --location --request DELETE 'http://localhost:5000/api/v1/notes/1'
+curl --location --request DELETE 'http://localhost:8000/api/v1/notes/1'
 ```
 
 ---
 
-## 3. Tasks Endpoints
+## 4. Tasks Endpoints
 
-### 3.1 Get Task Status (获取任务状态)
+### 4.1 Get Task Status (获取任务状态)
 Check the status and progress of an asynchronous task.
 
 **Method:** GET
-**URL:** `http://localhost:5000/api/v1/tasks/{task_id}`
+**URL:** `http://localhost:8000/api/v1/tasks/{task_id}`
 
 **Curl Command:**
 > Replace `{task_id}` with the actual ID returned from the refresh-batch or scan endpoint.
 
 ```bash
-curl --location --request GET 'http://localhost:5000/api/v1/tasks/YOUR_TASK_ID_HERE'
+curl --location --request GET 'http://localhost:8000/api/v1/tasks/YOUR_TASK_ID_HERE'
 ```

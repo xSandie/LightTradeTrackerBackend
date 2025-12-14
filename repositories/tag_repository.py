@@ -25,6 +25,18 @@ class TagRepository(BaseRepository[Tag]):
         super().__init__(db_manager, Tag)
         self.logger = logging.getLogger(f"{__name__}.{self.__class__.__name__}")
     
+    def get_all(self, keyword: str = None) -> List[Tag]:
+        """获取所有标签"""
+        try:
+            with self.get_session() as session:
+                query = session.query(Tag)
+                if keyword:
+                    query = query.filter(Tag.name.ilike(f'%{keyword}%'))
+                return query.all()
+        except SQLAlchemyError as e:
+             self.logger.error(f"Error getting all tags: {e}")
+             raise DatabaseQueryError(f"Failed to get all tags: {str(e)}") from e
+    
     def get_table_name(self) -> str:
         return 'tags'
 
@@ -99,6 +111,25 @@ class TagRepository(BaseRepository[Tag]):
         except SQLAlchemyError as e:
             self.logger.error(f"Error removing tag {tag_name} from {symbol}: {e}")
             raise DatabaseQueryError(f"Failed to remove tag: {str(e)}") from e
+
+    def delete_tag(self, tag_id: int) -> bool:
+        """删除标签及其关联"""
+        try:
+            with self.get_session() as session:
+                tag = session.query(Tag).filter(Tag.id == tag_id).first()
+                if not tag:
+                    return False
+                
+                # 1. Delete associations
+                session.query(StockTag).filter(StockTag.tag_id == tag_id).delete()
+                
+                # 2. Delete tag
+                session.delete(tag)
+                session.commit()
+                return True
+        except SQLAlchemyError as e:
+            self.logger.error(f"Error deleting tag {tag_id}: {e}")
+            raise DatabaseQueryError(f"Failed to delete tag: {str(e)}") from e
 
     def get_stock_tags(self, symbol: str, market: str) -> List[Tag]:
         """获取股票的所有标签"""

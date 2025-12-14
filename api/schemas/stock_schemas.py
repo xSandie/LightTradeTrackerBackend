@@ -23,8 +23,9 @@ get_stocks_args = {
     "page": fields.Int(load_default=1, validate=validate.Range(min=1)),
     "per_page": fields.Int(load_default=20, validate=validate.Range(min=1, max=100)),
     "tag": fields.List(fields.Str(), load_default=None),
-    "market": fields.Str(load_default='cn', validate=validate.OneOf(["cn", "us", "CN", "US"])),
-    "watchlist": fields.Str(load_default=None),
+    "market": fields.Str(load_default=None, validate=validate.OneOf(["cn", "us", "CN", "US", None])),
+    "watchlist": fields.Bool(load_default=False),
+    "keyword": fields.Str(load_default=None),
     "has_note": fields.Bool(load_default=False),
     "rating_min": fields.Int(load_default=None, validate=validate.Range(min=1, max=5))
 }
@@ -38,3 +39,10 @@ get_history_args = {
 # Near MA Scan Arguments
 # scan_near_ma_args moved to api/schemas/scans/near_ma_schema.py
 
+# 更新股票基本信息参数校验
+update_stock_args = {
+    "name": fields.Str(load_default=None),
+    "industry": fields.Str(load_default=None),
+    "remark": fields.Str(load_default=None),
+    "tags": fields.List(fields.Int(), load_default=None)
+}

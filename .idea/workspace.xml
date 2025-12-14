@@ -9,17 +9,11 @@
       <change beforePath="$PROJECT_DIR$/api/endpoints/stocks.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/endpoints/stocks.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/api/endpoints/tags.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/endpoints/tags.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/api/schemas/stock_schemas.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/schemas/stock_schemas.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/tasks/stock_tasks.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/tasks/stock_tasks.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/api/tests/api_curls.md" beforeDir="false" afterPath="$PROJECT_DIR$/api/tests/api_curls.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cli/commands/scan/base_scan_command.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/base_scan_command.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_price_below_ma.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_price_below_ma.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cli/commands/workflow/base_workflow.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/workflow/base_workflow.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/config/database.py" beforeDir="false" afterPath="$PROJECT_DIR$/config/database.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/core/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/models.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data/databases/stock_data.db-wal" beforeDir="false" afterPath="$PROJECT_DIR$/data/databases/stock_data.db-wal" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/repositories/stock_repository.py" beforeDir="false" afterPath="$PROJECT_DIR$/repositories/stock_repository.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/repositories/watchlist_repository.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/services/init/init_watchlist_data.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/init/init_watchlist_data.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/repositories/tag_repository.py" beforeDir="false" afterPath="$PROJECT_DIR$/repositories/tag_repository.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -228,7 +222,7 @@
       <workItem from="1757092116059" duration="3736000" />
       <workItem from="1757345562803" duration="1212000" />
       <workItem from="1764561851086" duration="9966000" />
-      <workItem from="1765031206465" duration="8844000" />
+      <workItem from="1765031206465" duration="16882000" />
     </task>
     <servers />
   </component>
@@ -288,7 +282,7 @@
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/investing$import_watchlist.coverage" NAME="import_watchlist 覆盖结果" MODIFIED="1754233871250" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/data/imports" />
-    <SUITE FILE_PATH="coverage/investing$run_web.coverage" NAME="run_web 覆盖结果" MODIFIED="1765607586174" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/investing$run_web.coverage" NAME="run_web 覆盖结果" MODIFIED="1765730905408" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/investing$csv.coverage" NAME="读取csv生成蜡烛图 Coverage Results" MODIFIED="1732355231161" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/options" />
     <SUITE FILE_PATH="coverage/investing$watchlist_repository.coverage" NAME="watchlist_repository 覆盖结果" MODIFIED="1754231021035" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/repositories" />
     <SUITE FILE_PATH="coverage/investing$.coverage" NAME="蜡烛图 Coverage Results" MODIFIED="1732347548022" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/options" />

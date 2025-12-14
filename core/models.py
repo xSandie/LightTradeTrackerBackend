@@ -208,6 +208,7 @@ class AStockMarket(Base):
         """转换为字典格式"""
         return {
             'id': self.id,
+            'remark': self.remark,
             'symbol': self.symbol,
             'name': self.name,
             'industry': self.industry,
