@@ -120,6 +120,7 @@ class CelerySettings:
     result_serializer: str = "json"
     accept_content: list = None
     timezone: str = "Asia/Shanghai"
+    result_expires: int = 60 * 60 * 24 * 7
 
     def __post_init__(self):
         if self.accept_content is None:
@@ -227,7 +228,8 @@ class Settings:
         self.celery = CelerySettings(
             broker_url=self._get_env("CELERY_BROKER_URL", self.redis.url),
             result_backend=self._get_env("CELERY_RESULT_BACKEND", self.redis.url),
-            timezone=self._get_env("CELERY_TIMEZONE", "Asia/Shanghai")
+            timezone=self._get_env("CELERY_TIMEZONE", "Asia/Shanghai"),
+            result_expires=self._get_int_env("CELERY_RESULT_EXPIRES", 60 * 60 * 24 * 7)
         )
     
     # 支持的市场配置

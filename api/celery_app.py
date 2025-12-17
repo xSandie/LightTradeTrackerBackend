@@ -9,6 +9,7 @@ def make_celery(app_name=__name__):
     celery_app.conf.update(
         broker_url=settings.celery.broker_url,
         result_backend=settings.celery.result_backend,
+        result_expires=settings.celery.result_expires,
         task_serializer=settings.celery.task_serializer,
         result_serializer=settings.celery.result_serializer,
         accept_content=settings.celery.accept_content,

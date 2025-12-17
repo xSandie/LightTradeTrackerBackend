@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from datetime import datetime, date
 from typing import Optional, List, Dict, Any
 from enum import Enum
+import json
 
 from sqlalchemy import Column, Integer, String, Float, DateTime, Boolean, Text, Date, BigInteger, Index, DECIMAL, UniqueConstraint
 from sqlalchemy.ext.declarative import declarative_base
@@ -306,6 +307,7 @@ class ScanResult(Base):
     start_time = Column(DateTime, default=datetime.now)  # 扫描开始时间
     task_id = Column(String(50), unique=True, nullable=False)  # Celery Task ID
     status = Column(String(20), default='PENDING')  # 扫描状态 (PENDING, STARTED, SUCCESS, FAILURE, REVOKED, etc.)
+    result = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.now)
     updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
     
@@ -316,12 +318,22 @@ class ScanResult(Base):
     )
     
     def to_dict(self) -> Dict[str, Any]:
+        parsed_result: Any = None
+        if self.result is not None:
+            if isinstance(self.result, str):
+                try:
+                    parsed_result = json.loads(self.result)
+                except Exception:
+                    parsed_result = self.result
+            else:
+                parsed_result = self.result
         return {
             'id': self.id,
             'strategy_name': self.strategy_name,
             'start_time': self.start_time.isoformat() if self.start_time else None,
             'task_id': self.task_id,
             'status': self.status,
+            'result': parsed_result,
             'created_at': self.created_at.isoformat() if self.created_at else None,
             'updated_at': self.updated_at.isoformat() if self.updated_at else None
         }

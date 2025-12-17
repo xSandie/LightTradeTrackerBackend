@@ -83,7 +83,13 @@ class StockRefreshService:
             
             # 1. 确定数据获取的日期范围
             if mode == 'range' and (start_date or end_date):
-                # 使用指定的日期范围
+                if not start_date and end_date and days_back is not None:
+                    try:
+                        end_dt = datetime.strptime(end_date, '%Y-%m-%d').date()
+                        start_dt = end_dt - timedelta(days=days_back)
+                        start_date = start_dt.strftime('%Y-%m-%d')
+                    except Exception:
+                        pass
                 fetch_start_date = start_date
                 fetch_end_date = end_date
             else:
@@ -437,7 +443,13 @@ class StockRefreshService:
                 df = get_stock_data_smart(symbol, market)
             
             if df is not None and not df.empty:
-                self.logger.debug(f"成功获取 {len(df)} 条数据，日期范围: {df['date'].min()} ~ {df['date'].max()}")
+                if 'date' not in df.columns:
+                    df = df.reset_index()
+                    if 'date' not in df.columns:
+                        df = df.rename(columns={df.columns[0]: 'date'})
+                start_date_log = df['date'].min()
+                end_date_log = df['date'].max()
+                self.logger.debug(f"成功获取 {len(df)} 条数据，日期范围: {start_date_log} ~ {end_date_log}")
                 return df
             else:
                 self.logger.warning(f"未获取到数据: {symbol} ({market})")

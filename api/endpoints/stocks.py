@@ -310,12 +310,16 @@ def get_stocks(args):
             # 关键字搜索，根据不同市场对代码 / 名称 等做模糊匹配
             q = apply_keyword_search(q, Model, mkt_code, keyword, session)
             
-            # 标签过滤：当前实现是直接在 Model.tags 字符串上做 like 匹配
-            # 如果 effective_tag_filter 不为空，则要求股票至少包含其中一个标签
+            # 标签过滤：改为通过关联表 StockTag + Tag 来过滤，避免依赖缓存字段 Model.tags
+            # 如果 effective_tag_filter 不为空，则要求股票在关联表中至少命中其中一个标签
             if effective_tag_filter:
-                conditions = [Model.tags.like(f'%{t}%') for t in effective_tag_filter]
-                if conditions:
-                    q = q.filter(or_(*conditions))
+                tag_query = session.query(StockTag.stock_symbol).join(
+                    Tag, Tag.id == StockTag.tag_id
+                ).filter(
+                    StockTag.stock_market == mkt_code,
+                    Tag.name.in_(effective_tag_filter)
+                )
+                q = q.filter(Model.symbol.in_(tag_query))
             
             # 把当前市场的查询对象加入列表，后续做 union_all
             queries.append(q)

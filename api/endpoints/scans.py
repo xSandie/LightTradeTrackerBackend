@@ -2,6 +2,7 @@ import os
 import json
 from datetime import datetime
 from flask import Blueprint, current_app
+from webargs import fields, validate
 from webargs.flaskparser import use_args
 from api.schemas.scans.near_ma_schema import scan_near_ma_args
 from api.schemas.scans.td9_schema import scan_td9_args
@@ -12,6 +13,14 @@ from config.database import db_manager
 from core.models import ScanResult
 
 scans_bp = Blueprint('scans', __name__)
+
+list_scan_results_args = {
+    "page": fields.Int(load_default=1, validate=validate.Range(min=1)),
+    "per_page": fields.Int(load_default=20, validate=validate.Range(min=1, max=100)),
+    "strategy_name": fields.Str(load_default=None),
+    "status": fields.Str(load_default=None),
+    "task_id": fields.Str(load_default=None),
+}
 
 @scans_bp.route('/config/<scan_type>', methods=['GET'])
 def get_scan_config(scan_type):
@@ -108,3 +117,43 @@ def limit_up_scan(args):
             "params": args
         }
     )
+
+
+@scans_bp.route('/results', methods=['GET'])
+@use_args(list_scan_results_args, location="query")
+def list_scan_results(args):
+    page = args['page']
+    per_page = args['per_page']
+    with db_manager.get_session() as session:
+        query = session.query(ScanResult)
+        if args.get('strategy_name'):
+            query = query.filter(ScanResult.strategy_name == args['strategy_name'])
+        if args.get('status'):
+            query = query.filter(ScanResult.status == args['status'])
+        if args.get('task_id'):
+            query = query.filter(ScanResult.task_id == args['task_id'])
+        query = query.order_by(ScanResult.start_time.desc())
+        total = query.count()
+        items = query.offset((page - 1) * per_page).limit(per_page).all()
+        data_items = [item.to_dict() for item in items]
+        return APIResponse.success(data={"items": data_items, "total": total, "page": page, "per_page": per_page})
+
+
+
+@scans_bp.route('/results/<int:scan_id>', methods=['GET'])
+def get_scan_result(scan_id):
+    with db_manager.get_session() as session:
+        scan = session.query(ScanResult).filter(ScanResult.id == scan_id).first()
+        if not scan:
+            return APIResponse.error(message="ScanResult not found", code=404)
+        return APIResponse.success(data=scan.to_dict())
+
+
+@scans_bp.route('/results/<int:scan_id>', methods=['DELETE'])
+def delete_scan_result(scan_id):
+    with db_manager.get_session() as session:
+        scan = session.query(ScanResult).filter(ScanResult.id == scan_id).first()
+        if not scan:
+            return APIResponse.error(message="ScanResult not found", code=404)
+        session.delete(scan)
+        return APIResponse.success(message="ScanResult deleted successfully")

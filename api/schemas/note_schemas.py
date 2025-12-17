@@ -6,14 +6,14 @@ create_note_args = {
     "market": fields.Str(required=True, validate=validate.OneOf(["cn", "us", "hk", "CN", "US", "HK"])),
     "title": fields.Str(load_default=None),
     "content": fields.Str(required=True),
-    "rating": fields.Int(load_default=None, validate=validate.Range(min=1, max=5))
+    "rating": fields.Int(load_default=None, validate=validate.Range(min=0, max=5))
 }
 
 # Update Note
 update_note_args = {
     "title": fields.Str(load_default=None),
     "content": fields.Str(load_default=None),
-    "rating": fields.Int(load_default=None, validate=validate.Range(min=1, max=5))
+    "rating": fields.Int(load_default=None, validate=validate.Range(min=0, max=5))
 }
 
 # Get Notes List

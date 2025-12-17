@@ -172,6 +172,81 @@ curl --location --request GET 'http://localhost:8000/api/v1/scans/config/near_ma
 curl --location --request GET 'http://localhost:8000/api/v1/scans/config/td9'
 ```
 
+**Curl Command (Limit Up Scan Config):**
+```bash
+curl --location --request GET 'http://localhost:8000/api/v1/scans/config/limit_up'
+```
+
+### 5.4 Scan Stocks for Limit Up (涨停板扫描)
+Triggers an asynchronous Celery task to scan for stocks that are hitting or near limit up.
+
+**Method:** POST  
+**URL:** `http://localhost:8000/api/v1/scans/limit-up`
+
+**Curl Command (Default Parameters - All Markets, 9.5%–11% Range):**
+```bash
+curl --location --request POST 'http://localhost:8000/api/v1/scans/limit-up' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "scan_scope": "all",
+    "min_gain_pct": 9.5,
+    "max_gain_pct": 11.0,
+    "min_price": 0.5,
+    "max_price": 1000.0,
+    "exclude_st": true,
+    "target_gain_pct": 10.0
+}'
+```
+
+**Curl Command (Watchlist Only, CN Market):**
+```bash
+curl --location --request POST 'http://localhost:8000/api/v1/scans/limit-up' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "scan_scope": "watchlist",
+    "market": "cn",
+    "no_refresh": true
+}'
+```
+
+### 5.5 List Scan Results (扫描结果列表)
+Lists persisted scan task records from the `scan_results` table, with optional filters.
+
+**Method:** GET  
+**URL:** `http://localhost:8000/api/v1/scans/results`
+
+**Curl Command (List All):**
+```bash
+curl --location --request GET 'http://localhost:8000/api/v1/scans/results?page=1&per_page=20'
+```
+
+**Curl Command (Filter by Strategy and Status):**
+```bash
+curl --location --request GET 'http://localhost:8000/api/v1/scans/results?strategy_name=near_ma&status=SUCCESS&page=1&per_page=20'
+```
+
+### 5.6 Get Scan Result Detail (扫描结果详情)
+Fetches a single scan result record by ID.
+
+**Method:** GET  
+**URL:** `http://localhost:8000/api/v1/scans/results/{id}`
+
+**Curl Command:**
+```bash
+curl --location --request GET 'http://localhost:8000/api/v1/scans/results/1'
+```
+
+### 5.7 Delete Scan Result (删除扫描结果记录)
+Deletes a single scan result record by ID.
+
+**Method:** DELETE  
+**URL:** `http://localhost:8000/api/v1/scans/results/{id}`
+
+**Curl Command:**
+```bash
+curl --location --request DELETE 'http://localhost:8000/api/v1/scans/results/1'
+```
+
 ---
 
 ## 2. Tags Endpoints (标签管理)
@@ -258,7 +333,7 @@ curl --location --request POST 'http://localhost:8000/api/v1/tags/stocks' \
 --data-raw '{
     "symbol": "600519",
     "market": "cn",
-    "tag": "WhiteLiquor"
+    "tag": "Watchlist"
 }'
 ```
 
@@ -275,7 +350,7 @@ curl --location --request DELETE 'http://localhost:8000/api/v1/tags/stocks' \
 --data-raw '{
     "symbol": "600519",
     "market": "cn",
-    "tag": "WhiteLiquor"
+    "tag": "Watchlist"
 }'
 ```
 
@@ -321,7 +396,7 @@ Alternative endpoint nested under stock resource.
 
 **Curl Command:**
 ```bash
-curl --location --request GET 'http://localhost:8000/api/v1/stocks/cn/600519/notes'
+curl --location --request GET 'http://localhost:8000/api/v1/stocks/notes/cn/600519'
 ```
 
 ### 3.4 Update Note (更新笔记)
@@ -335,6 +410,7 @@ Update an existing note.
 curl --location --request PUT 'http://localhost:8000/api/v1/notes/1' \
 --header 'Content-Type: application/json' \
 --data-raw '{
+    "title": "test",
     "content": "Updated analysis: Growth slowed slightly in Q4.",
     "rating": 4
 }'
@@ -366,4 +442,27 @@ Check the status and progress of an asynchronous task.
 
 ```bash
 curl --location --request GET 'http://localhost:8000/api/v1/tasks/YOUR_TASK_ID_HERE'
+```
+
+### 4.2 Persist Task Result (持久化任务结果到数据库)
+Persist the finished task result from Redis into the `scan_results` table.
+
+**Method:** POST  
+**URL:** `http://localhost:8000/api/v1/tasks/persist/YOUR_TASK_ID_HERE`
+
+```bash
+curl --location --request POST 'http://localhost:8000/api/v1/tasks/persist/YOUR_TASK_ID_HERE'
+```
+
+### 4.3 Cancel Task (强制停止任务)
+Forcefully cancel an asynchronous Celery task.
+
+**Method:** POST  
+**URL:** `http://localhost:8000/api/v1/tasks/cancel/{task_id}`
+
+**Curl Command:**
+> Replace `{task_id}` with the actual ID returned from a task-creating endpoint.
+
+```bash
+curl --location --request POST 'http://localhost:8000/api/v1/tasks/cancel/YOUR_TASK_ID_HERE'
 ```

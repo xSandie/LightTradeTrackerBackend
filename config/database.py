@@ -81,6 +81,9 @@ class DatabaseManager:
         )
         
         self.logger.info(f"数据库引擎初始化完成: {database_url}")
+        
+        # 确保关键表结构已升级（例如为 scan_results 表添加 result 列）
+        self._ensure_scan_results_result_column()
     
     def _register_sqlite_events(self):
         """注册SQLite优化事件"""
@@ -155,6 +158,29 @@ class DatabaseManager:
         except Exception as e:
             self.logger.error(f"创建数据库表失败: {e}")
             raise
+
+        # 表创建完成后再次确保 scan_results 表结构符合最新定义
+        self._ensure_scan_results_result_column()
+
+    def _ensure_scan_results_result_column(self):
+        """确保 scan_results 表中存在 result 列（用于向后兼容旧库）"""
+        if not self.engine:
+            return
+        try:
+            with self.engine.begin() as connection:
+                table_exists = connection.execute(
+                    text("SELECT name FROM sqlite_master WHERE type='table' AND name='scan_results'")
+                ).scalar()
+                if not table_exists:
+                    return
+                
+                columns_result = connection.execute(text("PRAGMA table_info('scan_results')"))
+                column_names = [row[1] for row in columns_result]
+                if "result" not in column_names:
+                    connection.execute(text("ALTER TABLE scan_results ADD COLUMN result TEXT"))
+                    self.logger.info("已为 scan_results 表添加缺失的 result 列")
+        except Exception as e:
+            self.logger.error(f"检查/升级 scan_results 表结构失败: {e}")
     
     def drop_tables(self):
         """删除所有表"""

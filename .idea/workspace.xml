@@ -6,14 +6,18 @@
   <component name="ChangeListManager">
     <list default="true" id="7f7cc854-2f33-4c0f-bb55-59a30bbc6e50" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/celery_app.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/celery_app.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/endpoints/scans.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/endpoints/scans.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/api/endpoints/stocks.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/endpoints/stocks.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/endpoints/tags.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/endpoints/tags.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/schemas/stock_schemas.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/schemas/stock_schemas.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/endpoints/tasks.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/endpoints/tasks.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/schemas/note_schemas.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/schemas/note_schemas.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/api/tests/api_curls.md" beforeDir="false" afterPath="$PROJECT_DIR$/api/tests/api_curls.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/database.py" beforeDir="false" afterPath="$PROJECT_DIR$/config/database.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/config/settings.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/core/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/models.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/databases/stock_data.db-shm" beforeDir="false" afterPath="$PROJECT_DIR$/data/databases/stock_data.db-shm" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data/databases/stock_data.db-wal" beforeDir="false" afterPath="$PROJECT_DIR$/data/databases/stock_data.db-wal" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/repositories/stock_repository.py" beforeDir="false" afterPath="$PROJECT_DIR$/repositories/stock_repository.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/repositories/tag_repository.py" beforeDir="false" afterPath="$PROJECT_DIR$/repositories/tag_repository.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/stock_refresh_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/stock_refresh_service.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -46,7 +50,8 @@
     "Python.import_watchlist.executor": "Run",
     "Python.init_watchlist_data.executor": "Run",
     "Python.lifting_sequence.executor": "Debug",
-    "Python.run_web.executor": "Debug",
+    "Python.run_celery.executor": "Run",
+    "Python.run_web.executor": "Run",
     "Python.watchlist_repository.executor": "Run",
     "Python.生成期权码.executor": "Run",
     "Python.蜡烛图.executor": "Run",
@@ -70,7 +75,7 @@
       <recent name="$PROJECT_DIR$/old" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.run_web">
+  <component name="RunManager" selected="Python.run_celery">
     <configuration name="import_watchlist" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="investing" />
       <option name="ENV_FILES" value="" />
@@ -140,6 +145,29 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
+    <configuration name="run_celery" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="investing" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/run_celery.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
     <configuration name="run_web" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="investing" />
       <option name="ENV_FILES" value="" />
@@ -163,36 +191,13 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="watchlist_repository" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="investing" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/repositories" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/repositories/watchlist_repository.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="false" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.run_celery" />
         <item itemvalue="Python.run_web" />
         <item itemvalue="Python.lifting_sequence" />
         <item itemvalue="Python.init_watchlist_data" />
         <item itemvalue="Python.import_watchlist" />
-        <item itemvalue="Python.watchlist_repository" />
       </list>
     </recent_temporary>
   </component>
@@ -222,7 +227,7 @@
       <workItem from="1757092116059" duration="3736000" />
       <workItem from="1757345562803" duration="1212000" />
       <workItem from="1764561851086" duration="9966000" />
-      <workItem from="1765031206465" duration="16882000" />
+      <workItem from="1765031206465" duration="33486000" />
     </task>
     <servers />
   </component>
@@ -282,11 +287,12 @@
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/investing$import_watchlist.coverage" NAME="import_watchlist 覆盖结果" MODIFIED="1754233871250" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/data/imports" />
-    <SUITE FILE_PATH="coverage/investing$run_web.coverage" NAME="run_web 覆盖结果" MODIFIED="1765730905408" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/investing$run_web.coverage" NAME="run_web 覆盖结果" MODIFIED="1765942227203" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/investing$csv.coverage" NAME="读取csv生成蜡烛图 Coverage Results" MODIFIED="1732355231161" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/options" />
     <SUITE FILE_PATH="coverage/investing$watchlist_repository.coverage" NAME="watchlist_repository 覆盖结果" MODIFIED="1754231021035" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/repositories" />
     <SUITE FILE_PATH="coverage/investing$.coverage" NAME="蜡烛图 Coverage Results" MODIFIED="1732347548022" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/options" />
     <SUITE FILE_PATH="coverage/investing$lifting_sequence.coverage" NAME="lifting_sequence 覆盖结果" MODIFIED="1754473485668" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/indicators" />
+    <SUITE FILE_PATH="coverage/investing$run_celery.coverage" NAME="run_celery 覆盖结果" MODIFIED="1765955536228" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/investing$init_watchlist_data.coverage" NAME="init_watchlist_data 覆盖结果" MODIFIED="1754233937783" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/services/init" />
   </component>
 </project>
