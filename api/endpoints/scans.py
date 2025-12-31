@@ -1,7 +1,8 @@
 import os
 import json
 from datetime import datetime
-from flask import Blueprint, current_app
+from flask import Blueprint, current_app, request
+from marshmallow import Schema, ValidationError, EXCLUDE
 from webargs import fields, validate
 from webargs.flaskparser import use_args
 from api.schemas.scans.near_ma_schema import scan_near_ma_args
@@ -22,101 +23,126 @@ list_scan_results_args = {
     "task_id": fields.Str(load_default=None),
 }
 
-@scans_bp.route('/config/<scan_type>', methods=['GET'])
-def get_scan_config(scan_type):
-    """
-    Get scan configuration schema for frontend form generation
-    """
-    config_dir = os.path.join(os.path.dirname(__file__), 'scan_config')
-    config_file = os.path.join(config_dir, f'{scan_type}_config.json')
-    
+SCAN_TYPE_CONFIG = {
+    "near_ma": {
+        "task": scan_near_ma_task,
+        "argmap": scan_near_ma_args,
+        "strategy_name": "near_ma",
+        "message": "Near MA scan task started",
+        "config_name": "near_ma",
+    },
+    "td9": {
+        "task": scan_td9_task,
+        "argmap": scan_td9_args,
+        "strategy_name": "td9",
+        "message": "TD9 scan task started",
+        "config_name": "td9",
+    },
+    "limit_up": {
+        "task": scan_limit_up_task,
+        "argmap": scan_limit_up_args,
+        "strategy_name": "limit_up",
+        "message": "Limit up scan task started",
+        "config_name": "limit_up",
+    },
+}
+
+
+def _get_config_file_path(scan_type: str) -> str:
+    config_dir = os.path.join(os.path.dirname(__file__), "scan_config")
+    return os.path.join(config_dir, f"{scan_type}_config.json")
+
+
+def _start_scan(scan_type: str, config_params: dict | None = None):
+    config = SCAN_TYPE_CONFIG.get(scan_type)
+    if config is None:
+        return APIResponse.error(message=f"Unsupported scan type '{scan_type}'", code=400)
+
+    config_file = _get_config_file_path(config.get("config_name", scan_type))
     if not os.path.exists(config_file):
-        return APIResponse.error(message=f"Configuration for scan type '{scan_type}' not found", code=404)
-        
+        return APIResponse.error(
+            message=f"Configuration for scan type '{scan_type}' not found", code=404
+        )
+
+    schema_cls = type("ConfigSchema", (Schema,), config["argmap"])
+    schema = schema_cls(unknown=EXCLUDE)
+
+    raw_params = config_params if config_params is not None else (request.get_json() or {})
+
     try:
-        with open(config_file, 'r', encoding='utf-8') as f:
+        user_args = schema.load(raw_params)
+        default_args = schema.load({})
+    except ValidationError as e:
+        return APIResponse.error(message=str(e), code=400)
+
+    args = {**default_args, **user_args}
+
+    task = config["task"].delay(**args)
+
+    try:
+        with db_manager.get_session() as session:
+            scan_record = ScanResult(
+                strategy_name=config["strategy_name"],
+                task_id=task.id,
+                status="PENDING",
+                start_time=datetime.now(),
+            )
+            session.add(scan_record)
+    except Exception as e:
+        current_app.logger.error(f"Failed to record scan task: {e}")
+
+    return APIResponse.success(
+        message=config["message"],
+        data={
+            "task_id": task.id,
+            "params": args,
+            "scan_type": scan_type,
+        },
+    )
+
+
+@scans_bp.route("/config/<scan_type>", methods=["GET"])
+def get_scan_config(scan_type):
+    scan_type = scan_type.split(".")[-1]  # 前端传递的是scan.near_ma等，需要提取near_ma
+    config_file = _get_config_file_path(scan_type)
+
+    if not os.path.exists(config_file):
+        return APIResponse.error(
+            message=f"Configuration for scan type '{scan_type}' not found", code=404
+        )
+
+    try:
+        with open(config_file, "r", encoding="utf-8") as f:
             config = json.load(f)
         return APIResponse.success(data=config)
     except Exception as e:
         return APIResponse.error(message=f"Failed to load configuration: {str(e)}")
 
-@scans_bp.route('/near-ma', methods=['POST'])
-@use_args(scan_near_ma_args, location="json")
-def near_ma_scan(args):
-    task = scan_near_ma_task.delay(**args)
-    
-    # Record scan task
-    try:
-        with db_manager.get_session() as session:
-            scan_record = ScanResult(
-                strategy_name='near_ma',
-                task_id=task.id,
-                status='PENDING',
-                start_time=datetime.now()
-            )
-            session.add(scan_record)
-    except Exception as e:
-        current_app.logger.error(f"Failed to record scan task: {e}")
-        
-    return APIResponse.success(
-        message="Scan task started",
-        data={
-            "task_id": task.id,
-            "params": args
-        }
-    )
 
-@scans_bp.route('/td9', methods=['POST'])
-@use_args(scan_td9_args, location="json")
-def td9_scan(args):
-    task = scan_td9_task.delay(**args)
-    
-    # Record scan task
-    try:
-        with db_manager.get_session() as session:
-            scan_record = ScanResult(
-                strategy_name='td9',
-                task_id=task.id,
-                status='PENDING',
-                start_time=datetime.now()
-            )
-            session.add(scan_record)
-    except Exception as e:
-        current_app.logger.error(f"Failed to record scan task: {e}")
-
-    return APIResponse.success(
-        message="TD9 Scan task started",
-        data={
-            "task_id": task.id,
-            "params": args
-        }
-    )
+@scans_bp.route("/run", methods=["POST"])
+def run_scan():
+    data = request.get_json() or {}
+    raw_scan_type = data.get("scan_type")
+    if not raw_scan_type:
+        return APIResponse.error(message="scan_type is required", code=400)
+    scan_type = str(raw_scan_type).split(".")[-1]
+    config_params = data.get("config") or {}
+    return _start_scan(scan_type, config_params)
 
 
-@scans_bp.route('/limit-up', methods=['POST'])
-@use_args(scan_limit_up_args, location="json")
-def limit_up_scan(args):
-    task = scan_limit_up_task.delay(**args)
+@scans_bp.route("/near-ma", methods=["POST"])
+def near_ma_scan():
+    return _start_scan("near_ma")
 
-    try:
-        with db_manager.get_session() as session:
-            scan_record = ScanResult(
-                strategy_name='limit_up',
-                task_id=task.id,
-                status='PENDING',
-                start_time=datetime.now()
-            )
-            session.add(scan_record)
-    except Exception as e:
-        current_app.logger.error(f"Failed to record scan task: {e}")
 
-    return APIResponse.success(
-        message="Limit up scan task started",
-        data={
-            "task_id": task.id,
-            "params": args
-        }
-    )
+@scans_bp.route("/td9", methods=["POST"])
+def td9_scan():
+    return _start_scan("td9")
+
+
+@scans_bp.route("/limit-up", methods=["POST"])
+def limit_up_scan():
+    return _start_scan("limit_up")
 
 
 @scans_bp.route('/results', methods=['GET'])

@@ -65,7 +65,7 @@ class NearMAScanResultItem:
             'symbol': self.stock_info.symbol,
             'name': self.stock_info.name,
             'market': self.stock_info.market,
-            'display_name': self.stock_info.display_name,
+            'stock_name': self.stock_info.name,
             'price': self.current_price,
             'signal_date': self.target_date,
             'signal_type': 'NEUTRAL',
@@ -152,7 +152,7 @@ class NearMAScanCommand(BaseScanCommand):
         """设置价格接近均线技术指标实例"""
         self.indicator = NearMAIndicator()
     
-    def _get_scan_parameters(self, **kwargs) -> Dict[str, Any]:
+    def _get_scan_parameters(self, **kwargs) -> NearMAScanParameters:
         """获取扫描参数"""
         return NearMAScanParameters(
             ma_period=kwargs.get('ma_period', 20),
@@ -202,7 +202,7 @@ class NearMAScanCommand(BaseScanCommand):
                 stock_info=StockInfo(
                     symbol=stock['symbol'],
                     market=stock['market'],
-                    name=stock.get('name', '')
+                    name=self.indicator.get_stock_display_name(stock['symbol'], stock['market'])
                 ),
                 current_price=result['current_price'],
                 ma_value=result['ma_value'],
@@ -289,7 +289,7 @@ class NearMAScanCommand(BaseScanCommand):
                     stock_info=StockInfo(
                         symbol=stock['symbol'],
                         market=stock['market'],
-                        name=stock['name']
+                        name=self.indicator.get_stock_display_name(stock['symbol'], stock['market'])
                     ),
                     current_price=result['current_price'],
                     ma_value=result['ma_value'],
@@ -382,14 +382,7 @@ class NearMAScanCommand(BaseScanCommand):
         except Exception as e:
             self.logger.error(f"保存结果失败: {str(e)}")
             print(f"保存结果失败: {str(e)}")
-    
-    def _generate_auto_output_path(self) -> str:
-        """生成自动输出文件路径"""
-        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        filename = f"near_ma_scan_results_{timestamp}.json"
-        exports_dir = "/Users/xiangshuhan/Documents/code/python/projects/investing/data/exports"
-        return os.path.join(exports_dir, filename)
-    
+
     def _get_csv_headers(self) -> List[str]:
         """获取CSV文件的列标题
         

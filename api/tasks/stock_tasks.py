@@ -126,7 +126,8 @@ def scan_limit_up_task(self, **kwargs):
         }
 
 @celery.task(bind=True)
-def refresh_stock_data_task(self, symbol: str, market: str, mode: str = 'incremental'):
+def refresh_stock_data_task(self, symbol: str, market: str, mode: str = 'incremental',
+                            start_date: str = None, end_date: str = None):
     """
     Celery Task to refresh single stock data
     """
@@ -139,7 +140,9 @@ def refresh_stock_data_task(self, symbol: str, market: str, mode: str = 'increme
         result = refresh_service.refresh_stock_data(
             symbol=symbol, 
             market=market, 
-            mode=mode
+            mode=mode,
+            start_date=start_date,
+            end_date=end_date
         )
         
         return {

@@ -1,19 +1,6 @@
 {
   "fields": [
     {
-      "id": "source",
-      "type": "select",
-      "label": "自选股来源",
-      "required": true,
-      "description": "自选股来源过滤",
-      "placeholder": "请输入自选股来源",
-      "options": [
-        { "label": "全市场", "value": "all" },
-        { "label": "自选", "value": "watchlist" }
-      ],
-      "defaultValue": null
-    },
-    {
       "id": "market",
       "type": "select",
       "label": "目标市场",
@@ -25,7 +12,7 @@
         { "label": "港股", "value": "hk" },
         { "label": "美股", "value": "us" }
       ],
-      "defaultValue": null
+      "defaultValue": "cn"
     },
     {
       "id": "no_refresh",
@@ -120,15 +107,6 @@
       "description": "价格偏离均线的百分比范围",
       "placeholder": "3.0",
       "defaultValue": 3.0
-    },
-    {
-      "id": "target_date",
-      "type": "input",
-      "label": "目标日期",
-      "required": false,
-      "description": "指定扫描日期 (YYYY-MM-DD)",
-      "placeholder": "YYYY-MM-DD",
-      "defaultValue": null
     },
     {
       "id": "direction",

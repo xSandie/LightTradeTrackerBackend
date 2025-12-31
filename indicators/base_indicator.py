@@ -6,8 +6,9 @@ import numpy as np
 from datetime import datetime
 import logging
 
-from utils.stock_info import format_stock_display
 from core.exceptions import StockAnalysisException
+from config.database import DatabaseManager
+from core.models import AStockMarket, USStockMarket
 
 
 class BaseIndicator(ABC):
@@ -29,6 +30,7 @@ class BaseIndicator(ABC):
         self.logger = logging.getLogger(f"{__name__}.{self.__class__.__name__}")
         self._data = None
         self._results = None
+        self._db_manager = DatabaseManager()
     
     @abstractmethod
     def calculate(self, data: pd.DataFrame, **kwargs) -> Dict[str, Any]:
@@ -108,6 +110,7 @@ class BaseIndicator(ABC):
             results.update({
                 'symbol': symbol,
                 'market': market,
+                'display_name': self.get_stock_display_name(symbol, market),
                 'indicator_name': self.name,
                 'analysis_time': datetime.now().isoformat(),
                 'data_range': {
@@ -160,7 +163,7 @@ class BaseIndicator(ABC):
         except Exception as e:
             return str(date_value) if 'date_value' in locals() else 'Unknown'
     
-    def get_display_name(self, symbol: str, market: str, show_market: bool = False) -> str:
+    def get_stock_display_name(self, symbol: str, market: str, show_market: bool = False) -> str:
         """
         获取股票显示名称
         
@@ -172,7 +175,29 @@ class BaseIndicator(ABC):
         Returns:
             str: 格式化的显示名称
         """
-        return format_stock_display(symbol, market, show_market)
+        name = symbol
+        market_code = market.lower() if isinstance(market, str) else str(market).lower()
+
+        try:
+            with self._db_manager.get_session() as session:
+                stock = None
+                if market_code in ("cn", "a股"):
+                    stock = session.query(AStockMarket).filter(AStockMarket.symbol == symbol).first()
+                elif market_code == "us":
+                    stock = (
+                        session.query(USStockMarket)
+                        .filter(USStockMarket.symbol == symbol.upper())
+                        .first()
+                    )
+
+                if stock and getattr(stock, "name", None):
+                    name = stock.name
+        except Exception as e:
+            self.logger.warning(f"从数据库获取股票名称失败: {symbol}({market}): {e}")
+
+        if show_market:
+            return f"{name}（{symbol}-{market_code.upper()}）"
+        return f"{name}（{symbol}）"
     
     def get_last_data(self) -> Optional[pd.DataFrame]:
         """

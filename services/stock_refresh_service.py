@@ -107,7 +107,8 @@ class StockRefreshService:
                     return result
             
             # 2. 获取股票数据
-            df = self._fetch_stock_data(symbol, market, fetch_start_date, fetch_end_date)
+            force_update = (mode == 'full')
+            df = self._fetch_stock_data(symbol, market, fetch_start_date, fetch_end_date, force_update=force_update)
             
             if df is None or df.empty:
                 result['message'] = '未获取到股票数据'
@@ -415,7 +416,8 @@ class StockRefreshService:
                          symbol: str, 
                          market: str, 
                          start_date: Optional[str] = None,
-                         end_date: Optional[str] = None) -> Optional[pd.DataFrame]:
+                         end_date: Optional[str] = None,
+                         force_update: bool = False) -> Optional[pd.DataFrame]:
         """获取股票数据
         
         Args:
@@ -440,7 +442,7 @@ class StockRefreshService:
                 )
             else:
                 # 如果没有指定日期范围，使用原有的智能获取方法
-                df = get_stock_data_smart(symbol, market)
+                df = get_stock_data_smart(symbol, market, start_date, end_date, force_update=force_update)
             
             if df is not None and not df.empty:
                 if 'date' not in df.columns:

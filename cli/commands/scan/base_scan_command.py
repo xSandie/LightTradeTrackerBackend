@@ -281,14 +281,46 @@ class BaseScanCommand(ABC):
         """
         pass
     
-    @abstractmethod
     def _generate_auto_output_path(self) -> str:
         """生成自动输出文件路径
         
         Returns:
             str: 自动生成的输出文件路径
         """
-        pass
+        try:
+            from config.settings import settings
+            
+            timestamp_format = getattr(
+                getattr(settings, "export", None),
+                "filename_timestamp_format",
+                "%Y%m%d_%H%M%S"
+            )
+            timestamp = datetime.now().strftime(timestamp_format)
+            
+            class_name = self.__class__.__name__
+            base_name = class_name
+            for suffix in ("ScanCommand", "Scanner"):
+                if base_name.endswith(suffix):
+                    base_name = base_name[:-len(suffix)]
+                    break
+            
+            snake_name_chars = []
+            for index, ch in enumerate(base_name):
+                if ch.isupper() and index > 0:
+                    snake_name_chars.append("_")
+                snake_name_chars.append(ch.lower())
+            scan_name = "".join(snake_name_chars) or "scan"
+            
+            filename = f"{scan_name}_scan_results_{timestamp}.json"
+            output_dir = settings.get_export_path()
+            os.makedirs(output_dir, exist_ok=True)
+            return str(output_dir / filename)
+        except Exception:
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            filename = f"scan_results_{timestamp}.json"
+            output_dir = os.path.join(os.getcwd(), "data", "exports")
+            os.makedirs(output_dir, exist_ok=True)
+            return os.path.join(output_dir, filename)
 
     def _should_skip_refresh(self, symbol: str, market: str) -> bool:
         """检查是否应该跳过数据刷新

@@ -32,6 +32,36 @@ investing/
 ├── indicators/             # 技术指标
 ├── cli/                    # 命令行工具
 ├── api/                    # API接口
+│   ├── app.py              # Flask 应用入口（create_app）
+│   ├── celery_app.py       # Celery 配置与实例
+│   ├── endpoints/          # 路由定义
+│   │   ├── __init__.py     # 聚合所有蓝图
+│   │   ├── stocks.py       # 股票相关接口
+│   │   ├── tasks.py        # 异步任务状态接口
+│   │   ├── tags.py         # 标签管理接口
+│   │   ├── notes.py        # 笔记/备注接口
+│   │   ├── scans.py        # 扫描策略接口（含统一 /run 入口）
+│   │   └── scan_config/    # 前端表单配置
+│   │       ├── near_ma_config.json
+│   │       ├── td9_config.json
+│   │       └── limit_up_config.json
+│   ├── schemas/            # 请求参数校验（webargs）
+│   │   ├── stock_schemas.py
+│   │   ├── tag_schemas.py
+│   │   ├── note_schemas.py
+│   │   └── scans/          # 各扫描策略参数
+│   │       ├── near_ma_schema.py
+│   │       ├── td9_schema.py
+│   │       └── limit_up_schema.py
+│   ├── tasks/              # API 侧 Celery 任务
+│   │   ├── __init__.py
+│   │   └── stock_tasks.py  # 市场数据刷新、扫描任务封装
+│   ├── utils/              # API 工具
+│   │   ├── response.py     # 统一响应包装
+│   │   └── search_utils.py # 查询辅助工具
+│   └── tests/              # API 使用示例与测试
+│       ├── __init__.py
+│       └── api_curls.md    # 常用 curl 示例
 ├── tests/                  # 测试代码
 ├── data/                   # 数据目录
 │   ├── databases/          # 数据库文件
@@ -96,6 +126,26 @@ LOG_FILE=data/logs/app.log
 # API配置
 API_TIMEOUT=30
 API_RETRY_COUNT=3
+```
+
+### 启动 API 服务
+
+API 基于 Flask + Celery 构建，建议使用 Redis 作为 Celery broker。
+
+```bash
+# 1. 启动 Redis（如果本机未安装，请先安装）
+redis-server
+
+# 2. 启动 Celery worker（在项目根目录）
+celery -A api.celery_app.celery worker -l info
+
+# 3. 启动 Flask API（开发环境）
+export FLASK_APP=api.app:create_app
+export FLASK_ENV=development
+flask run --port 8000
+
+# 现在可以通过如下地址访问：
+# http://localhost:8000/api/v1/...
 ```
 
 ### 基本使用
@@ -165,6 +215,58 @@ pytest --cov=. --cov-report=html
 3. **添加新的服务**: 在 `services/` 目录下创建业务逻辑
 4. **添加新的CLI命令**: 在 `cli/commands/` 目录下添加
 5. **添加测试**: 在 `tests/` 目录下添加对应测试
+
+### 添加新的扫描策略（scan）
+
+扫描策略通常由四部分组成：指标实现、CLI 扫描命令、Celery 任务、API 接口（含配置与参数校验）。
+
+0. **实现指标（Indicator）**
+   - 在 `indicators/` 目录下新增指标实现（例如 `indicators/ma/` 或其他子目录）
+   - 参考已有实现：`indicators/ma/near_ma.py`、`indicators/td9_count.py` 等
+   - 继承并复用 `BaseIndicator`，实现指标计算与分析逻辑
+
+1. **实现扫描命令（可选，但推荐）**
+   - 在 `cli/commands/scan/` 下新增一个命令文件（参考 `scan_near_ma.py`、`scan_td9.py` 等）
+   - 继承并复用 `BaseScanCommand`，实现具体扫描逻辑
+
+2. **添加 Celery 任务**
+   - 在 `api/tasks/stock_tasks.py` 中新增一个 `scan_xxx_task`，封装对 CLI 扫描命令的调用逻辑
+   - 确保任务返回统一的结果结构（包含 `status` 和 `data`）
+
+3. **定义请求参数 schema**
+   - 在 `api/schemas/scans/` 下新增一个 `xxx_schema.py`，定义 `scan_xxx_args`（使用 webargs 字段类型与校验）
+   - 参数命名尽量与 CLI 命令的参数保持一致，便于复用
+
+4. **添加前端表单配置**
+   - 在 `api/endpoints/scan_config/` 目录中新增对应的 `xxx_config.json`
+   - 使用 `fields` 数组描述前端表单字段（id、label、type、defaultValue 等）
+
+5. **在 API 中注册新策略**
+   - 打开 `api/endpoints/scans.py`
+   - 在顶部引入新的 schema 与 Celery 任务
+   - 在 `SCAN_TYPE_CONFIG` 中新增一个条目，例如：
+
+     ```python
+     "xxx": {
+         "task": scan_xxx_task,
+         "argmap": scan_xxx_args,
+         "strategy_name": "xxx",
+         "message": "XXX scan task started",
+         "config_name": "xxx",
+     }
+     ```
+
+   - 如需保留单独路径，也可以新增一个路由，例如：
+
+     ```python
+     @scans_bp.route("/xxx", methods=["POST"])
+     def xxx_scan():
+         return _start_scan("xxx")
+     ```
+
+6. **验证与文档更新**
+   - 使用 `api/tests/api_curls.md` 中的示例作为参考，为新策略添加 curl 示例
+   - 通过 `pytest` 和必要的集成测试，验证扫描结果是否符合预期
 
 ## 性能优化
 

@@ -11,6 +11,7 @@ tasks_bp = Blueprint('tasks', __name__)
 list_tasks_args = {
     "page": fields.Int(load_default=1, validate=validate.Range(min=1)),
     "per_page": fields.Int(load_default=20, validate=validate.Range(min=1, max=100)),
+    "task_type": fields.Str(load_default=None),
 }
 
 
@@ -19,8 +20,13 @@ list_tasks_args = {
 def list_tasks(args):
     page = args["page"]
     per_page = args["per_page"]
+    task_type = args.get("task_type")
+    task_type = task_type.split('.')[-1]
     with db_manager.get_session() as session:
-        query = session.query(ScanResult).order_by(ScanResult.start_time.desc())
+        query = session.query(ScanResult)
+        if task_type:
+            query = query.filter(ScanResult.strategy_name == task_type)
+        query = query.order_by(ScanResult.start_time.desc())
         total = query.count()
         items = query.offset((page - 1) * per_page).limit(per_page).all()
         data_items = [item.to_dict() for item in items]

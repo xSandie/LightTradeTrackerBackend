@@ -151,15 +151,49 @@ class MACDDivergenceScanResultItem:
     
     def to_dict(self) -> Dict[str, Any]:
         """转换为字典格式"""
-        return {
+        signal_type = 'NEUTRAL'
+        signal_name = 'MACD背离'
+        signal_date = None
+        price = None
+        
+        for timeframe_data in self.timeframe_results.values():
+            divergences = timeframe_data.get('divergences', {})
+            for div_list_key, div_type in (('bearish_divergences', 'SELL'), ('bullish_divergences', 'BUY')):
+                divs = divergences.get(div_list_key, [])
+                if not divs:
+                    continue
+                latest = max(divs, key=lambda x: pd.to_datetime(x.get('date')))
+                if latest:
+                    signal_date = latest.get('date', signal_date)
+                    price = latest.get('price', price)
+                    signal_type = div_type
+        
+        base_dict = {
+            # --- 标准统一字段 ---
             'symbol': self.symbol,
-            'market': self.market,
             'name': self.name,
+            'market': self.market,
+            'stock_name': self.name,
+            'price': price,
+            'signal_date': signal_date,
+            'signal_type': signal_type,
+            'signal_name': signal_name,
+            
+            # --- 原有特有字段 (保持兼容) ---
             'timeframe_results': self.timeframe_results,
             'total_divergences': self.total_divergences,
             'divergence_summary': self.divergence_summary,
             'latest_signal_summary': self.latest_signal_summary
         }
+        
+        base_dict['details'] = {
+            'timeframe_results': self.timeframe_results,
+            'total_divergences': self.total_divergences,
+            'divergence_summary': self.divergence_summary,
+            'latest_signal_summary': self.latest_signal_summary
+        }
+        
+        return base_dict
 
 
 class MACDDivergenceScanCommand(BaseScanCommand):
@@ -211,7 +245,7 @@ class MACDDivergenceScanCommand(BaseScanCommand):
             return MACDDivergenceScanResultItem(
                 symbol=stock['symbol'],
                 market=stock['market'],
-                name=stock.get('name', ''),
+                name=self.macd_indicator.get_stock_display_name(stock['symbol'], stock['market']),
                 timeframe_results=analysis_result
             )
             

@@ -54,11 +54,20 @@ class LimitUpScanResultItem:
     
     def to_dict(self) -> Dict[str, Any]:
         """转换为字典格式"""
-        return {
+        signal_name = "涨停/接近涨停"
+        
+        base_dict = {
+            # --- 标准统一字段 ---
             'symbol': self.stock_info.symbol,
-            'market': self.stock_info.market,
             'name': self.stock_info.name,
-            'display_name': self.stock_info.display_name,
+            'market': self.stock_info.market,
+            'stock_name': self.stock_info.name,
+            'price': self.current_price,
+            'signal_date': self.trade_date,
+            'signal_type': 'BUY',
+            'signal_name': signal_name,
+            
+            # --- 原有特有字段 (保持兼容) ---
             'current_price': self.current_price,
             'prev_price': self.prev_price,
             'gain_pct': self.gain_pct,
@@ -72,6 +81,22 @@ class LimitUpScanResultItem:
             'min_gain_pct': self.min_gain_pct,
             'max_gain_pct': self.max_gain_pct
         }
+        
+        base_dict['details'] = {
+            'prev_price': self.prev_price,
+            'gain_pct': self.gain_pct,
+            'gain_amount': self.gain_amount,
+            'signal_strength': self.signal_strength,
+            'is_limit_up': self.is_limit_up,
+            'trade_date': self.trade_date,
+            'prev_date': self.prev_date,
+            'recommendation': self.recommendation,
+            'target_gain_pct': self.target_gain_pct,
+            'min_gain_pct': self.min_gain_pct,
+            'max_gain_pct': self.max_gain_pct
+        }
+        
+        return base_dict
 
 
 class LimitUpScanParameters:
@@ -219,7 +244,7 @@ class LimitUpScanCommand(BaseScanCommand):
             stock_info = StockInfo(
                 symbol=stock['symbol'],
                 market=stock['market'],
-                name=stock['name']
+                name=self.indicator.get_stock_display_name(stock['symbol'], stock['market'])
             )
             
             result_item = LimitUpScanResultItem(

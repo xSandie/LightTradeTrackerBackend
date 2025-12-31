@@ -52,9 +52,8 @@
 ```json
 {
   "symbol": "AAPL",                // 股票代码 (String)
-  "name": "Apple Inc.",            // 股票名称 (String)
   "market": "us",                  // 市场 (String: us/hk/cn)
-  "display_name": "AAPL(Apple)",   // 显示名称 (String)
+  "stock_name": "Apple Inc.",      // 与 name 同源，便于前端兼容老字段
   "price": 150.5,                  // 当前价格或信号触发价格 (Float)
   "signal_date": "2023-10-27",     // 最新信号出现的日期 (YYYY-MM-DD)
   "signal_type": "BUY",            // 信号类型 (Enum: BUY, SELL, NEUTRAL, WARNING)
@@ -104,7 +103,6 @@ class BreakoutScanResultItem:
         base_dict = {
             # --- 标准统一字段 ---
             'symbol': self.stock_info.symbol,
-            'name': self.stock_info.name,
             'market': self.stock_info.market,
             'display_name': self.stock_info.display_name,
             'price': self.breakout.get('price', 0.0), # 需确认取值逻辑

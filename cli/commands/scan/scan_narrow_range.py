@@ -51,11 +51,20 @@ class NarrowRangeScanResultItem:
     
     def to_dict(self) -> Dict[str, Any]:
         """转换为字典格式"""
-        return {
+        signal_name = "窄幅整理"
+        
+        base_dict = {
+            # --- 标准统一字段 ---
             'symbol': self.stock_info.symbol,
-            'market': self.stock_info.market,
             'name': self.stock_info.name,
-            'display_name': self.stock_info.display_name,
+            'market': self.stock_info.market,
+            'stock_name': self.stock_info.name,
+            'price': self.current_price,
+            'signal_date': self.latest_date,
+            'signal_type': 'NEUTRAL',
+            'signal_name': signal_name,
+            
+            # --- 原有特有字段 (保持兼容) ---
             'current_price': self.current_price,
             'highest_price': self.highest_price,
             'lowest_price': self.lowest_price,
@@ -67,6 +76,21 @@ class NarrowRangeScanResultItem:
             'latest_date': self.latest_date,
             'recommendation': self.recommendation
         }
+        
+        base_dict['details'] = {
+            'current_price': self.current_price,
+            'highest_price': self.highest_price,
+            'lowest_price': self.lowest_price,
+            'range_pct': self.range_pct,
+            'price_position': self.price_position,
+            'volatility': self.volatility,
+            'highest_date': self.highest_date,
+            'lowest_date': self.lowest_date,
+            'latest_date': self.latest_date,
+            'recommendation': self.recommendation
+        }
+        
+        return base_dict
 
 
 class NarrowRangeScanParameters:
@@ -227,7 +251,7 @@ class NarrowRangeScanCommand(BaseScanCommand):
             stock_info = StockInfo(
                 symbol=stock['symbol'],
                 market=stock['market'],
-                name=stock['name']
+                name=self.indicator.get_stock_display_name(stock['symbol'], stock['market'])
             )
             
             result_item = NarrowRangeScanResultItem(

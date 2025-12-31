@@ -483,7 +483,7 @@ if __name__ == '__main__':
         )
         
         # 显示结果
-        stock_display = indicator.get_display_name(args.symbol, args.market)
+        stock_display = indicator.get_stock_display_name(args.symbol, args.market)
         print(f"\n分析股票: {stock_display}")
         print(f"指标名称: {indicator.name}")
         print(f"分析时间: {result['analysis_time']}")

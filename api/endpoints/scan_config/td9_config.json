@@ -1,13 +1,16 @@
 {
   "fields": [
     {
-      "id": "source",
-      "type": "input",
-      "label": "自选股来源",
+      "id": "scan_scope",
+      "type": "select",
+      "label": "扫描范围",
       "required": false,
-      "description": "自选股来源过滤",
-      "placeholder": "请输入自选股来源",
-      "defaultValue": null
+      "description": "选择扫描范围",
+      "options": [
+        { "label": "自选股", "value": "watchlist" },
+        { "label": "全市场", "value": "all" }
+      ],
+      "defaultValue": "watchlist"
     },
     {
       "id": "market",
@@ -39,18 +42,6 @@
       "description": "强制刷新最近N天数据（0表示刷新所有，空表示不强制）",
       "placeholder": "请输入天数",
       "defaultValue": null
-    },
-    {
-      "id": "scan_scope",
-      "type": "select",
-      "label": "扫描范围",
-      "required": false,
-      "description": "选择扫描范围",
-      "options": [
-        { "label": "自选股", "value": "watchlist" },
-        { "label": "全市场", "value": "all" }
-      ],
-      "defaultValue": "watchlist"
     },
     {
       "id": "slow_refresh",

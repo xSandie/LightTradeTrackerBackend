@@ -5,7 +5,14 @@ from config.database import DatabaseManager
 from core.models import AStockMarket, USStockMarket, DailyStockData, StockNote, StockTag, Tag
 from sqlalchemy import desc, or_, asc, literal, func, text, tuple_
 from webargs.flaskparser import use_args
-from api.schemas.stock_schemas import refresh_batch_args, get_stocks_args, get_history_args, refresh_stock_args, update_stock_args
+from api.schemas.stock_schemas import (
+    refresh_batch_args,
+    get_stocks_args,
+    get_history_args,
+    refresh_stock_args,
+    update_stock_args,
+    batch_stock_details_args,
+)
 from api.utils.response import APIResponse
 from api.utils.search_utils import apply_keyword_search
 from datetime import datetime, timedelta
@@ -52,12 +59,30 @@ def refresh_stock(args):
     """
     symbol = args['symbol']
     market = args['market'].lower()
-    full_refresh = args['full_refresh']
+    mode = args.get('mode')
+    start_date = args.get('start_date')
+    end_date = args.get('end_date')
     
-    mode = 'full' if full_refresh else 'incremental'
+    if mode == 'range':
+        if not start_date and not end_date:
+            return APIResponse.error(message="range 模式至少需要提供 start_date 或 end_date")
+        if start_date and not end_date:
+            end_date = datetime.now().strftime('%Y-%m-%d')
+    else:
+        if mode not in ('full', 'incremental', None):
+            return APIResponse.error(message=f"不支持的刷新模式: {mode}")
+        if mode is None:
+            mode = 'incremental'
+        start_date = None
+        end_date = None
     
-    # Trigger Celery task
-    task = refresh_stock_data_task.delay(symbol, market, mode=mode)
+    task = refresh_stock_data_task.delay(
+        symbol,
+        market,
+        mode=mode,
+        start_date=start_date,
+        end_date=end_date
+    )
     
     return APIResponse.success(
         message="Refresh task started",
@@ -65,7 +90,9 @@ def refresh_stock(args):
             "task_id": task.id,
             "symbol": symbol,
             "market": market,
-            "mode": mode
+            "mode": mode,
+            "start_date": start_date,
+            "end_date": end_date
         }
     )
 
@@ -102,6 +129,116 @@ def get_stock_detail(market, symbol):
         stock_dict['tags'] = [t.to_dict() for t in tags]
         
         return APIResponse.success(data=stock_dict)
+
+
+@stocks_bp.route('/batch-details', methods=['POST'])
+@use_args(batch_stock_details_args, location="json")
+def get_batch_stock_details(args):
+    items = args["items"]
+    db_manager = DatabaseManager()
+    results = []
+    
+    with db_manager.get_session() as session:
+        normalized_items = []
+        for item in items:
+            market = item["market"].lower()
+            symbol = item["symbol"]
+            
+            if market == "us":
+                symbol = symbol.upper()
+            elif market == "cn":
+                symbol = symbol
+            else:
+                continue
+            normalized_items.append((symbol, market))
+        
+        if not normalized_items:
+            return APIResponse.success(data=[])
+        
+        watchlist_set = set()
+        watchlist_tag = session.query(Tag).filter(Tag.name == "Watchlist").first()
+        if watchlist_tag:
+            watchlist_records = session.query(StockTag.stock_symbol, StockTag.stock_market).filter(
+                StockTag.tag_id == watchlist_tag.id
+            ).all()
+            watchlist_set = {(r.stock_symbol, r.stock_market) for r in watchlist_records}
+        
+        tags_map = {}
+        symbol_market_pairs = list(set(normalized_items))
+        tag_rows = session.query(
+            StockTag.stock_symbol,
+            StockTag.stock_market,
+            Tag.name,
+        ).join(
+            Tag, Tag.id == StockTag.tag_id
+        ).filter(
+            tuple_(StockTag.stock_symbol, StockTag.stock_market).in_(symbol_market_pairs)
+        ).all()
+        
+        for symbol, market_code, tag_name in tag_rows:
+            if tag_name == "Watchlist":
+                continue
+            key = (symbol, market_code)
+            tags_map.setdefault(key, []).append(tag_name)
+        
+        for symbol, market in normalized_items:
+            if market == "us":
+                Model = USStockMarket
+            elif market == "cn":
+                Model = AStockMarket
+            else:
+                continue
+            
+            stock = session.query(Model).filter(Model.symbol == symbol).first()
+            if not stock:
+                continue
+            
+            latest_price_data = (
+                session.query(DailyStockData)
+                .filter(DailyStockData.symbol == symbol)
+                .filter(DailyStockData.market == market)
+                .order_by(desc(DailyStockData.date))
+                .first()
+            )
+            
+            price = float(latest_price_data.close) if latest_price_data else 0.0
+            change = 0.0
+            change_percent = 0.0
+            
+            if latest_price_data:
+                prev_price_data = (
+                    session.query(DailyStockData)
+                    .filter(DailyStockData.symbol == symbol)
+                    .filter(DailyStockData.market == market)
+                    .filter(DailyStockData.date < latest_price_data.date)
+                    .order_by(desc(DailyStockData.date))
+                    .first()
+                )
+                
+                if prev_price_data and float(prev_price_data.close) > 0:
+                    prev_close = float(prev_price_data.close)
+                    change = price - prev_close
+                    change_percent = (change / prev_close) * 100
+            
+            key = (stock.symbol, market)
+            results.append(
+                {
+                    "id": str(stock.id),
+                    "symbol": stock.symbol,
+                    "name": stock.name,
+                    "time": latest_price_data.updated_at.strftime("%Y-%m-%d %H:%M:%S")
+                    if latest_price_data
+                    else None,
+                    "price": round(price, 3),
+                    "change": round(change, 3),
+                    "changePercent": round(change_percent, 2),
+                    "market": market.upper(),
+                    "isFavorite": key in watchlist_set,
+                    "tags": tags_map.get(key, []),
+                }
+            )
+    
+    return APIResponse.success(data=results)
 
 @stocks_bp.route('/<market>/<symbol>', methods=['PUT'])
 @use_args(update_stock_args, location="json")

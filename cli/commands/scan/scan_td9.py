@@ -48,18 +48,15 @@ class TD9ScanResultItem:
     
     def to_dict(self) -> Dict[str, Any]:
         """转换为字典格式"""
-        # 转换信号类型为大写标准格式
         std_signal_type = 'BUY' if self.signal_type.lower() == 'buy' else 'SELL'
-        # 构造信号名称
         signal_name = f"TD9 {self.signal_type.capitalize()}"
         
-        # 构造基础字典 (包含原有字段以保持兼容)
         base_dict = {
             # --- 标准统一字段 ---
             'symbol': self.stock_info.symbol,
             'name': self.stock_info.name,
             'market': self.stock_info.market,
-            'display_name': self.stock_info.display_name,
+            'stock_name': self.stock_info.name,
             'price': self.price,
             'signal_date': self.signal_date,
             'signal_type': std_signal_type,
@@ -191,8 +188,7 @@ class TD9ScanCommand(BaseScanCommand):
         stock_info = StockInfo(
             symbol=symbol,
             market=market,
-            name=name,
-            display_name=format_utils.format_stock_display_name(symbol, market, name)
+            name=self.td9_indicator.get_stock_display_name(symbol, market)
         )
         
         # 存储该股票的所有信号
@@ -387,6 +383,8 @@ class TD9ScanCommand(BaseScanCommand):
                 force_refresh_days: Optional[int] = None,
                 output_file: Optional[str] = None,
                 scan_scope: str = 'watchlist',
+                slow_refresh: bool = False,
+                output_csv: bool = True,
                 timeframes: List[str] = None,
                 signal_types: List[str] = None,
                 days_back: int = 30) -> ScanResult:
@@ -424,6 +422,8 @@ class TD9ScanCommand(BaseScanCommand):
             force_refresh_days=force_refresh_days,
             output_file=output_file,
             scan_scope=scan_scope,
+            slow_refresh=slow_refresh,
+            output_csv=output_csv,
             timeframes=timeframes,
             signal_types=signal_types,
             days_back=days_back

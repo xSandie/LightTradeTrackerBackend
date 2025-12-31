@@ -76,7 +76,7 @@ def get_stock_names_batch(symbols, market='us'):
 
 
 def get_stock_name(symbol, market):
-    """获取股票名称
+    """todo 获取股票名称 没啥用 准备删掉
     
     Args:
         symbol: 股票代码

@@ -15,7 +15,9 @@ refresh_batch_args = {
 refresh_stock_args = {
     "symbol": fields.Str(required=True),
     "market": fields.Str(required=True, validate=validate.OneOf(["cn", "us", "CN", "US"])),
-    "full_refresh": fields.Bool(load_default=False)
+    "mode": fields.Str(load_default="incremental", validate=validate.OneOf(["incremental", "full", "range"])),
+    "start_date": fields.Str(load_default=None),
+    "end_date": fields.Str(load_default=None)
 }
 
 # 获取股票列表参数校验
@@ -34,6 +36,16 @@ get_stocks_args = {
 get_history_args = {
     "start_date": fields.Str(load_default=None),
     "end_date": fields.Str(load_default=None)
+}
+
+batch_stock_details_args = {
+    "items": fields.List(
+        fields.Nested({
+            "market": fields.Str(required=True, validate=validate.OneOf(["cn", "us", "CN", "US"])),
+            "symbol": fields.Str(required=True),
+        }),
+        required=True
+    )
 }
 
 # Near MA Scan Arguments

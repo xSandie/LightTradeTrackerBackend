@@ -12,8 +12,9 @@ from datetime import datetime, date
 from typing import Optional, List, Dict, Any
 from enum import Enum
 import json
+import uuid
 
-from sqlalchemy import Column, Integer, String, Float, DateTime, Boolean, Text, Date, BigInteger, Index, DECIMAL, UniqueConstraint
+from sqlalchemy import Column, Integer, String, Float, DateTime, Boolean, Text, Date, BigInteger, Index, DECIMAL, UniqueConstraint, JSON
 from sqlalchemy.ext.declarative import declarative_base
 
 # 导入共享的Base
@@ -296,6 +297,34 @@ class StockNote(Base):
             'created_at': self.created_at.isoformat() if self.created_at else None,
             'updated_at': self.updated_at.isoformat() if self.updated_at else None
         }
+
+
+class ChartDrawing(Base):
+    __tablename__ = 'chart_drawings'
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    symbol = Column(String(32), nullable=False)
+    market = Column(String(10), nullable=False)
+    drawings = Column(JSON, nullable=False)
+    created_at = Column(DateTime, default=datetime.now)
+    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
+
+    __table_args__ = (
+        Index('idx_chart_drawings_symbol_market', 'symbol', 'market'),
+    )
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            'id': self.id,
+            'symbol': self.symbol,
+            'market': self.market,
+            'drawings': self.drawings,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'updated_at': self.updated_at.isoformat() if self.updated_at else None,
+        }
+
+    def __repr__(self):
+        return f"<ChartDrawing(symbol='{self.symbol}', market='{self.market}', id='{self.id}')>"
 
 
 class ScanResult(Base):
