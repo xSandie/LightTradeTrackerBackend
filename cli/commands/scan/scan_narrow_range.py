@@ -21,8 +21,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
 from cli.commands.scan.base_scan_command import BaseScanCommand
 from indicators.narrow_range import NarrowRangeIndicator
 from models.scan_interface import ScanResult, StockInfo
-from models.scan_result_factory import ScanResultFactory
-from utils import format_utils
+from config.settings import settings
 
 
 class NarrowRangeScanResultItem:
@@ -207,69 +206,40 @@ class NarrowRangeScanCommand(BaseScanCommand):
             
             # 检查是否满足条件
             if not result.get('data_sufficient', False):
-                reason = result.get('reason', '数据不足')
-                print(f"\n    - {reason}")
                 return None
             
             if not result.get('signal', False):
-                range_pct = result.get('range_pct', 0)
-                print(f"\n    - 振幅过大({range_pct:.2f}% > {scan_params.max_range_pct}%)")
                 return None
             
-            # 符合条件，创建结果项
-            qualified_stock = {
-                'symbol': stock['symbol'],
-                'market': stock['market'],
-                'name': stock['name'],
-                'source': stock.get('source', ''),
-                'current_price': result['current_price'],
-                'highest_price': result['highest_price'],
-                'lowest_price': result['lowest_price'],
-                'range_pct': result['range_pct'],
-                'price_position': result['price_position'],
-                'volatility': result['volatility'],
-                'highest_date': result['highest_date'],
-                'lowest_date': result['lowest_date'],
-                'latest_date': result['latest_date'],
-                'recommendation': self.indicator.get_recommendation(result)
-            }
-            
-            print(f"\n    ✓ 符合条件 (振幅: {result['range_pct']:.2f}%, 位置: {result['price_position']:.1f}%)")
-            return qualified_stock
+            stock_info = StockInfo(
+                symbol=stock['symbol'],
+                market=stock['market'],
+                name=self.indicator.get_stock_display_name(stock['symbol'], stock['market'])
+            )
+
+            return NarrowRangeScanResultItem(
+                stock_info=stock_info,
+                current_price=result['current_price'],
+                highest_price=result['highest_price'],
+                lowest_price=result['lowest_price'],
+                range_pct=result['range_pct'],
+                price_position=result['price_position'],
+                volatility=result['volatility'],
+                highest_date=result['highest_date'],
+                lowest_date=result['lowest_date'],
+                latest_date=result['latest_date'],
+                recommendation=self.indicator.get_recommendation(result)
+            )
             
         except Exception as e:
-            print(f"\n    - 分析失败: {str(e)}")
+            self.logger.error(f"分析失败: {stock.get('symbol')} ({stock.get('market')}), {str(e)}")
             return None
     
     def _create_scan_result(self, scan_items: List[Any], 
                            total_scanned: int, 
                            scan_parameters: Any) -> Any:
         """创建扫描结果对象"""
-        # 创建结果项
-        result_items = []
-        for stock in scan_items:
-            stock_info = StockInfo(
-                symbol=stock['symbol'],
-                market=stock['market'],
-                name=self.indicator.get_stock_display_name(stock['symbol'], stock['market'])
-            )
-            
-            result_item = NarrowRangeScanResultItem(
-                stock_info=stock_info,
-                current_price=stock['current_price'],
-                highest_price=stock['highest_price'],
-                lowest_price=stock['lowest_price'],
-                range_pct=stock['range_pct'],
-                price_position=stock['price_position'],
-                volatility=stock['volatility'],
-                highest_date=stock['highest_date'],
-                lowest_date=stock['lowest_date'],
-                latest_date=stock['latest_date'],
-                recommendation=stock['recommendation']
-            )
-            result_items.append(result_item)
-        
-        # 使用工厂方法创建结果
+        result_items = scan_items
         return ScanResult(
              result_items=result_items,
              total_scanned=total_scanned,
@@ -328,10 +298,9 @@ class NarrowRangeScanCommand(BaseScanCommand):
     def _generate_auto_output_path(self) -> str:
         """生成自动输出文件路径"""
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        filename = f"narrow_range_scan_results_{timestamp}.json"
-        # todo 修改使用绝对路径确保导出到正确的目录
-        exports_dir = "/Users/xiangshuhan/Documents/code/python/projects/investing/data/exports"
-        return os.path.join(exports_dir, filename)
+        output_dir = settings.get_export_path()
+        os.makedirs(output_dir, exist_ok=True)
+        return str(output_dir / f"narrow_range_scan_results_{timestamp}.json")
        
     def execute(self, 
                 source: Optional[str] = None,
@@ -340,6 +309,8 @@ class NarrowRangeScanCommand(BaseScanCommand):
                 force_refresh_days: Optional[int] = None,
                 output_file: Optional[str] = None,
                 scan_scope: str = 'watchlist',
+                slow_refresh: bool = False,
+                output_csv: bool = True,
                 lookback_days: int = 90,
                 max_range_pct: float = 10.0,
                 min_trading_days: int = 60,
@@ -376,6 +347,8 @@ class NarrowRangeScanCommand(BaseScanCommand):
             force_refresh_days=force_refresh_days,
             output_file=output_file,
             scan_scope=scan_scope,
+            slow_refresh=slow_refresh,
+            output_csv=output_csv,
             lookback_days=lookback_days,
             max_range_pct=max_range_pct,
             min_trading_days=min_trading_days,

@@ -1,0 +1,73 @@
+{
+  "fields": [
+    {
+      "id": "market",
+      "type": "select",
+      "label": "目标市场",
+      "required": false,
+      "description": "选择需要扫描的证券市场",
+      "placeholder": "请选择市场",
+      "options": [
+        { "label": "沪深A股", "value": "cn" },
+        { "label": "港股", "value": "hk" },
+        { "label": "美股", "value": "us" }
+      ],
+      "defaultValue": null
+    },
+    {
+      "id": "no_refresh",
+      "type": "switch",
+      "label": "不刷新数据",
+      "required": false,
+      "description": "使用本地缓存数据进行扫描",
+      "defaultValue": true
+    },
+    {
+      "id": "force_refresh",
+      "type": "input",
+      "label": "强制刷新天数",
+      "required": false,
+      "description": "强制刷新最近N天数据（0表示刷新所有，空表示不强制）",
+      "placeholder": "请输入天数",
+      "defaultValue": null
+    },
+    {
+      "id": "scan_scope",
+      "type": "select",
+      "label": "扫描范围",
+      "required": false,
+      "description": "选择扫描范围",
+      "options": [
+        { "label": "自选股", "value": "watchlist" },
+        { "label": "全市场", "value": "all" }
+      ],
+      "defaultValue": "watchlist"
+    },
+    {
+      "id": "slow_refresh",
+      "type": "switch",
+      "label": "慢速刷新",
+      "required": false,
+      "description": "启用慢速刷新以避免触发频率限制",
+      "defaultValue": false
+    },
+    {
+      "id": "prev_day_limit_threshold",
+      "type": "input",
+      "label": "前一日涨停阈值(%)",
+      "required": false,
+      "description": "前一日判断为涨停的最小涨幅百分比",
+      "placeholder": "9.5",
+      "defaultValue": 9.5
+    },
+    {
+      "id": "curr_day_limit_threshold",
+      "type": "input",
+      "label": "当前日涨停阈值(%)",
+      "required": false,
+      "description": "当前日判断为涨停的最小涨幅百分比",
+      "placeholder": "9.5",
+      "defaultValue": 9.5
+    }
+  ]
+}

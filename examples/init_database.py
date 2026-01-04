@@ -6,7 +6,13 @@
 创建所有必要的数据库表
 """
 
+import os
+import sys
 import logging
+
+project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, project_root)
+
 from config.database import db_manager
 
 # 配置日志

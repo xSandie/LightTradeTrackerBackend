@@ -53,11 +53,22 @@ class TwoDayGainScanResultItem:
     
     def to_dict(self) -> Dict[str, Any]:
         """转换为字典格式"""
-        return {
+        # 构造信号名称
+        signal_name = "两日涨停突破"
+        
+        # 构造基础字典 (包含原有字段以保持兼容)
+        base_dict = {
+            # --- 标准统一字段 ---
             'symbol': self.stock_info.symbol,
-            'market': self.stock_info.market,
             'name': self.stock_info.name,
-            'display_name': self.stock_info.display_name,
+            'market': self.stock_info.market,
+            'stock_name': self.stock_info.name,
+            'price': self.curr_close,
+            'signal_date': self.curr_date,
+            'signal_type': 'BUY',  # 这是一个看多信号
+            'signal_name': signal_name,
+            
+            # --- 原有特有字段 (保持兼容) ---
             'prev_day_gain_pct': self.prev_day_gain_pct,
             'curr_day_gain_pct': self.curr_day_gain_pct,
             'prev_close': self.prev_close,
@@ -70,6 +81,23 @@ class TwoDayGainScanResultItem:
             'signal_strength': self.signal_strength,
             'statistics': self.statistics
         }
+        
+        # --- 详细数据字段 ---
+        base_dict['details'] = {
+            'prev_day_gain_pct': self.prev_day_gain_pct,
+            'curr_day_gain_pct': self.curr_day_gain_pct,
+            'prev_close': self.prev_close,
+            'curr_close': self.curr_close,
+            'prev_day_limit_threshold': self.prev_day_limit_threshold,
+            'curr_day_limit_threshold': self.curr_day_limit_threshold,
+            'prev_date': self.prev_date,
+            'curr_date': self.curr_date,
+            'recommendation': self.recommendation,
+            'signal_strength': self.signal_strength,
+            'statistics': self.statistics
+        }
+        
+        return base_dict
 
 
 class TwoDayGainScanParameters:
@@ -81,7 +109,7 @@ class TwoDayGainScanParameters:
                  refresh_data: bool = True, scan_scope: str = 'watchlist'):
         self.prev_day_limit_threshold = prev_day_limit_threshold
         self.curr_day_limit_threshold = curr_day_limit_threshold
-        self.source = source
+        # self.source = source
         self.market = market
         self.refresh_data = refresh_data
         self.scan_scope = scan_scope
@@ -91,7 +119,7 @@ class TwoDayGainScanParameters:
         return {
             'prev_day_limit_threshold': self.prev_day_limit_threshold,
             'curr_day_limit_threshold': self.curr_day_limit_threshold,
-            'source': self.source,
+            # 'source': self.source,
             'market': self.market,
             'refresh_data': self.refresh_data,
             'scan_scope': self.scan_scope
@@ -110,7 +138,7 @@ class TwoDayGainScanCommand(BaseScanCommand):
         return TwoDayGainScanParameters(
             prev_day_limit_threshold=kwargs.get('prev_day_limit_threshold', 9.5),
             curr_day_limit_threshold=kwargs.get('curr_day_limit_threshold', 9.5),
-            source=kwargs.get('source'),
+            # source=kwargs.get('source'),
             market=kwargs.get('market'),
             refresh_data=kwargs.get('refresh_data'),
             scan_scope=kwargs.get('scan_scope', 'watchlist')
@@ -214,7 +242,7 @@ class TwoDayGainScanCommand(BaseScanCommand):
                     'symbol': stock['symbol'],
                     'market': stock['market'],
                     'name': stock['name'],
-                    'source': stock['source'],
+                    # 'source': stock['source'],
                     'prev_day_gain_pct': result['prev_day_gain_pct'],
                     'curr_day_gain_pct': result['curr_day_gain_pct'],
                     'prev_close': result['prev_close'],
@@ -375,7 +403,7 @@ class TwoDayGainScanCommand(BaseScanCommand):
         执行两日涨停突破扫描
         
         Args:
-            source: 自选股来源过滤
+            scan_scope: 自选股来源过滤
             market: 市场过滤
             refresh_data: 是否刷新数据
             force_refresh_days: 强制刷新指定天数范围内的数据
@@ -397,7 +425,7 @@ class TwoDayGainScanCommand(BaseScanCommand):
         
         # 调用基类的execute方法
         return super().execute(
-            source=source,
+            # source=source,
             market=market,
             refresh_data=refresh_data,
             force_refresh_days=force_refresh_days,
@@ -509,7 +537,7 @@ if __name__ == "__main__":
         result = scan_command.execute(
             curr_day_limit_threshold=args.curr_threshold,
             prev_day_limit_threshold=args.prev_threshold,
-            source=args.source,
+            # source=args.source,
             market=args.market,
             refresh_data=not args.no_refresh,
             force_refresh_days=args.force_refresh_days,

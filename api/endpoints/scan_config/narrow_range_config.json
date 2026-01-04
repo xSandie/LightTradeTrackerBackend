@@ -1,0 +1,98 @@
+{
+  "fields": [
+    {
+      "id": "market",
+      "type": "select",
+      "label": "目标市场",
+      "required": false,
+      "description": "选择需要扫描的证券市场",
+      "placeholder": "请选择市场",
+      "options": [
+        { "label": "沪深A股", "value": "cn" },
+        { "label": "港股", "value": "hk" },
+        { "label": "美股", "value": "us" }
+      ],
+      "defaultValue": null
+    },
+    {
+      "id": "no_refresh",
+      "type": "switch",
+      "label": "不刷新数据",
+      "required": false,
+      "description": "使用本地缓存数据进行扫描",
+      "defaultValue": true
+    },
+    {
+      "id": "force_refresh",
+      "type": "input",
+      "label": "强制刷新天数",
+      "required": false,
+      "description": "强制刷新最近N天数据（0表示刷新所有，空表示不强制）",
+      "placeholder": "请输入天数",
+      "defaultValue": null
+    },
+    {
+      "id": "scan_scope",
+      "type": "select",
+      "label": "扫描范围",
+      "required": false,
+      "description": "选择扫描范围",
+      "options": [
+        { "label": "自选股", "value": "watchlist" },
+        { "label": "全市场", "value": "all" }
+      ],
+      "defaultValue": "watchlist"
+    },
+    {
+      "id": "slow_refresh",
+      "type": "switch",
+      "label": "慢速刷新",
+      "required": false,
+      "description": "启用慢速刷新以避免触发频率限制",
+      "defaultValue": false
+    },
+    {
+      "id": "lookback_days",
+      "type": "input",
+      "label": "回看天数",
+      "required": false,
+      "description": "用于统计振幅的回看窗口（交易日数）",
+      "placeholder": "90",
+      "defaultValue": 90
+    },
+    {
+      "id": "max_range_pct",
+      "type": "input",
+      "label": "最大振幅(%)",
+      "required": false,
+      "description": "振幅阈值，越小越严格",
+      "placeholder": "10.0",
+      "defaultValue": 10.0
+    },
+    {
+      "id": "min_trading_days",
+      "type": "input",
+      "label": "最少交易日数",
+      "required": false,
+      "description": "回看窗口内至少需要的交易日数量",
+      "placeholder": "60",
+      "defaultValue": 60
+    },
+    {
+      "id": "price_type",
+      "type": "select",
+      "label": "价格类型",
+      "required": false,
+      "description": "用于计算振幅的价格字段",
+      "placeholder": "请选择价格类型",
+      "options": [
+        { "label": "收盘价", "value": "close" },
+        { "label": "最高价", "value": "high" },
+        { "label": "最低价", "value": "low" },
+        { "label": "开盘价", "value": "open" }
+      ],
+      "defaultValue": "close"
+    }
+  ]
+}
+

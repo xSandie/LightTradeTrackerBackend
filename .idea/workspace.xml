@@ -6,30 +6,29 @@
   <component name="ChangeListManager">
     <list default="true" id="7f7cc854-2f33-4c0f-bb55-59a30bbc6e50" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/endpoints/scan_config/near_ma_config.json" beforeDir="false" afterPath="$PROJECT_DIR$/api/endpoints/scan_config/near_ma_config.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/endpoints/scan_config/td9_config.json" beforeDir="false" afterPath="$PROJECT_DIR$/api/endpoints/scan_config/td9_config.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/api/endpoints/scans.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/endpoints/scans.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/endpoints/stocks.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/endpoints/stocks.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/endpoints/tasks.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/endpoints/tasks.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/schemas/stock_schemas.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/schemas/stock_schemas.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/api/tasks/stock_tasks.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/tasks/stock_tasks.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cli/commands/scan/base_scan_command.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/base_scan_command.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_limit_up.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_limit_up.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_macd_divergence.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_macd_divergence.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/tests/test_scans_params.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/tests/test_scans_params.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_narrow_range.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_narrow_range.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_near_ma.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_near_ma.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_price_below_ma.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_td9.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_td9.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/models.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cli/commands/scan/scan_two_day_gain.py" beforeDir="false" afterPath="$PROJECT_DIR$/cli/commands/scan/scan_two_day_gain.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data/databases/stock_data.db-shm" beforeDir="false" afterPath="$PROJECT_DIR$/data/databases/stock_data.db-shm" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data/databases/stock_data.db-wal" beforeDir="false" afterPath="$PROJECT_DIR$/data/databases/stock_data.db-wal" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/scan_result_unification_proposal.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/scan_result_unification_proposal.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/indicators/base_indicator.py" beforeDir="false" afterPath="$PROJECT_DIR$/indicators/base_indicator.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/indicators/lifting_sequence.py" beforeDir="false" afterPath="$PROJECT_DIR$/indicators/lifting_sequence.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/indicators/td9_count.py" beforeDir="false" afterPath="$PROJECT_DIR$/indicators/td9_count.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/services/stock_refresh_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/stock_refresh_service.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/utils/stock_info.py" beforeDir="false" afterPath="$PROJECT_DIR$/utils/stock_info.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/imports/example_usage.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/imports/fix_stock_names.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/imports/import_citic_watchlist.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/imports/import_watchlist.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/imports/replace_names.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/imports/中信_去重_修正.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/imports/富途_美股.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/imports/富途_美股_中文名称.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/imports/富途_美股_修正 copy.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/imports/富途_美股_修正.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/imports/美股_中文.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/logs/stock_refresh_errors_20250902_152633.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/logs/stock_refresh_errors_20250903_194735.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/logs/stock_refresh_errors_20250904_204237.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/logs/stock_refresh_errors_20250905_163143.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/examples/init_database.py" beforeDir="false" afterPath="$PROJECT_DIR$/examples/init_database.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -57,31 +56,31 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Python.import_watchlist.executor": "Run",
-    "Python.init_watchlist_data.executor": "Run",
-    "Python.lifting_sequence.executor": "Debug",
-    "Python.run_celery.executor": "Run",
-    "Python.run_web.executor": "Run",
-    "Python.watchlist_repository.executor": "Run",
-    "Python.生成期权码.executor": "Run",
-    "Python.蜡烛图.executor": "Run",
-    "Python.读取csv生成蜡烛图.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "git-widget-placeholder": "master",
-    "last_opened_file_path": "/Users/xiangshuhan/Documents/code/python/projects/investing",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Python.import_watchlist.executor&quot;: &quot;Run&quot;,
+    &quot;Python.init_watchlist_data.executor&quot;: &quot;Run&quot;,
+    &quot;Python.lifting_sequence.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.run_celery.executor&quot;: &quot;Run&quot;,
+    &quot;Python.run_web.executor&quot;: &quot;Run&quot;,
+    &quot;Python.watchlist_repository.executor&quot;: &quot;Run&quot;,
+    &quot;Python.生成期权码.executor&quot;: &quot;Run&quot;,
+    &quot;Python.蜡烛图.executor&quot;: &quot;Run&quot;,
+    &quot;Python.读取csv生成蜡烛图.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/xiangshuhan/Documents/code/python/projects/investing&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/old" />
@@ -240,7 +239,8 @@
       <workItem from="1757345562803" duration="1212000" />
       <workItem from="1764561851086" duration="9966000" />
       <workItem from="1765031206465" duration="50727000" />
-      <workItem from="1766839165800" duration="18123000" />
+      <workItem from="1766839165800" duration="23042000" />
+      <workItem from="1767187685674" duration="10803000" />
     </task>
     <servers />
   </component>
@@ -297,20 +297,40 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/api/endpoints/scans.py</url>
-          <line>79</line>
+          <line>114</line>
           <option name="timeStamp" value="33" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/api/endpoints/scans.py</url>
+          <line>88</line>
+          <option name="timeStamp" value="34" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/api/endpoints/scans.py</url>
+          <line>107</line>
+          <option name="timeStamp" value="35" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/api/endpoints/scans.py</url>
+          <line>108</line>
+          <option name="timeStamp" value="36" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/api/endpoints/scans.py</url>
+          <line>112</line>
+          <option name="timeStamp" value="37" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/investing$import_watchlist.coverage" NAME="import_watchlist 覆盖结果" MODIFIED="1754233871250" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/data/imports" />
-    <SUITE FILE_PATH="coverage/investing$run_web.coverage" NAME="run_web 覆盖结果" MODIFIED="1766852986084" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/investing$run_web.coverage" NAME="run_web 覆盖结果" MODIFIED="1767363598160" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/investing$csv.coverage" NAME="读取csv生成蜡烛图 Coverage Results" MODIFIED="1732355231161" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/options" />
     <SUITE FILE_PATH="coverage/investing$watchlist_repository.coverage" NAME="watchlist_repository 覆盖结果" MODIFIED="1754231021035" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/repositories" />
     <SUITE FILE_PATH="coverage/investing$.coverage" NAME="蜡烛图 Coverage Results" MODIFIED="1732347548022" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/options" />
     <SUITE FILE_PATH="coverage/investing$lifting_sequence.coverage" NAME="lifting_sequence 覆盖结果" MODIFIED="1754473485668" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/indicators" />
-    <SUITE FILE_PATH="coverage/investing$run_celery.coverage" NAME="run_celery 覆盖结果" MODIFIED="1766841051660" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/investing$run_celery.coverage" NAME="run_celery 覆盖结果" MODIFIED="1767363595836" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/investing$init_watchlist_data.coverage" NAME="init_watchlist_data 覆盖结果" MODIFIED="1754233937783" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/services/init" />
   </component>
 </project>

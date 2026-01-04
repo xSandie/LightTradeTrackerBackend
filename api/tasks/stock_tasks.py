@@ -5,6 +5,84 @@ from core.models import AStockMarket, USStockMarket, StockTag, Tag
 from cli.commands.scan.scan_near_ma import NearMAScanCommand
 from cli.commands.scan.scan_td9 import TD9ScanCommand
 from cli.commands.scan.scan_limit_up import LimitUpScanCommand
+from cli.commands.scan.scan_two_day_gain import TwoDayGainScanCommand
+from cli.commands.scan.scan_narrow_range import NarrowRangeScanCommand
+
+
+def _should_refresh_data(kwargs: dict) -> bool:
+    return not kwargs.get('no_refresh', True)
+
+
+@celery.task(bind=True)
+def scan_two_day_gain_task(self, **kwargs):
+    try:
+        self.update_state(state='STARTED', meta={'message': 'Scan started'})
+
+        scanner = TwoDayGainScanCommand()
+
+        refresh_data = _should_refresh_data(kwargs)
+        force_refresh_days = kwargs.get('force_refresh')
+
+        result = scanner.execute(
+            source=kwargs.get('source'),
+            market=kwargs.get('market'),
+            refresh_data=refresh_data,
+            force_refresh_days=force_refresh_days,
+            output_file=None,
+            scan_scope=kwargs.get('scan_scope', 'watchlist'),
+            slow_refresh=kwargs.get('slow_refresh', False),
+            output_csv=False,
+            prev_day_limit_threshold=kwargs.get('prev_day_limit_threshold', 9.5),
+            curr_day_limit_threshold=kwargs.get('curr_day_limit_threshold', 9.5)
+        )
+
+        return {
+            "status": "success",
+            "data": result.to_dict() if hasattr(result, 'to_dict') else str(result)
+        }
+
+    except Exception as e:
+        return {
+            "status": "failed",
+            "message": str(e)
+        }
+
+
+@celery.task(bind=True)
+def scan_narrow_range_task(self, **kwargs):
+    try:
+        self.update_state(state='STARTED', meta={'message': 'Scan started'})
+
+        scanner = NarrowRangeScanCommand()
+
+        refresh_data = _should_refresh_data(kwargs)
+        force_refresh_days = kwargs.get('force_refresh')
+
+        result = scanner.execute(
+            market=kwargs.get('market'),
+            refresh_data=refresh_data,
+            force_refresh_days=force_refresh_days,
+            output_file=None,
+            scan_scope=kwargs.get('scan_scope', 'watchlist'),
+            slow_refresh=kwargs.get('slow_refresh', False),
+            output_csv=False,
+            lookback_days=kwargs.get('lookback_days', 90),
+            max_range_pct=kwargs.get('max_range_pct', 10.0),
+            min_trading_days=kwargs.get('min_trading_days', 60),
+            price_type=kwargs.get('price_type', 'close'),
+        )
+
+        return {
+            "status": "success",
+            "data": result.to_dict() if hasattr(result, 'to_dict') else str(result)
+        }
+
+    except Exception as e:
+        return {
+            "status": "failed",
+            "message": str(e)
+        }
+
 
 @celery.task(bind=True)
 def scan_td9_task(self, **kwargs):
@@ -19,7 +97,7 @@ def scan_td9_task(self, **kwargs):
         scanner = TD9ScanCommand()
         
         # Extract base arguments
-        refresh_data = not kwargs.get('no_refresh', False)
+        refresh_data = _should_refresh_data(kwargs)
         force_refresh_days = kwargs.get('force_refresh')
         
         result = scanner.execute(
@@ -54,7 +132,7 @@ def scan_near_ma_task(self, **kwargs):
 
         scanner = NearMAScanCommand()
 
-        refresh_data = not kwargs.get('no_refresh', False)
+        refresh_data = _should_refresh_data(kwargs)
         force_refresh_days = kwargs.get('force_refresh')
 
         result = scanner.execute(
@@ -94,7 +172,7 @@ def scan_limit_up_task(self, **kwargs):
 
         scanner = LimitUpScanCommand()
 
-        refresh_data = not kwargs.get('no_refresh', False)
+        refresh_data = _should_refresh_data(kwargs)
         force_refresh_days = kwargs.get('force_refresh')
 
         result = scanner.execute(

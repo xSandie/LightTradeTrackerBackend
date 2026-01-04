@@ -1,5 +1,6 @@
 import os
 import json
+import copy
 from datetime import datetime
 from flask import Blueprint, current_app, request
 from marshmallow import Schema, ValidationError, EXCLUDE
@@ -8,7 +9,9 @@ from webargs.flaskparser import use_args
 from api.schemas.scans.near_ma_schema import scan_near_ma_args
 from api.schemas.scans.td9_schema import scan_td9_args
 from api.schemas.scans.limit_up_schema import scan_limit_up_args
-from api.tasks.stock_tasks import scan_near_ma_task, scan_td9_task, scan_limit_up_task
+from api.schemas.scans.two_day_gain_schema import scan_two_day_gain_args
+from api.schemas.scans.narrow_range_schema import scan_narrow_range_args
+from api.tasks.stock_tasks import scan_near_ma_task, scan_td9_task, scan_limit_up_task, scan_two_day_gain_task, scan_narrow_range_task
 from api.utils.response import APIResponse
 from config.database import db_manager
 from core.models import ScanResult
@@ -45,6 +48,20 @@ SCAN_TYPE_CONFIG = {
         "message": "Limit up scan task started",
         "config_name": "limit_up",
     },
+    "two_day_gain": {
+        "task": scan_two_day_gain_task,
+        "argmap": scan_two_day_gain_args,
+        "strategy_name": "two_day_gain",
+        "message": "Two day gain scan task started",
+        "config_name": "two_day_gain",
+    },
+    "narrow_range": {
+        "task": scan_narrow_range_task,
+        "argmap": scan_narrow_range_args,
+        "strategy_name": "narrow_range",
+        "message": "Narrow range scan task started",
+        "config_name": "narrow_range",
+    },
 }
 
 
@@ -64,10 +81,28 @@ def _start_scan(scan_type: str, config_params: dict | None = None):
             message=f"Configuration for scan type '{scan_type}' not found", code=404
         )
 
-    schema_cls = type("ConfigSchema", (Schema,), config["argmap"])
+    schema_cls = type("ConfigSchema", (Schema,), copy.deepcopy(config["argmap"]))
     schema = schema_cls(unknown=EXCLUDE)
 
-    raw_params = config_params if config_params is not None else (request.get_json() or {})
+    request_payload = request.get_json(silent=True) or {}
+
+    raw_params = request_payload
+    if config_params is not None:
+        raw_params = config_params
+        if isinstance(raw_params, str):
+            try:
+                raw_params = json.loads(raw_params)
+            except Exception:
+                raw_params = {}
+    elif isinstance(request_payload, dict):
+        nested_config = request_payload.get("config")
+        if isinstance(nested_config, str):
+            try:
+                nested_config = json.loads(nested_config)
+            except Exception:
+                nested_config = None
+        if isinstance(nested_config, dict):
+            raw_params = nested_config
 
     try:
         user_args = schema.load(raw_params)
@@ -96,6 +131,11 @@ def _start_scan(scan_type: str, config_params: dict | None = None):
         data={
             "task_id": task.id,
             "params": args,
+            "echo": {
+                "scan_type": scan_type,
+                "raw_params": raw_params,
+                "parsed_params": args,
+            },
             "scan_type": scan_type,
         },
     )
@@ -143,6 +183,16 @@ def td9_scan():
 @scans_bp.route("/limit-up", methods=["POST"])
 def limit_up_scan():
     return _start_scan("limit_up")
+
+
+@scans_bp.route("/two-day-gain", methods=["POST"])
+def two_day_gain_scan():
+    return _start_scan("two_day_gain")
+
+
+@scans_bp.route("/narrow-range", methods=["POST"])
+def narrow_range_scan():
+    return _start_scan("narrow_range")
 
 
 @scans_bp.route('/results', methods=['GET'])

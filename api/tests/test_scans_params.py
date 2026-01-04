@@ -80,3 +80,68 @@ def test_near_ma_endpoint_uses_defaults_when_no_body():
     params = data["data"]["params"]
 
     assert isinstance(params, dict)
+
+
+def test_run_scan_supports_narrow_range_params():
+    client = create_test_client()
+
+    payload = {
+        "scan_type": "narrow_range",
+        "config": {
+            "scan_scope": "watchlist",
+            "lookback_days": 120,
+            "max_range_pct": 8.5,
+            "min_trading_days": 80,
+            "price_type": "close",
+            "no_refresh": True,
+            "market": "cn",
+        },
+    }
+
+    response = client.post(
+        "/api/v1/scans/run",
+        data=json.dumps(payload),
+        content_type="application/json",
+    )
+
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["code"] == 200
+    params = data["data"]["params"]
+
+    assert params["scan_scope"] == "watchlist"
+    assert params["lookback_days"] == 120
+    assert params["max_range_pct"] == 8.5
+    assert params["min_trading_days"] == 80
+    assert params["price_type"] == "close"
+    assert params["no_refresh"] is True
+    assert params["market"] == "cn"
+
+
+def test_run_scan_does_not_mutate_schema_args_between_calls():
+    client = create_test_client()
+
+    payload = {
+        "scan_type": "narrow_range",
+        "config": {"scan_scope": "watchlist", "lookback_days": 120},
+    }
+
+    response1 = client.post(
+        "/api/v1/scans/run",
+        data=json.dumps(payload),
+        content_type="application/json",
+    )
+    assert response1.status_code == 200
+    data1 = response1.get_json()
+    assert data1["code"] == 200
+    assert data1["data"]["params"]["lookback_days"] == 120
+
+    response2 = client.post(
+        "/api/v1/scans/run",
+        data=json.dumps(payload),
+        content_type="application/json",
+    )
+    assert response2.status_code == 200
+    data2 = response2.get_json()
+    assert data2["code"] == 200
+    assert data2["data"]["params"]["lookback_days"] == 120
