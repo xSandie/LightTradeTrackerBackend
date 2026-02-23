@@ -178,3 +178,7 @@ dmypy.json
 cython_debug/
 .idea/
 static/
+# ignore local databases
+/data/databases/
+/old/database/
+*.db
