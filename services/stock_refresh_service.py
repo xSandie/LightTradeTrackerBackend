@@ -384,7 +384,13 @@ class StockRefreshService:
                              days_back: int) -> Optional[str]:
         """确定数据获取的起始日期"""
         if mode == 'full':
-            return None  # 全量更新，不指定起始日期
+            try:
+                from config.settings import settings
+                if settings.data_source.default_source == "yfinance":
+                    return "2000-01-01"
+            except Exception:
+                pass
+            return None
         
         # 增量更新模式
         try:
@@ -393,8 +399,8 @@ class StockRefreshService:
                 today = date.today()
                 days_behind = (today - latest_date).days
                 
-                # 如果数据已经是最新的（今天或昨天的数据），跳过更新
-                if days_behind <= 1:
+                # 如果数据已经是最新的（今天的数据），跳过更新
+                if days_behind == 0:
                     self.logger.debug(f"股票 {symbol} ({market}) 数据已是最新，跳过更新")
                     return 'SKIP_UPDATE'  # 返回特殊标记表示跳过更新
                 

@@ -155,6 +155,56 @@ class LimitUpScanCommand(BaseScanCommand):
             refresh_data=kwargs.get('refresh_data', True),
             scan_scope=kwargs.get('scan_scope', 'all')
         )
+
+    def _scan_single_stock(self, stock: Dict[str, Any], data, **kwargs) -> Any:
+        scan_params = self._get_scan_parameters(**kwargs)
+        min_gain_pct = scan_params.min_gain_pct
+        max_gain_pct = scan_params.max_gain_pct
+        min_price = scan_params.min_price
+        max_price = scan_params.max_price
+        exclude_st = scan_params.exclude_st
+        target_gain_pct = scan_params.target_gain_pct
+
+        stock_name = stock.get('name') or ''
+        if exclude_st and ('ST' in stock_name or 'st' in stock_name.lower()):
+            return None
+
+        result = self.indicator.analyze_stock(
+            symbol=stock['symbol'],
+            market=stock['market'],
+            data=data,
+            curr_day_limit_threshold=min_gain_pct,
+            prev_day_limit_threshold=min_gain_pct,
+        )
+
+        if not result.get('data_sufficient', False):
+            return None
+
+        curr_close = float(result.get('curr_close', 0) or 0)
+        prev_close = float(result.get('prev_close', 0) or 0)
+        curr_day_gain_pct = float(result.get('curr_day_gain_pct', 0) or 0)
+
+        if not (min_gain_pct <= curr_day_gain_pct <= max_gain_pct and min_price <= curr_close <= max_price):
+            return None
+
+        return {
+            'symbol': stock['symbol'],
+            'market': stock['market'],
+            'name': stock_name,
+            'source': stock.get('source'),
+            'current_price': curr_close,
+            'prev_price': prev_close,
+            'gain_pct': curr_day_gain_pct,
+            'gain_amount': float(result.get('curr_day_gain_amount', 0) or 0),
+            'signal_strength': float(result.get('signal_strength', 0) or 0),
+            'is_limit_up': curr_day_gain_pct >= 9.9,
+            'trade_date': result.get('curr_date'),
+            'prev_date': result.get('prev_date'),
+            'recommendation': result.get('recommendation'),
+            'target_gain_pct': target_gain_pct,
+            'min_gain_pct': min_gain_pct,
+            'max_gain_pct': max_gain_pct,
+        }
     
     def _scan_stocks(self, stocks: List[Dict[str, Any]], **kwargs) -> List[Any]:
         """执行具体的股票扫描逻辑"""
@@ -181,10 +231,17 @@ class LimitUpScanCommand(BaseScanCommand):
                     print(f"\n    - 跳过ST股票")
                     continue
                 
+                data = self._get_stock_data(stock['symbol'], stock['market'], force_update=kwargs.get('force_update', False))
+                if data is None or getattr(data, "empty", False):
+                    print(f"\n    - 数据为空")
+                    continue
+
                 result = self.indicator.analyze_stock(
-                    stock['symbol'], 
-                    stock['market'],
-                    target_gain_pct=target_gain_pct
+                    symbol=stock['symbol'],
+                    market=stock['market'],
+                    data=data,
+                    curr_day_limit_threshold=min_gain_pct,
+                    prev_day_limit_threshold=min_gain_pct,
                 )
                 
                 # 检查是否满足条件
@@ -193,7 +250,7 @@ class LimitUpScanCommand(BaseScanCommand):
                     print(f"\n    - {reason}")
                     continue
                 
-                actual_gain_pct = result.get('actual_gain_pct', 0)
+                actual_gain_pct = result.get('curr_day_gain_pct', 0)
                 curr_close = result.get('curr_close', 0)
                 
                 # 应用筛选条件
@@ -210,8 +267,8 @@ class LimitUpScanCommand(BaseScanCommand):
                     'source': stock['source'],
                     'current_price': result['curr_close'],
                     'prev_price': result['prev_close'],
-                    'gain_pct': result['actual_gain_pct'],
-                    'gain_amount': result['gain_amount'],
+                    'gain_pct': result['curr_day_gain_pct'],
+                    'gain_amount': result['curr_day_gain_amount'],
                     'signal_strength': result['signal_strength'],
                     'is_limit_up': actual_gain_pct >= 9.9,  # 接近涨停
                     'trade_date': result['curr_date'],

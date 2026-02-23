@@ -1,15 +1,6 @@
 {
   "fields": [
     {
-      "id": "source",
-      "type": "input",
-      "label": "自选股来源",
-      "required": false,
-      "description": "自选股来源过滤",
-      "placeholder": "请输入自选股来源",
-      "defaultValue": null
-    },
-    {
       "id": "market",
       "type": "select",
       "label": "目标市场",

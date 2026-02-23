@@ -194,6 +194,14 @@ def _fetch_yfinance_data(symbol: str, start_date: str = None, end_date: str = No
         Exception: 当数据获取失败时
     """
     yfinance_symbol = _get_yfinance_symbol(symbol)
+
+    yf_end_date = end_date
+    if end_date:
+        try:
+            from datetime import datetime, timedelta
+            yf_end_date = (datetime.strptime(end_date, "%Y-%m-%d") + timedelta(days=1)).strftime("%Y-%m-%d")
+        except Exception:
+            yf_end_date = end_date
     
     # Configure proxy globally for yfinance if available (newer yfinance versions)
     if settings and settings.proxy and (settings.proxy.http_proxy or settings.proxy.https_proxy):
@@ -211,7 +219,7 @@ def _fetch_yfinance_data(symbol: str, start_date: str = None, end_date: str = No
         # Note: With yf.set_config used above, we should NOT pass proxy to Ticker constructor in newer versions
         ticker = yf.Ticker(yfinance_symbol) 
         
-        df = ticker.history(start=start_date, end=end_date, auto_adjust=True, prepost=True)
+        df = ticker.history(start=start_date, end=yf_end_date, auto_adjust=True, prepost=True)
     except Exception as e:
          # If history fails (e.g. 'Ticker' object has no attribute '_data' bug in some versions),
          # we catch and try download below
@@ -224,7 +232,7 @@ def _fetch_yfinance_data(symbol: str, start_date: str = None, end_date: str = No
         try:
             # yf.download handles multiple tickers but works for one too.
             # It returns a multi-index dataframe usually if multiple, but for one it might be simple.
-            df = yf.download(yfinance_symbol, start=start_date, end=end_date, auto_adjust=True, progress=False, proxy=settings.proxy.proxies)
+            df = yf.download(yfinance_symbol, start=start_date, end=yf_end_date, auto_adjust=True, progress=False, proxy=settings.proxy.proxies)
         except Exception as download_error:
             raise Exception(f"yfinance下载失败: {download_error}")
 
