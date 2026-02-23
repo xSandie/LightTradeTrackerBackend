@@ -20,7 +20,7 @@ logs/*
 venv/
 # production
 /build
-databases/*
+databases/
 exports/
 imports/
 # misc
